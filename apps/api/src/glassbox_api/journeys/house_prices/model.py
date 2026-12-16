@@ -122,9 +122,10 @@ class GradientDescent:
         self.weights = self.weights - self.learning_rate * 2 * (self._xs.T @ error) / len(error)
         self.bias -= self.learning_rate * 2 * float(error.mean())
         self.epoch += 1
+        # Both losses are measured after this epoch's update, on the same weights.
         return EpochStats(
             epoch=self.epoch,
-            train_loss=float(np.mean(error**2)),
+            train_loss=float(np.mean((self._xs @ self.weights + self.bias - self._ys) ** 2)),
             val_loss=float(np.mean((self._xv @ self.weights + self.bias - self._yv) ** 2)),
         )
 

@@ -1,3 +1,5 @@
+import itertools
+
 import numpy as np
 import pytest
 
@@ -68,3 +70,20 @@ def test_on_epoch_called_once_per_epoch(data: tuple[np.ndarray, ...]) -> None:
         x_train, y_train, x_test, y_test, FEATURES, 5, 0.1, on_epoch=lambda s: seen.append(s.epoch)
     )
     assert seen == [1, 2, 3, 4, 5]
+
+
+def test_both_losses_measure_the_same_weights(data: tuple[np.ndarray, ...]) -> None:
+    x_train, y_train, x_test, y_test = data
+    optimiser = model.GradientDescent(x_train, y_train, x_test, y_test, FEATURES, 0.1)
+    stats = optimiser.step()
+    after = optimiser.model()
+    ys = (y_train - after.y_mean) / after.y_std
+    predicted = after.scaler.transform(x_train) @ after.weights + after.bias
+    expected = float(np.mean((predicted - ys) ** 2))
+    assert stats.train_loss == pytest.approx(expected)
+
+
+def test_training_loss_never_rises(trained: model.TrainResult) -> None:
+    losses = [h.train_loss for h in trained.history]
+    assert all(b <= a + 1e-12 for a, b in itertools.pairwise(losses))
+    assert losses[-1] < 0.45  # 1.0 is the error of always guessing the average
