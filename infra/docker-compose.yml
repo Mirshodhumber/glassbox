@@ -1,0 +1,10 @@
+# Run the API in a container: docker compose -f infra/docker-compose.yml up --build
+# Postgres and Redis join in Phase 2, when traces move out of memory.
+services:
+  api:
+    build: ../apps/api
+    ports:
+      - "8000:8000"
+    environment:
+      GLASSBOX_ENVIRONMENT: docker
+      GLASSBOX_CORS_ORIGINS: http://localhost:3000
