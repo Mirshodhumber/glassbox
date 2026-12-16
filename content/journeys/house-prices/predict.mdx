@@ -1,0 +1,51 @@
+Now the model is trained, it can price a neighbourhood it has never seen. Pick an example or move
+the sliders, and the price updates as you go.
+
+Because the model is a sum, every prediction comes with its own explanation. It starts from the
+**baseline**, the price of a neighbourhood where every feature is exactly average. Each feature then
+adds or takes away an amount that depends on how far it is from average.
+
+That is why the parts always add up to the total. There is no hidden step: you can check the
+arithmetic yourself.
+
+Explaining a prediction as contributions that add up to the answer is the same idea that tools
+like SHAP apply to far more complex models.
+
+<LookFor>
+
+- The tower starts at the baseline. Each block is one feature pushing the price up or down.
+- Raise the income: its block grows and the tower gets taller.
+- Move north (a higher latitude) and the location blocks pull the price down.
+
+</LookFor>
+
+<GoDeeper>
+
+### Explaining a prediction
+
+With the scaling written out, the model's prediction splits into a baseline plus one contribution
+per feature $$f$$:
+
+$$
+\hat{y} = \underbrace{b\,\sigma_y + \mu_y}_{\text{baseline}} + \sum_{f} \underbrace{w_f \, \frac{x_f - \mu_f}{\sigma_f} \, \sigma_y}_{\text{contribution of } f}
+$$
+
+Here $$\mu_f, \sigma_f$$ are each feature's training mean and spread, and $$\mu_y, \sigma_y$$ the
+price's.
+
+### The code
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/model.py"
+    def explain(self, row: dict[str, float]) -> Explanation:
+        values = np.array([row[f] for f in self.features], dtype=np.float64)
+        scaled = (values - self.scaler.mean) / self.scaler.std
+        parts = self.weights * scaled * self.y_std
+        contributions = {f: float(p) for f, p in zip(self.features, parts, strict=True)}
+        return Explanation(
+            price=self.baseline + float(parts.sum()),
+            baseline=self.baseline,
+            contributions=contributions,
+        )
+```
+
+</GoDeeper>

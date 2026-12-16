@@ -1,0 +1,69 @@
+The model is a simple recipe: start from an average price, then add or subtract a fixed amount for
+each clue. Those amounts are the **weights**. Training means finding the weights that bring the
+predictions as close to the real prices as possible.
+
+It starts knowing nothing. Every weight is zero, so it predicts the average for everyone. Then it
+repeats one move, called **gradient descent**:
+
+1. Predict a price for every training neighbourhood.
+2. Measure how wrong that was, on average: the **loss**.
+3. Work out which way each weight should move to shrink the loss, and nudge it a little that way.
+
+One pass over the data is an **epoch**. After 150 epochs the loss has stopped falling, and the model
+is about as good as this recipe gets.
+
+How big is a nudge? That's the **learning rate**. Too small and training crawls. Too big and every
+step overshoots: the errors grow instead of shrinking, and training blows up. Try it live.
+
+<LookFor>
+
+- Scrub through the epochs. The flat surface is the model, tilting into the cloud of real
+  neighbourhoods.
+- It tilts fast at first, then settles: the same shape as the loss curve.
+- Train it live with a learning rate of 0.5 and watch it overshoot.
+
+</LookFor>
+
+<GoDeeper>
+
+### The model
+
+For a neighbourhood with standardised features $$x$$, the prediction is a weighted sum plus a bias:
+
+$$
+\hat{y} = w \cdot x + b
+$$
+
+### The loss
+
+Mean squared error over the $$n$$ training rows:
+
+$$
+L(w, b) = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right)^2
+$$
+
+### One step downhill
+
+The gradient points the way the loss rises fastest, so each step goes the other way, scaled by the
+learning rate $$\eta$$:
+
+$$
+w \leftarrow w - \eta \, \frac{2}{n} X^{\top} (\hat{y} - y), \qquad b \leftarrow b - \eta \, \frac{2}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)
+$$
+
+Seven weights make the model a flat surface in eight dimensions. The scene shows a slice of it: two
+features at a time, with the other five held at their average.
+
+### The code
+
+One epoch, exactly as the live run and the reference model execute it:
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/model.py"
+    def step(self) -> EpochStats:
+        error = self._xs @ self.weights + self.bias - self._ys
+        self.weights = self.weights - self.learning_rate * 2 * (self._xs.T @ error) / len(error)
+        self.bias -= self.learning_rate * 2 * float(error.mean())
+        self.epoch += 1
+```
+
+</GoDeeper>

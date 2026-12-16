@@ -1,0 +1,48 @@
+Every row in this dataset is one **neighbourhood** in California, as counted by the 1990 US Census:
+a block group of roughly 600 to 3,000 people. For each one, the census recorded where it is, how old
+its homes are, how many rooms, bedrooms, people and households it has, the median household income,
+and the median value of its homes.
+
+That last column is what we want to predict. Everything else is a clue.
+
+Notice what a row is _not_: it isn't one house. Prices are neighbourhood medians, so the model will
+learn what typical homes in an area are worth, not what one particular house sells for.
+
+Before any machine learning happens, the first job is to look. What does each column mean, what
+range does it cover, and does anything look strange? The charts below answer that for every column.
+
+<LookFor>
+
+- Prices rise along the coast, around Los Angeles and the San Francisco Bay.
+- Inland and far-north neighbourhoods are short and blue: cheaper.
+- Each column stands where its neighbourhood is; its height and colour are the median home value.
+
+</LookFor>
+
+<GoDeeper>
+
+### Rows and columns
+
+A dataset like this is a table. We write the clues as a matrix $$X$$, one row per neighbourhood and
+one column per feature, and the prices as a vector $$y$$:
+
+$$
+X \in \mathbb{R}^{n \times d}, \qquad y \in \mathbb{R}^{n}, \qquad n = 20640
+$$
+
+Learning means finding a function $$f$$ with $$f(x_i) \approx y_i$$ for every row $$i$$, including
+rows it has never seen.
+
+### The code
+
+The file is read once into numpy, one array per column, and shared read-only by everything that
+uses it:
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/dataset.py"
+def load_raw() -> Table:
+    """All 20,640 rows, one numpy column per field (read-only)."""
+    data = _load()
+    return {name: data[:, i] for i, name in enumerate(RAW_COLUMNS)}
+```
+
+</GoDeeper>

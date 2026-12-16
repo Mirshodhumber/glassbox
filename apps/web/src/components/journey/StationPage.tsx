@@ -3,6 +3,7 @@
 import type { StationData } from "@glassbox/api-client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { fetchJourney, fetchStation } from "@/lib/journeys";
 
@@ -39,8 +40,8 @@ function Skeleton() {
   );
 }
 
-/** One station: the step-by-step header, its data views, and back / next. */
-export function StationPage({ slug, station }: { slug: string; station: string }) {
+/** One station: the step-by-step header, narration, its data views, and back / next. */
+export function StationPage({ slug, station, narration }: { slug: string; station: string; narration: ReactNode }) {
   const journey = useQuery({ queryKey: ["journey", slug], queryFn: () => fetchJourney(slug) });
   const data = useQuery({ queryKey: ["station", slug, station], queryFn: () => fetchStation(slug, station) });
 
@@ -85,6 +86,8 @@ export function StationPage({ slug, station }: { slug: string; station: string }
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-50">{current?.title ?? " "}</h1>
         {current && <p className="mt-2 max-w-2xl text-zinc-400">{current.summary}</p>}
       </header>
+
+      {narration && <div className="narration mt-8 max-w-2xl">{narration}</div>}
 
       <div className="mt-8">
         {error ? (
