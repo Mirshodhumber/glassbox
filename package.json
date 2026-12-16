@@ -4,10 +4,12 @@
   "description": "Watch machine learning happen, step by step.",
   "license": "MIT",
   "workspaces": [
-    "apps/web",
     "packages/*"
   ],
   "engines": {
     "node": ">=20"
+  },
+  "scripts": {
+    "api:schema": "cd apps/api && uv run python scripts/export_openapi.py ../../packages/api-client/openapi.json && cd ../.. && npm run generate -w @glassbox/api-client"
   }
 }
