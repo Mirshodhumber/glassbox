@@ -7,11 +7,20 @@ import pytest
 
 from glassbox_api.config import Settings
 
-TOP_LEVEL = ["load_data", "split", "scale_features", "train", "evaluate", "predict_example"]
+TOP_LEVEL = [
+    "load_data",
+    "clean",
+    "engineer_features",
+    "split",
+    "scale_features",
+    "train",
+    "evaluate",
+    "predict_example",
+]
 
 
 async def _start(client: httpx.AsyncClient, **params: object) -> str:
-    r = await client.post("/api/v1/runs", json={"pipeline": "linear-regression", "params": params})
+    r = await client.post("/api/v1/runs", json={"pipeline": "house-prices", "params": params})
     assert r.status_code == 202, r.text
     run_id = r.json()["run_id"]
     assert isinstance(run_id, str)
@@ -66,14 +75,14 @@ async def test_unknown_pipeline_is_422(client: httpx.AsyncClient) -> None:
 
 async def test_bad_param_names_the_field(client: httpx.AsyncClient) -> None:
     r = await client.post(
-        "/api/v1/runs", json={"pipeline": "linear-regression", "params": {"epochs": 0}}
+        "/api/v1/runs", json={"pipeline": "house-prices", "params": {"epochs": 0}}
     )
     assert r.status_code == 422
     locs = [err["loc"] for err in r.json()["errors"]]
     assert ["body", "params", "epochs"] in locs
 
 
-@pytest.mark.parametrize("suffix", ["", "/trace", "/events"])
+@pytest.mark.parametrize("suffix", ["", "/trace", "/events", "/metrics"])
 async def test_unknown_run_is_404_problem(client: httpx.AsyncClient, suffix: str) -> None:
     r = await client.get(f"/api/v1/runs/{uuid.uuid4().hex}{suffix}")
     assert r.status_code == 404
@@ -110,6 +119,18 @@ async def test_events_while_running_stream_live_without_duplicates(
 @pytest.mark.parametrize("settings", [Settings(max_active_runs=1)])
 async def test_too_many_active_runs_is_429(client: httpx.AsyncClient, settings: Settings) -> None:
     await _start(client, epochs=500, pace_ms=500)
-    r = await client.post("/api/v1/runs", json={"pipeline": "linear-regression"})
+    r = await client.post("/api/v1/runs", json={"pipeline": "house-prices"})
     assert r.status_code == 429
     assert r.headers["content-type"].startswith("application/problem+json")
+
+
+async def test_metrics_endpoint_returns_every_epoch(client: httpx.AsyncClient) -> None:
+    run_id = await _start(client, epochs=12)
+    await _wait_done(client, run_id)
+    r = await client.get(f"/api/v1/runs/{run_id}/metrics", params={"name": "val_loss"})
+    assert r.status_code == 200
+    body = r.json()
+    assert [m["step"] for m in body] == list(range(1, 13))
+    assert {m["name"] for m in body} == {"val_loss"}
+    everything = (await client.get(f"/api/v1/runs/{run_id}/metrics")).json()
+    assert len(everything) == 24

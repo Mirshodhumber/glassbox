@@ -90,6 +90,50 @@ class Scores:
     r2: float
 
 
+class GradientDescent:
+    """Full-batch gradient descent on mean squared error, one ``step()`` per epoch.
+
+    Stepping by hand lets a caller pause, record or stream between epochs; ``train`` just loops.
+    """
+
+    def __init__(
+        self,
+        x_train: Array,
+        y_train: Array,
+        x_val: Array,
+        y_val: Array,
+        features: tuple[str, ...],
+        learning_rate: float,
+    ) -> None:
+        self.features = features
+        self.learning_rate = learning_rate
+        self.scaler = Scaler.fit(x_train)
+        self.y_mean, self.y_std = float(y_train.mean()), float(y_train.std())
+        self._xs = self.scaler.transform(x_train)
+        self._ys = (y_train - self.y_mean) / self.y_std
+        self._xv = self.scaler.transform(x_val)
+        self._yv = (y_val - self.y_mean) / self.y_std
+        self.weights = np.zeros(self._xs.shape[1])
+        self.bias = 0.0
+        self.epoch = 0
+
+    def step(self) -> EpochStats:
+        error = self._xs @ self.weights + self.bias - self._ys
+        self.weights = self.weights - self.learning_rate * 2 * (self._xs.T @ error) / len(error)
+        self.bias -= self.learning_rate * 2 * float(error.mean())
+        self.epoch += 1
+        return EpochStats(
+            epoch=self.epoch,
+            train_loss=float(np.mean(error**2)),
+            val_loss=float(np.mean((self._xv @ self.weights + self.bias - self._yv) ** 2)),
+        )
+
+    def model(self) -> LinearModel:
+        return LinearModel(
+            self.features, self.weights.copy(), self.bias, self.scaler, self.y_mean, self.y_std
+        )
+
+
 def train(
     x_train: Array,
     y_train: Array,
@@ -100,30 +144,15 @@ def train(
     learning_rate: float,
     on_epoch: Callable[[EpochStats], None] | None = None,
 ) -> TrainResult:
-    """Full-batch gradient descent on mean squared error; ``on_epoch`` sees every epoch's losses."""
-    scaler = Scaler.fit(x_train)
-    y_mean, y_std = float(y_train.mean()), float(y_train.std())
-    xs, ys = scaler.transform(x_train), (y_train - y_mean) / y_std
-    xv, yv = scaler.transform(x_val), (y_val - y_mean) / y_std
-
-    weights = np.zeros(xs.shape[1])
-    bias = 0.0
+    """Train for ``epochs`` epochs; ``on_epoch`` sees every epoch's losses."""
+    optimiser = GradientDescent(x_train, y_train, x_val, y_val, features, learning_rate)
     history: list[EpochStats] = []
-    for epoch in range(1, epochs + 1):
-        error = xs @ weights + bias - ys
-        weights = weights - learning_rate * 2 * (xs.T @ error) / len(error)
-        bias -= learning_rate * 2 * float(error.mean())
-        stats = EpochStats(
-            epoch=epoch,
-            train_loss=float(np.mean(error**2)),
-            val_loss=float(np.mean((xv @ weights + bias - yv) ** 2)),
-        )
+    for _ in range(epochs):
+        stats = optimiser.step()
         history.append(stats)
         if on_epoch is not None:
             on_epoch(stats)
-
-    linear = LinearModel(features, weights, bias, scaler, y_mean, y_std)
-    return TrainResult(model=linear, history=history)
+    return TrainResult(model=optimiser.model(), history=history)
 
 
 def _scores(predicted: Array, actual: Array) -> Scores:

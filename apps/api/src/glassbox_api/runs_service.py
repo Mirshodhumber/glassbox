@@ -5,15 +5,15 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from glassbox_api.pipelines.linear_regression import LinearRegressionParams, run_linear_regression
+from glassbox_api.journeys.house_prices.pipeline import HousePricesParams, run_house_prices
 from glassbox_api.tracing import RunKind, Tracer
 
 logger = logging.getLogger(__name__)
 
 
 class StartRunRequest(BaseModel):
-    pipeline: Literal["linear-regression"]
-    params: LinearRegressionParams = Field(default_factory=LinearRegressionParams)
+    pipeline: Literal["house-prices"]
+    params: HousePricesParams = Field(default_factory=HousePricesParams)
 
 
 class TooManyActiveRunsError(Exception):
@@ -48,7 +48,7 @@ class RunsService:
                 run_id=run_id,
             ) as run:
                 started.set()
-                run.set_result(await run_linear_regression(run, request.params))
+                run.set_result(await run_house_prices(run, request.params))
         except Exception:
             logger.exception("Run %s failed", run_id)  # already recorded on the run as an error
         finally:
