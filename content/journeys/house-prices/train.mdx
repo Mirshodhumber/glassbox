@@ -56,7 +56,7 @@ features at a time, with the other five held at their average.
 
 ### The code
 
-One epoch, exactly as the live run and the reference model execute it:
+The update at the heart of every epoch, exactly as the live run and the reference model execute it. The rest of the function measures both losses on the new weights:
 
 ```python title="apps/api/src/glassbox_api/journeys/house_prices/model.py"
     def step(self) -> EpochStats:

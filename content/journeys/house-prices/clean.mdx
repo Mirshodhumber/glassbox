@@ -15,7 +15,7 @@ data.
 
 <LookFor>
 
-- Turn each rule on to see exactly which neighbourhoods it removes, and where they are.
+- Turn each rule on to see which neighbourhoods it removes, and where they are.
 - The capped prices are the tallest columns: the most expensive areas lose their top end.
 - Below, the spike at $500,001 in the price histogram disappears.
 
@@ -33,7 +33,8 @@ $$
 $$
 
 Rules run one after another, so each sees only what the one before kept. The code records every
-rule's counts before and after, and which rows it dropped. The 3D scene draws exactly those rows.
+rule's counts before and after, and which rows it dropped. The 3D scene draws those dropped rows
+(up to 200 per rule) among a random sample of the rows kept.
 
 ### The code
 

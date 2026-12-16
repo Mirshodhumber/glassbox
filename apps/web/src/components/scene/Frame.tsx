@@ -83,8 +83,8 @@ export function Frame({ x, z, y, height = HEIGHT }: Props) {
       <Label position={[half + 0.6, 0, 0]} strong>
         {z.title}
       </Label>
-      {z.low && <Label position={[half + 0.35, 0, -half]}>{z.low}</Label>}
-      {z.high && <Label position={[half + 0.35, 0, half]}>{z.high}</Label>}
+      {z.low && <Label position={[half + 0.45, 0, -half + 0.3]}>{z.low}</Label>}
+      {z.high && <Label position={[half + 0.45, 0, half - 0.3]}>{z.high}</Label>}
 
       {y && (
         <Label position={[-half, height + 0.3, -half]} strong>
