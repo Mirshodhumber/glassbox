@@ -46,3 +46,6 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["SIM117"]  # nested with-blocks make test intent clearer
