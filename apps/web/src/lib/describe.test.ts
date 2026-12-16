@@ -8,6 +8,7 @@ import {
   describeFeatures,
   describePredict,
   describeTrain,
+  formatLoss,
   median,
 } from "./describe";
 
@@ -88,5 +89,20 @@ describe("scene descriptions", () => {
     expect(text).toContain("$200,000 baseline");
     expect(text.indexOf("Median income adds $80,000")).toBeLessThan(text.indexOf("Latitude takes away $15,000"));
     expect(text).toContain("$265,000");
+  });
+});
+
+describe("formatLoss", () => {
+  it("shows ordinary losses to three decimals", () => {
+    expect(formatLoss(0.51234)).toBe("0.512");
+  });
+
+  it("switches to scientific notation once a run blows up", () => {
+    expect(formatLoss(8.9e41)).toBe("8.9e+41");
+    expect(formatLoss(1234)).toBe("1.2e+3");
+  });
+
+  it("shows a dash when there is no loss yet", () => {
+    expect(formatLoss(Number.NaN)).toBe("—");
   });
 });

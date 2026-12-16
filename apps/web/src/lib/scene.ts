@@ -1,4 +1,5 @@
 /** Pure helpers for the 3D scenes, kept free of three.js so they are unit-tested and cheap to import. */
+import type { Span } from "@glassbox/api-client";
 
 export type Range = [number, number];
 
@@ -49,4 +50,36 @@ export function gridValues(f: (x: number, z: number) => number, [x0, x1]: Range,
     }
   }
   return points;
+}
+
+/**
+ * An axis range that ignores the most extreme ``tail`` of values at each end, so a few outliers
+ * (a neighbourhood averaging 50 rooms per home) don't squash everyone else into one corner.
+ */
+export function robustRange(values: number[], tail = 0.01): Range {
+  if (values.length === 0) return [0, 1];
+  const sorted = [...values].sort((a, b) => a - b);
+  const cut = Math.min(Math.round(tail * sorted.length), Math.floor((sorted.length - 1) / 2));
+  const low = sorted[cut];
+  const high = sorted[sorted.length - 1 - cut];
+  if (low === high) {
+    const pad = Math.abs(low) * 0.1 || 0.5;
+    return [low - pad, high + pad];
+  }
+  return [low, high];
+}
+
+export type Checkpoint = { epoch: number; trainLoss: number; model: DollarModel };
+
+const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+/** The model at every epoch a live run recorded, read from its finished checkpoint spans. */
+export function checkpointsFromSpans(spans: Span[]): Checkpoint[] {
+  const checkpoints = spans.flatMap(({ status, attributes: { epoch, train_loss, baseline, coefficients } }) => {
+    if (status !== "ok" || !isNumber(epoch) || !isNumber(train_loss) || !isNumber(baseline)) return [];
+    if (typeof coefficients !== "object" || coefficients === null || Array.isArray(coefficients)) return [];
+    const numeric = Object.entries(coefficients).filter((entry): entry is [string, number] => isNumber(entry[1]));
+    return [{ epoch, trainLoss: train_loss, model: { baseline, coefficients: Object.fromEntries(numeric) } }];
+  });
+  return checkpoints.sort((a, b) => a.epoch - b.epoch);
 }

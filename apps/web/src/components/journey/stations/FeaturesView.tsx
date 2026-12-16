@@ -1,18 +1,78 @@
+"use client";
+
 import type { FeaturesStation } from "@glassbox/api-client";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { ScatterChart } from "@/components/charts/ScatterChart";
+import { Scene3D } from "@/components/scene/Scene3D";
+import { FeaturesScene } from "@/components/scene/scenes";
+import { describeFeatures } from "@/lib/describe";
 import { formatCompactMoney, formatFeature, formatSigned } from "@/lib/format";
-
-import { ScenePlaceholder } from "@/components/scene/Scene3D";
 
 import { Panel } from "../Panel";
 import { StationLayout } from "../StationLayout";
 
+type Feature = FeaturesStation["features"][number];
+
+function AxisPicker({ label, value, features, onChange }: { label: string; value: string; features: Feature[]; onChange: (name: string) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-xs text-zinc-400">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 ring-1 ring-white/10"
+      >
+        {features.map((f) => (
+          <option key={f.name} value={f.name}>
+            {f.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function FeaturesView({ data, narration }: { data: FeaturesStation; narration: ReactNode }) {
   const ranked = [...data.features].sort((a, b) => Math.abs(b.correlation) - Math.abs(a.correlation));
+  const names = data.features.map((f) => f.name);
+  const [x, setX] = useState(names.includes("median_income") ? "median_income" : names[0]);
+  const [z, setZ] = useState(names.includes("latitude") ? "latitude" : names[1]);
+  // Picking the feature already on the other axis swaps the two, so the axes never show the same thing.
+  const pickX = (name: string) => {
+    if (name === z) setZ(x);
+    setX(name);
+  };
+  const pickZ = (name: string) => {
+    if (name === x) setX(z);
+    setZ(name);
+  };
+
+  const scene = (
+    <Scene3D
+      label="Two features and the price, in 3D"
+      description={describeFeatures(data.rows, x, z, data.target)}
+      fallback={
+        <ScatterChart
+          points={data.rows.map((r) => ({ x: r[x], y: r[data.target] }))}
+          xLabel={formatFeature(x)}
+          yLabel="Median house value"
+          label={`Scatter of ${formatFeature(x)} against median house value`}
+          formatY={formatCompactMoney}
+        />
+      }
+      controls={
+        <div className="flex flex-wrap gap-4">
+          <AxisPicker label="Across" value={x} features={data.features} onChange={pickX} />
+          <AxisPicker label="Deep" value={z} features={data.features} onChange={pickZ} />
+        </div>
+      }
+      scene={(view) => <FeaturesScene rows={data.rows} x={x} z={z} target={data.target} view={view} />}
+    />
+  );
+
   return (
-    <StationLayout scene={<ScenePlaceholder />} narration={narration}>
+    <StationLayout scene={scene} narration={narration}>
     <div className="grid gap-6 lg:grid-cols-2">
       <Panel
         title="How strongly each feature moves with price"

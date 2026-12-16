@@ -32,6 +32,12 @@ export function correlation(a: number[], b: number[]): number {
   return varA === 0 || varB === 0 ? 0 : cov / Math.sqrt(varA * varB);
 }
 
+/** A training loss: three decimals normally, scientific notation once a run blows up. */
+export function formatLoss(loss: number): string {
+  if (!Number.isFinite(loss)) return "—";
+  return Math.abs(loss) >= 1000 ? loss.toExponential(1) : loss.toFixed(3);
+}
+
 const signed = (value: number, digits = 2) => `${value < 0 ? "−" : ""}${Math.abs(value).toFixed(digits)}`;
 
 export function describeData(points: { value: number }[], total: number): string {
@@ -77,7 +83,7 @@ export function describeTrain(args: { epoch: number; total: number; model: Dolla
   const { epoch, total, model, x, z, loss } = args;
   return (
     `Epoch ${epoch} of ${total}. The model's surface ${slope(model.coefficients[x] ?? 0, x)} and ` +
-    `${slope(model.coefficients[z] ?? 0, z)}, with the other features at their average. Training loss ${loss.toFixed(3)}.`
+    `${slope(model.coefficients[z] ?? 0, z)}, with the other features at their average. Training loss ${formatLoss(loss)}.`
   );
 }
 

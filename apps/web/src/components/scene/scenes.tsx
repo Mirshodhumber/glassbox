@@ -11,3 +11,5 @@ const loading = () => <div aria-hidden className="h-full w-full animate-pulse bg
 
 export const DataScene = dynamic(() => import("./DataScene"), { ssr: false, loading });
 export const CleanScene = dynamic(() => import("./CleanScene"), { ssr: false, loading });
+export const FeaturesScene = dynamic(() => import("./FeaturesScene"), { ssr: false, loading });
+export const TrainScene = dynamic(() => import("./TrainScene"), { ssr: false, loading });
