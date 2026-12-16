@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { flowSteps, stepSummary } from "./flow";
+import { flowSteps, resultSummary, stepSummary } from "./flow";
 import { makeSpan } from "./test-trace";
 
 const withAttrs = (attributes: Record<string, unknown>) =>
@@ -43,5 +43,21 @@ describe("flowSteps", () => {
 
   it("treats a step whose parent isn't in the trace as top level", () => {
     expect(flowSteps([makeSpan("orphan", "gone", 0, 1)]).map((s) => s.span.id)).toEqual(["orphan"]);
+  });
+});
+
+describe("resultSummary", () => {
+  it("leads with the usual scores", () => {
+    expect(resultSummary({ r2: 0.6158, mae: 43329.17, rmse: 59219.72, coefficients: { a: 1 } })).toBe("R² 0.62 · MAE 43,329 · RMSE 59,220");
+  });
+
+  it("says when a run diverged", () => {
+    expect(resultSummary({ diverged: true, epochs_completed: 14 })).toBe("Diverged at epoch 14");
+  });
+
+  it("falls back to the first three numbers, or nothing", () => {
+    expect(resultSummary({ answer: "hi", tokens: 120, cost: 0.0042, a: 1, b: 2 })).toBe("tokens 120 · cost 0.0042 · a 1");
+    expect(resultSummary({ answer: "hi" })).toBeNull();
+    expect(resultSummary(null)).toBeNull();
   });
 });

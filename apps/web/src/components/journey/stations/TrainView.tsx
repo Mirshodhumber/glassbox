@@ -101,6 +101,14 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
             : live.latest
               ? `epoch ${shownEpoch} of ${shownTotal} · loss ${formatLoss(loss)}`
               : "waiting for the first epoch…"}
+          {live.runId && (
+            <>
+              {" · "}
+              <Link href={`/runs/${live.runId}`} className="text-violet-300 hover:underline">
+                every step
+              </Link>
+            </>
+          )}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

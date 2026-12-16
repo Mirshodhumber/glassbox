@@ -45,3 +45,15 @@ const FEATURE_LABELS: Record<string, string> = {
 export function formatFeature(feature: string): string {
   return FEATURE_LABELS[feature] ?? feature;
 }
+
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** "just now", "3 min ago", "2 h ago", then the date. Empty until the clock is known (`nowMs` 0). */
+export function timeAgo(iso: string, nowMs: number): string {
+  if (!nowMs) return "";
+  const seconds = (nowMs - Date.parse(iso)) / 1000;
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+  if (seconds < 86_400) return `${Math.floor(seconds / 3600)} h ago`;
+  return shortDate.format(new Date(iso));
+}
