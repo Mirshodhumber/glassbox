@@ -28,6 +28,19 @@ def test_cleaning_removes_capped_prices_and_chains_counts(raw: dataset.Table) ->
     assert result.steps[0].rows_after < 20_640  # capped prices exist in the raw data
 
 
+def test_clean_records_which_rows_each_rule_removed(raw: dataset.Table) -> None:
+    result = dataset.clean(raw)
+    assert list(result.removed) == [step.name for step in result.steps]
+    for step in result.steps:
+        assert len(result.removed[step.name]) == step.rows_before - step.rows_after
+    removed = np.concatenate(list(result.removed.values()))
+    assert len(np.unique(removed)) == len(removed)
+    assert set(removed).isdisjoint(result.kept)
+    assert len(removed) + len(result.kept) == 20_640
+    assert np.array_equal(result.table[TARGET], raw[TARGET][result.kept])
+    assert (raw[TARGET][result.removed["drop_capped_prices"]] >= dataset.PRICE_CAP).all()
+
+
 def test_engineered_ratios_match_hand_computed_values(raw: dataset.Table) -> None:
     table = dataset.engineer(raw)
     assert table["rooms_per_household"][0] == pytest.approx(880 / 126)

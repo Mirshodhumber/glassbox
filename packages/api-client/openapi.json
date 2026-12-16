@@ -1,6 +1,42 @@
 {
   "components": {
     "schemas": {
+      "CleanPoint": {
+        "properties": {
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "removed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rule that dropped this row; null if kept.",
+            "title": "Removed By"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "longitude",
+          "latitude",
+          "value",
+          "removed_by"
+        ],
+        "title": "CleanPoint",
+        "type": "object"
+      },
       "CleanStation": {
         "properties": {
           "kind": {
@@ -8,6 +44,14 @@
             "default": "clean",
             "title": "Kind",
             "type": "string"
+          },
+          "points": {
+            "description": "Every rule's removed rows (up to 200 each) and a random sample of kept rows.",
+            "items": {
+              "$ref": "#/components/schemas/CleanPoint"
+            },
+            "title": "Points",
+            "type": "array"
           },
           "price_after": {
             "$ref": "#/components/schemas/Histogram"
@@ -37,7 +81,8 @@
           "rows_after",
           "rules",
           "price_before",
-          "price_after"
+          "price_after",
+          "points"
         ],
         "title": "CleanStation",
         "type": "object"
@@ -214,6 +259,34 @@
         "title": "DatasetInfo",
         "type": "object"
       },
+      "EpochModel": {
+        "description": "The model after one epoch, in dollars.\n\n``price = baseline + sum(coefficients[f] * (x[f] - feature_means[f]))``.",
+        "properties": {
+          "baseline": {
+            "description": "Predicted price when every feature is at its mean.",
+            "title": "Baseline",
+            "type": "number"
+          },
+          "coefficients": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Coefficients",
+            "type": "object"
+          },
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "epoch",
+          "baseline",
+          "coefficients"
+        ],
+        "title": "EpochModel",
+        "type": "object"
+      },
       "EvaluateStation": {
         "properties": {
           "baseline": {
@@ -241,6 +314,17 @@
             "$ref": "#/components/schemas/Histogram",
             "description": "Predicted minus actual price, on the test set."
           },
+          "rows": {
+            "description": "A random sample of test rows: every feature, the actual price and `predicted`.",
+            "items": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
           "test_rows": {
             "title": "Test Rows",
             "type": "integer"
@@ -252,7 +336,8 @@
           "model",
           "baseline",
           "residuals",
-          "predicted_vs_actual"
+          "predicted_vs_actual",
+          "rows"
         ],
         "title": "EvaluateStation",
         "type": "object"
@@ -399,6 +484,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "rows": {
+            "description": "A random sample of cleaned rows: every feature plus the price.",
+            "items": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
           "scatter": {
             "$ref": "#/components/schemas/Scatter"
           },
@@ -411,7 +507,8 @@
           "kind",
           "target",
           "features",
-          "scatter"
+          "scatter",
+          "rows"
         ],
         "title": "FeaturesStation",
         "type": "object"
@@ -1258,6 +1355,22 @@
             "title": "Coefficients",
             "type": "object"
           },
+          "feature_means": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Training-set mean of each feature.",
+            "title": "Feature Means",
+            "type": "object"
+          },
+          "history": {
+            "description": "The model after every epoch.",
+            "items": {
+              "$ref": "#/components/schemas/EpochModel"
+            },
+            "title": "History",
+            "type": "array"
+          },
           "kind": {
             "const": "train",
             "default": "train",
@@ -1277,6 +1390,17 @@
             },
             "title": "Params",
             "type": "object"
+          },
+          "rows": {
+            "description": "A random sample of training rows: every feature plus the price.",
+            "items": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
           },
           "test_rows": {
             "title": "Test Rows",
@@ -1302,7 +1426,10 @@
           "test_rows",
           "loss_curve",
           "weights",
-          "coefficients"
+          "coefficients",
+          "history",
+          "feature_means",
+          "rows"
         ],
         "title": "TrainStation",
         "type": "object"

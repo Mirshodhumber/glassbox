@@ -12,6 +12,8 @@ from numpy.typing import NDArray
 
 Array = NDArray[np.float64]
 
+DIVERGENCE_LOSS = 1e3  # standardised MSE; guessing the average scores 1.0, so this is a blow-up
+
 
 @dataclass(frozen=True)
 class Scaler:
@@ -76,11 +78,18 @@ class EpochStats:
     train_loss: float  # mean squared error on standardised prices
     val_loss: float
 
+    @property
+    def diverged(self) -> bool:
+        """True once the steps overshoot so far that the loss explodes instead of falling."""
+        losses = (self.train_loss, self.val_loss)
+        return not all(np.isfinite(loss) and loss <= DIVERGENCE_LOSS for loss in losses)
+
 
 @dataclass(frozen=True)
 class TrainResult:
     model: LinearModel
     history: list[EpochStats]
+    snapshots: list[LinearModel]  # the model after each epoch, for replaying training
 
 
 @dataclass(frozen=True)
@@ -148,12 +157,14 @@ def train(
     """Train for ``epochs`` epochs; ``on_epoch`` sees every epoch's losses."""
     optimiser = GradientDescent(x_train, y_train, x_val, y_val, features, learning_rate)
     history: list[EpochStats] = []
+    snapshots: list[LinearModel] = []
     for _ in range(epochs):
         stats = optimiser.step()
         history.append(stats)
+        snapshots.append(optimiser.model())
         if on_epoch is not None:
             on_epoch(stats)
-    return TrainResult(model=optimiser.model(), history=history)
+    return TrainResult(model=optimiser.model(), history=history, snapshots=snapshots)
 
 
 def _scores(predicted: Array, actual: Array) -> Scores:

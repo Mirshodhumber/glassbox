@@ -84,9 +84,13 @@ async def run_house_prices(run: RunHandle, params: HousePricesParams) -> dict[st
         stats = None
         for epoch in range(1, params.epochs + 1):
             stats = optimiser.step()
+            # A loss that explodes may reach inf or NaN, which can't be stored or sent as JSON.
+            if not np.isfinite([stats.train_loss, stats.val_loss]).all():
+                break
             run.record_metric("train_loss", epoch, stats.train_loss)
             run.record_metric("val_loss", epoch, stats.val_loss)
-            if epoch == 1 or epoch % every == 0 or epoch == params.epochs:
+            if epoch == 1 or epoch % every == 0 or epoch == params.epochs or stats.diverged:
+                snapshot = optimiser.model()
                 async with run.span(f"epoch {epoch}", SpanType.TRAIN) as checkpoint:
                     checkpoint.set_attribute("epoch", epoch)
                     checkpoint.set_attribute("train_loss", round(stats.train_loss, 6))
@@ -94,10 +98,25 @@ async def run_house_prices(run: RunHandle, params: HousePricesParams) -> dict[st
                     checkpoint.set_attribute(
                         "weights", _round(dict(zip(FEATURES, optimiser.weights, strict=True)), 4)
                     )
+                    checkpoint.set_attribute("baseline", round(snapshot.baseline, 2))
+                    checkpoint.set_attribute("coefficients", _round(snapshot.coefficients(), 4))
                 await asyncio.sleep(params.pace_ms / 1000)
+            if stats.diverged:
+                break
         assert stats is not None
-        step.set_attribute("final_train_loss", round(stats.train_loss, 6))
-        step.set_attribute("final_val_loss", round(stats.val_loss, 6))
+        diverged = stats.diverged
+        step.set_attribute("diverged", diverged)
+        step.set_attribute("epochs_completed", stats.epoch)
+        if diverged:
+            step.set_output(
+                f"Stopped at epoch {stats.epoch}: the learning rate {params.learning_rate} "
+                "overshoots, so every step makes the error bigger instead of smaller."
+            )
+        else:
+            step.set_attribute("final_train_loss", round(stats.train_loss, 6))
+            step.set_attribute("final_val_loss", round(stats.val_loss, 6))
+    if diverged:
+        return {"diverged": True, "epochs_completed": stats.epoch}
     trained = optimiser.model()
 
     async with run.span("evaluate", SpanType.EVAL, input={"rows": len(y_test)}) as step:
