@@ -83,6 +83,13 @@ class CleaningRule(ResponseModel):
     removed: int
 
 
+class CleanPoint(ResponseModel):
+    longitude: float
+    latitude: float
+    value: float
+    removed_by: str | None = Field(description="The rule that dropped this row; null if kept.")
+
+
 class CleanStation(ResponseModel):
     kind: Literal["clean"] = "clean"
     rows_before: int
@@ -90,6 +97,9 @@ class CleanStation(ResponseModel):
     rules: list[CleaningRule]
     price_before: Histogram
     price_after: Histogram
+    points: list[CleanPoint] = Field(
+        description="Every rule's removed rows (up to 200 each) and a random sample of kept rows."
+    )
 
 
 class FeatureInfo(ResponseModel):
@@ -114,12 +124,26 @@ class FeaturesStation(ResponseModel):
     target: str
     features: list[FeatureInfo]
     scatter: Scatter
+    rows: list[dict[str, float]] = Field(
+        description="A random sample of cleaned rows: every feature plus the price."
+    )
 
 
 class LossPoint(ResponseModel):
     epoch: int
     train_loss: float
     val_loss: float
+
+
+class EpochModel(ResponseModel):
+    """The model after one epoch, in dollars.
+
+    ``price = baseline + sum(coefficients[f] * (x[f] - feature_means[f]))``.
+    """
+
+    epoch: int
+    baseline: float = Field(description="Predicted price when every feature is at its mean.")
+    coefficients: dict[str, float]
 
 
 class TrainStation(ResponseModel):
@@ -130,6 +154,11 @@ class TrainStation(ResponseModel):
     loss_curve: list[LossPoint]
     weights: dict[str, float] = Field(description="Learned weights on standardised features.")
     coefficients: dict[str, float] = Field(description="Dollars per one unit of each feature.")
+    history: list[EpochModel] = Field(description="The model after every epoch.")
+    feature_means: dict[str, float] = Field(description="Training-set mean of each feature.")
+    rows: list[dict[str, float]] = Field(
+        description="A random sample of training rows: every feature plus the price."
+    )
 
 
 class Scores(ResponseModel):
@@ -145,6 +174,9 @@ class EvaluateStation(ResponseModel):
     baseline: Scores = Field(description="Always guessing the average training price.")
     residuals: Histogram = Field(description="Predicted minus actual price, on the test set.")
     predicted_vs_actual: list[Point] = Field(description="x: actual price, y: predicted price.")
+    rows: list[dict[str, float]] = Field(
+        description="A random sample of test rows: every feature, the actual price and `predicted`."
+    )
 
 
 class FeatureRange(ResponseModel):

@@ -6,15 +6,17 @@ from functools import cache
 import numpy as np
 from numpy.typing import NDArray
 
-from glassbox_api.journeys.house_prices import model
+from glassbox_api.journeys.house_prices import dataset, model
 from glassbox_api.journeys.house_prices.dataset import FEATURES, RAW_COLUMNS, TARGET
 from glassbox_api.journeys.house_prices.examples import EXAMPLES
 from glassbox_api.journeys.house_prices.reference import reference
 from glassbox_api.journeys.models import (
     CleaningRule,
+    CleanPoint,
     CleanStation,
     ColumnProfile,
     DataStation,
+    EpochModel,
     EvaluateStation,
     ExamplePrediction,
     FeatureInfo,
@@ -33,6 +35,8 @@ from glassbox_api.journeys.models import (
 )
 
 MAX_POINTS = 1_500
+MAX_ROWS = 600  # rows that carry every feature, for the 3D scenes
+REMOVED_PER_RULE = 200
 SAMPLE_ROWS = 8
 BINS = 30
 INCOME_UNIT = "$10,000s (1990)"
@@ -129,6 +133,12 @@ def _histogram(values: NDArray[np.float64], bins: int = BINS) -> Histogram:
     return Histogram(edges=[round(float(e), 4) for e in edges], counts=[int(c) for c in counts])
 
 
+def _rows(
+    table: dataset.Table, picked: NDArray[np.intp], columns: tuple[str, ...]
+) -> list[dict[str, float]]:
+    return [{c: round(float(table[c][i]), 6) for c in columns} for i in picked]
+
+
 def _label(name: str) -> tuple[str, str, str]:
     return COLUMNS[name]
 
@@ -190,7 +200,26 @@ def _clean() -> CleanStation:
         ],
         price_before=_histogram(ref.raw[TARGET]),
         price_after=_histogram(ref.cleaned.table[TARGET]),
+        points=_clean_points(ref.raw, ref.cleaned),
     )
+
+
+def _clean_points(raw: dataset.Table, cleaned: dataset.CleanResult) -> list[CleanPoint]:
+    """Every rule's removed rows, so each rule is visible, topped up with randomly kept rows."""
+    shown: list[tuple[int, str | None]] = []
+    for rule, rows in cleaned.removed.items():
+        shown += [(int(rows[i]), rule) for i in _sample(len(rows), REMOVED_PER_RULE, seed=3)]
+    kept = cleaned.kept[_sample(len(cleaned.kept), MAX_POINTS - len(shown), seed=4)]
+    shown += [(int(i), None) for i in kept]
+    return [
+        CleanPoint(
+            longitude=float(raw["longitude"][i]),
+            latitude=float(raw["latitude"][i]),
+            value=float(raw[TARGET][i]),
+            removed_by=rule,
+        )
+        for i, rule in sorted(shown)
+    ]
 
 
 def _features() -> FeaturesStation:
@@ -219,6 +248,7 @@ def _features() -> FeaturesStation:
             target=TARGET,
             points=[Point(x=float(table[strongest][i]), y=float(price[i])) for i in picked],
         ),
+        rows=_rows(table, _sample(len(price), MAX_ROWS, seed=5), (*FEATURES, TARGET)),
     )
 
 
@@ -239,6 +269,24 @@ def _train() -> TrainStation:
             f: round(float(w), 4) for f, w in zip(FEATURES, trained.model.weights, strict=True)
         },
         coefficients={f: round(c, 2) for f, c in trained.model.coefficients().items()},
+        history=[
+            EpochModel(
+                epoch=h.epoch,
+                baseline=round(snapshot.baseline, 2),
+                coefficients={f: round(c, 4) for f, c in snapshot.coefficients().items()},
+            )
+            for h, snapshot in zip(trained.history, trained.snapshots, strict=True)
+        ],
+        feature_means={
+            f: round(float(m), 6) for f, m in zip(FEATURES, trained.model.scaler.mean, strict=True)
+        },
+        rows=[
+            {
+                **{f: round(float(ref.x_train[i, j]), 6) for j, f in enumerate(FEATURES)},
+                TARGET: float(ref.y_train[i]),
+            }
+            for i in _sample(len(ref.y_train), MAX_ROWS, seed=6)
+        ],
     )
 
 
@@ -254,6 +302,14 @@ def _evaluate() -> EvaluateStation:
         residuals=_histogram(predicted - ref.y_test),
         predicted_vs_actual=[
             Point(x=float(ref.y_test[i]), y=round(float(predicted[i]), 2)) for i in picked
+        ],
+        rows=[
+            {
+                **{f: round(float(ref.x_test[i, j]), 6) for j, f in enumerate(FEATURES)},
+                TARGET: float(ref.y_test[i]),
+                "predicted": round(float(predicted[i]), 2),
+            }
+            for i in _sample(len(ref.y_test), MAX_ROWS, seed=7)
         ],
     )
 

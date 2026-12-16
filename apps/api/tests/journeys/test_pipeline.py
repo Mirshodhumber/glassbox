@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from glassbox_api.journeys.house_prices.dataset import FEATURES
 from glassbox_api.journeys.house_prices.pipeline import HousePricesParams, run_house_prices
 from glassbox_api.tracing import EventBus, RunKind, SqlTraceStore, Status, Tracer
 
@@ -52,6 +53,32 @@ async def test_training_checkpoints_and_metrics_cover_every_epoch(engine: AsyncE
     for name in ("train_loss", "val_loss"):
         values = await store.get_metrics(run_id, name=name)
         assert [m.step for m in values] == list(range(1, 31))
+
+
+async def test_checkpoints_carry_the_model_in_dollars(engine: AsyncEngine) -> None:
+    _, store, run_id = await _train(engine, HousePricesParams(epochs=30))
+    spans = await store.get_spans(run_id)
+    train_id = next(s.id for s in spans if s.name == "train")
+    last = [s for s in spans if s.parent_id == train_id][-1]
+    assert isinstance(last.attributes["baseline"], float)
+    coefficients = last.attributes["coefficients"]
+    assert isinstance(coefficients, dict)
+    assert set(coefficients) == set(FEATURES)
+
+
+async def test_a_diverging_run_stops_and_says_so(engine: AsyncEngine) -> None:
+    result, store, run_id = await _train(engine, HousePricesParams(epochs=1000, learning_rate=1.0))
+    assert result["diverged"] is True
+    assert isinstance(result["epochs_completed"], int)
+    assert result["epochs_completed"] < 1000
+    spans = await store.get_spans(run_id)
+    top = [s.name for s in spans if s.parent_id is None]
+    assert top == TOP_LEVEL[: TOP_LEVEL.index("train") + 1]
+    train = next(s for s in spans if s.name == "train")
+    assert train.attributes["diverged"] is True
+    run = await store.get_run(run_id)
+    assert run is not None
+    assert run.status == Status.OK
 
 
 async def test_result_reports_scores_against_the_baseline(engine: AsyncEngine) -> None:

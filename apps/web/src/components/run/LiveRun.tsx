@@ -7,6 +7,7 @@ import { TraceViewer } from "@/components/trace/TraceViewer";
 import { useRunStream } from "@/hooks/useRunStream";
 import { api } from "@/lib/api";
 import { lossCurve, predictionInsight } from "@/lib/insights";
+import { UNREACHABLE } from "@/lib/journeys";
 
 import { LossChart } from "./LossChart";
 import { PredictionCard } from "./PredictionCard";
@@ -39,7 +40,7 @@ export function LiveRun() {
       else if (response.status === 429) setStartError("A few runs are already going. Try again in a moment.");
       else setStartError((error as { detail?: string } | undefined)?.detail ?? "The run could not start.");
     } catch {
-      setStartError("Can't reach the Glassbox API. Is it running on port 8000?");
+      setStartError(UNREACHABLE);
     } finally {
       setStarting(false);
     }

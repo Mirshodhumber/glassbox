@@ -1,10 +1,17 @@
+"use client";
+
 import type { EvaluateStation } from "@glassbox/api-client";
+import type { ReactNode } from "react";
 
 import { HistogramChart } from "@/components/charts/HistogramChart";
 import { ScatterChart } from "@/components/charts/ScatterChart";
+import { Scene3D } from "@/components/scene/Scene3D";
+import { EvaluateScene } from "@/components/scene/scenes";
+import { describeEvaluate } from "@/lib/describe";
 import { formatCompactMoney, formatMoney } from "@/lib/format";
 
 import { Panel } from "../Panel";
+import { StationLayout } from "../StationLayout";
 
 function Scorecard({ title, mae, rmse, r2, highlight }: { title: string; mae: number; rmse: number; r2: number; highlight?: boolean }) {
   return (
@@ -28,9 +35,30 @@ function Scorecard({ title, mae, rmse, r2, highlight }: { title: string; mae: nu
   );
 }
 
-export function EvaluateView({ data }: { data: EvaluateStation }) {
+export function EvaluateView({ data, narration }: { data: EvaluateStation; narration: ReactNode }) {
   const better = 1 - data.model.mae / data.baseline.mae;
+  const target = "median_house_value";
+  const scored = data.rows.map((r) => ({ median_house_value: r[target], predicted: r.predicted }));
+  const scene = (
+    <Scene3D
+      label="Every test neighbourhood: real price and the model's guess"
+      description={`${describeEvaluate(scored)} Green sticks are near misses; red ones are the biggest.`}
+      fallback={
+        <ScatterChart
+          points={scored.map((r) => ({ x: r.median_house_value, y: r.predicted }))}
+          xLabel="Actual price"
+          yLabel="Predicted price"
+          label="Predicted against actual price for the sampled test neighbourhoods"
+          formatX={formatCompactMoney}
+          formatY={formatCompactMoney}
+          diagonal
+        />
+      }
+      scene={(view) => <EvaluateScene rows={data.rows} x="median_income" z="latitude" target={target} view={view} />}
+    />
+  );
   return (
+    <StationLayout scene={scene} narration={narration}>
     <div className="space-y-6">
       <p className="max-w-3xl text-sm leading-relaxed text-zinc-400">
         Scored on <span className="text-zinc-200">{data.test_rows.toLocaleString("en-US")}</span> neighbourhoods it never
@@ -61,5 +89,6 @@ export function EvaluateView({ data }: { data: EvaluateStation }) {
         </Panel>
       </div>
     </div>
+    </StationLayout>
   );
 }

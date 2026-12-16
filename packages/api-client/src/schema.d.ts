@@ -196,6 +196,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CleanPoint */
+        CleanPoint: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Removed By
+             * @description The rule that dropped this row; null if kept.
+             */
+            removed_by: string | null;
+            /** Value */
+            value: number;
+        };
         /** CleanStation */
         CleanStation: {
             /**
@@ -203,6 +217,11 @@ export interface components {
              * @enum {string}
              */
             kind: "clean";
+            /**
+             * Points
+             * @description Every rule's removed rows (up to 200 each) and a random sample of kept rows.
+             */
+            points: components["schemas"]["CleanPoint"][];
             price_after: components["schemas"]["Histogram"];
             price_before: components["schemas"]["Histogram"];
             /** Rows After */
@@ -284,6 +303,25 @@ export interface components {
             /** Url */
             url: string;
         };
+        /**
+         * EpochModel
+         * @description The model after one epoch, in dollars.
+         *
+         *     ``price = baseline + sum(coefficients[f] * (x[f] - feature_means[f]))``.
+         */
+        EpochModel: {
+            /**
+             * Baseline
+             * @description Predicted price when every feature is at its mean.
+             */
+            baseline: number;
+            /** Coefficients */
+            coefficients: {
+                [key: string]: number;
+            };
+            /** Epoch */
+            epoch: number;
+        };
         /** EvaluateStation */
         EvaluateStation: {
             /** @description Always guessing the average training price. */
@@ -301,6 +339,13 @@ export interface components {
             predicted_vs_actual: components["schemas"]["Point"][];
             /** @description Predicted minus actual price, on the test set. */
             residuals: components["schemas"]["Histogram"];
+            /**
+             * Rows
+             * @description A random sample of test rows: every feature, the actual price and `predicted`.
+             */
+            rows: {
+                [key: string]: number;
+            }[];
             /** Test Rows */
             test_rows: number;
         };
@@ -370,6 +415,13 @@ export interface components {
              * @enum {string}
              */
             kind: "features";
+            /**
+             * Rows
+             * @description A random sample of cleaned rows: every feature plus the price.
+             */
+            rows: {
+                [key: string]: number;
+            }[];
             scatter: components["schemas"]["Scatter"];
             /** Target */
             target: string;
@@ -727,6 +779,18 @@ export interface components {
                 [key: string]: number;
             };
             /**
+             * Feature Means
+             * @description Training-set mean of each feature.
+             */
+            feature_means: {
+                [key: string]: number;
+            };
+            /**
+             * History
+             * @description The model after every epoch.
+             */
+            history: components["schemas"]["EpochModel"][];
+            /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
@@ -737,6 +801,13 @@ export interface components {
             params: {
                 [key: string]: number;
             };
+            /**
+             * Rows
+             * @description A random sample of training rows: every feature plus the price.
+             */
+            rows: {
+                [key: string]: number;
+            }[];
             /** Test Rows */
             test_rows: number;
             /** Train Rows */

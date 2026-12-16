@@ -3,9 +3,12 @@
 import type { StationData } from "@glassbox/api-client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
+import { ScenePlaceholder } from "@/components/scene/Scene3D";
 import { fetchJourney, fetchStation } from "@/lib/journeys";
 
+import { StationLayout } from "./StationLayout";
 import { CleanView } from "./stations/CleanView";
 import { DataView } from "./stations/DataView";
 import { EvaluateView } from "./stations/EvaluateView";
@@ -13,34 +16,25 @@ import { FeaturesView } from "./stations/FeaturesView";
 import { PredictView } from "./stations/PredictView";
 import { TrainView } from "./stations/TrainView";
 
-function StationBody({ data }: { data: StationData }) {
+function StationBody({ data, narration }: { data: StationData; narration: ReactNode }) {
   switch (data.kind) {
     case "data":
-      return <DataView data={data} />;
+      return <DataView data={data} narration={narration} />;
     case "clean":
-      return <CleanView data={data} />;
+      return <CleanView data={data} narration={narration} />;
     case "features":
-      return <FeaturesView data={data} />;
+      return <FeaturesView data={data} narration={narration} />;
     case "train":
-      return <TrainView data={data} />;
+      return <TrainView data={data} narration={narration} />;
     case "evaluate":
-      return <EvaluateView data={data} />;
+      return <EvaluateView data={data} narration={narration} />;
     case "predict":
-      return <PredictView data={data} />;
+      return <PredictView data={data} narration={narration} />;
   }
 }
 
-function Skeleton() {
-  return (
-    <div aria-hidden className="grid animate-pulse gap-6 lg:grid-cols-2">
-      <div className="h-72 rounded-2xl bg-white/[0.04]" />
-      <div className="h-72 rounded-2xl bg-white/[0.04]" />
-    </div>
-  );
-}
-
-/** One station: the step-by-step header, its data views, and back / next. */
-export function StationPage({ slug, station }: { slug: string; station: string }) {
+/** One station: the step-by-step header, narration, its data views, and back / next. */
+export function StationPage({ slug, station, narration }: { slug: string; station: string; narration: ReactNode }) {
   const journey = useQuery({ queryKey: ["journey", slug], queryFn: () => fetchJourney(slug) });
   const data = useQuery({ queryKey: ["station", slug, station], queryFn: () => fetchStation(slug, station) });
 
@@ -86,17 +80,35 @@ export function StationPage({ slug, station }: { slug: string; station: string }
         {current && <p className="mt-2 max-w-2xl text-zinc-400">{current.summary}</p>}
       </header>
 
-      <div className="mt-8">
-        {error ? (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-200 ring-1 ring-rose-400/20">
-            {error.message}
-          </p>
-        ) : data.data ? (
-          <StationBody data={data.data} />
-        ) : (
-          <Skeleton />
-        )}
-      </div>
+      {error ? (
+        <StationLayout
+          narration={narration}
+          scene={
+            <ScenePlaceholder>
+              <div className="space-y-3">
+                <p role="alert" className="text-sm text-rose-200">
+                  {error.message}
+                </p>
+                <p className="text-xs text-zinc-500">The explanation beside this still works without it.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void journey.refetch();
+                    void data.refetch();
+                  }}
+                  className="rounded-lg px-3 py-1.5 text-xs text-zinc-200 ring-1 ring-white/15 hover:bg-white/5"
+                >
+                  Try again
+                </button>
+              </div>
+            </ScenePlaceholder>
+          }
+        />
+      ) : data.data ? (
+        <StationBody data={data.data} narration={narration} />
+      ) : (
+        <StationLayout narration={narration} scene={<ScenePlaceholder />} />
+      )}
 
       <footer className="mt-12 flex items-center justify-between border-t border-white/5 pt-6 text-sm">
         {previous ? (

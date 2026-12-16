@@ -1,0 +1,61 @@
+Real data is messy, and a model believes everything you show it. Cleaning means removing rows that
+would teach it something untrue, and writing down why, so anyone can check.
+
+Three rules run here, in order:
+
+1. **Capped prices.** The census wrote every home worth more than $500,000 as exactly $500,001.
+   Their real value is unknown, so keeping them would teach the model a ceiling that isn't real.
+2. **Implausible rooms.** A few neighbourhoods average more than 20 rooms per household. Those are
+   mostly holiday homes or data errors, not typical housing.
+3. **Implausible occupancy.** More than 10 people per household usually means dormitories, prisons
+   or barracks were counted as households.
+
+Together they remove about one row in twenty: a small price for a model that learns from honest
+data.
+
+<LookFor>
+
+- Turn each rule on to see which neighbourhoods it removes, and where they are.
+- The capped prices are the tallest columns: the most expensive areas lose their top end.
+- Below, the spike at $500,001 in the price histogram disappears.
+
+</LookFor>
+
+<GoDeeper>
+
+### A rule is a mask
+
+Each rule asks a yes-or-no question about every row, giving a mask $$m$$. Only rows where the
+answer is yes survive:
+
+$$
+\text{kept} = \{\, i : m_i \,\}, \qquad m_i = \left[\, y_i < 500001 \,\right]
+$$
+
+Rules run one after another, so each sees only what the one before kept. The code records every
+rule's counts before and after, and which rows it dropped. The 3D scene draws those dropped rows
+(up to 200 per rule) among a random sample of the rows kept.
+
+### The code
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/dataset.py"
+    def apply(name: str, description: str, keep: NDArray[np.bool_]) -> None:
+        nonlocal table, rows
+        before = len(table[TARGET])
+        table = _filter(table, keep)
+        removed[name], rows = rows[~keep], rows[keep]
+        steps.append(CleaningStep(name, description, before, len(table[TARGET])))
+```
+
+The first rule, with the reason it gives:
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/dataset.py"
+    apply(
+        "drop_capped_prices",
+        "The census recorded every price above $500,000 as $500,001, so the real value is "
+        "unknown. Training on them would teach the model a ceiling that isn't real.",
+        raw[TARGET] < PRICE_CAP,
+    )
+```
+
+</GoDeeper>

@@ -1,0 +1,62 @@
+A model can only compare numbers that mean the same thing from row to row. Raw totals don't: a
+neighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.
+
+So we turn totals into **ratios**:
+
+- **rooms per household**: how roomy a typical home is,
+- **bedrooms per room**: low means more living space besides bedrooms,
+- **people per household**: how crowded homes are.
+
+These are _engineered features_, made from other columns. With median income, house age, latitude
+and longitude, they give the model seven clues.
+
+The bars below show how strongly each clue moves with price. Median income is by far the strongest:
+richer neighbourhoods have pricier homes. But no single clue explains everything, which is why the
+model gets all seven.
+
+<LookFor>
+
+- Choose any two features for the floor of the chart. Height is always the price.
+- Income against price climbs clearly; most other pairs are a loose cloud.
+- How wide the cloud spreads is what those features alone can't explain.
+
+</LookFor>
+
+<GoDeeper>
+
+### Correlation
+
+Each bar is the Pearson correlation between a feature $$x$$ and the price $$y$$, from -1 to 1:
+
+$$
+r = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_i (x_i - \bar{x})^2}\,\sqrt{\sum_i (y_i - \bar{y})^2}}
+$$
+
+### One scale for every feature
+
+Income is around 4, longitude around -120. Before training, each feature is standardised to mean 0
+and spread 1, so a single learning rate suits them all:
+
+$$
+z = \frac{x - \mu}{\sigma}
+$$
+
+### The code
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/dataset.py"
+def engineer(table: Table) -> Table:
+    """Add per-household ratios: totals depend on how big a block group is, ratios don't."""
+    return {
+        **table,
+        "rooms_per_household": table["total_rooms"] / table["households"],
+        "bedrooms_per_room": table["total_bedrooms"] / table["total_rooms"],
+        "people_per_household": table["population"] / table["households"],
+    }
+```
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/model.py"
+    def transform(self, x: Array) -> Array:
+        return (x - self.mean) / self.std
+```
+
+</GoDeeper>

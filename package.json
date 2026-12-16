@@ -13,5 +13,8 @@
   "scripts": {
     "api:schema": "cd apps/api && uv run python scripts/export_openapi.py ../../packages/api-client/openapi.json && cd ../.. && npm run generate -w @glassbox/api-client",
     "dev:web": "npm run dev -w @glassbox/web"
+  },
+  "overrides": {
+    "katex": "^0.19.1"
   }
 }

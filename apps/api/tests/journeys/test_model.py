@@ -87,3 +87,20 @@ def test_training_loss_never_rises(trained: model.TrainResult) -> None:
     losses = [h.train_loss for h in trained.history]
     assert all(b <= a + 1e-12 for a, b in itertools.pairwise(losses))
     assert losses[-1] < 0.45  # 1.0 is the error of always guessing the average
+
+
+def test_snapshots_hold_the_model_after_every_epoch(trained: model.TrainResult) -> None:
+    assert len(trained.snapshots) == len(trained.history) == 150
+    assert np.array_equal(trained.snapshots[-1].weights, trained.model.weights)
+    assert trained.snapshots[-1].bias == trained.model.bias
+    assert not np.array_equal(trained.snapshots[0].weights, trained.snapshots[-1].weights)
+
+
+@pytest.mark.parametrize(
+    ("train_loss", "val_loss", "diverged"),
+    [(0.4, 0.4, False), (2e3, 1.0, True), (1.0, float("inf"), True), (float("nan"), 1.0, True)],
+)
+def test_divergence_means_a_loss_that_blew_up(
+    train_loss: float, val_loss: float, diverged: bool
+) -> None:
+    assert model.EpochStats(1, train_loss, val_loss).diverged is diverged

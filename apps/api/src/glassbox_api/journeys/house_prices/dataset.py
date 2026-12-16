@@ -53,6 +53,8 @@ class CleaningStep:
 class CleanResult:
     table: Table
     steps: list[CleaningStep]
+    kept: NDArray[np.intp]  # raw row indices that survived every rule
+    removed: dict[str, NDArray[np.intp]]  # raw row indices each rule dropped, in rule order
 
 
 @cache
@@ -75,12 +77,15 @@ def _filter(table: Table, keep: NDArray[np.bool_]) -> Table:
 def clean(raw: Table) -> CleanResult:
     """Drop rows whose values are censored or implausible, recording what each rule removed."""
     steps: list[CleaningStep] = []
+    removed: dict[str, NDArray[np.intp]] = {}
     table = raw
+    rows = np.arange(len(raw[TARGET]))
 
     def apply(name: str, description: str, keep: NDArray[np.bool_]) -> None:
-        nonlocal table
+        nonlocal table, rows
         before = len(table[TARGET])
         table = _filter(table, keep)
+        removed[name], rows = rows[~keep], rows[keep]
         steps.append(CleaningStep(name, description, before, len(table[TARGET])))
 
     apply(
@@ -103,7 +108,7 @@ def clean(raw: Table) -> CleanResult:
         "dormitories, prisons or barracks counted as households.",
         people <= MAX_PEOPLE_PER_HOUSEHOLD,
     )
-    return CleanResult(table=table, steps=steps)
+    return CleanResult(table=table, steps=steps, kept=rows, removed=removed)
 
 
 def engineer(table: Table) -> Table:

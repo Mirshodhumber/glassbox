@@ -1,0 +1,56 @@
+A model that only did well on the data it trained on would be useless. So before training, one
+neighbourhood in five was set aside as a **test set**, and the model never saw it.
+
+Now it predicts prices for those test neighbourhoods, and we compare with the truth. Three scores
+sum up how close it got:
+
+- **MAE**, the mean absolute error: the typical miss, in dollars.
+- **RMSE**: like MAE, but big misses count extra.
+- **R²**: the share of the differences in price that the model explains, from 0 (no better than
+  guessing the average) to 1 (perfect).
+
+A score means little without a comparison, so we also score a "model" that always guesses the
+average training price. Beating it by a wide margin shows the weights learned something real.
+
+The model isn't perfect. It is a straight-line recipe, so some neighbourhoods are badly missed. The
+scene shows which ones.
+
+<LookFor>
+
+- Each stick is one test neighbourhood. The dot is its real price; the other end is the model's
+  guess.
+- Long, warm-coloured sticks are the big misses. Look at where they gather.
+- Short green sticks are near misses. Full red marks the worst tenth of guesses in this sample.
+
+</LookFor>
+
+<GoDeeper>
+
+### The scores
+
+For $$n$$ test rows with predictions $$\hat{y}_i$$:
+
+$$
+\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} \left| \hat{y}_i - y_i \right|, \qquad \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right)^2}
+$$
+
+$$
+R^2 = 1 - \frac{\sum_i (\hat{y}_i - y_i)^2}{\sum_i (y_i - \bar{y})^2}
+$$
+
+The baseline predicts $$\bar{y}$$ for every row, so its R² is about 0 by definition.
+
+### The code
+
+```python title="apps/api/src/glassbox_api/journeys/house_prices/model.py"
+def _scores(predicted: Array, actual: Array) -> Scores:
+    error = predicted - actual
+    total = float(np.sum((actual - actual.mean()) ** 2))
+    return Scores(
+        mae=float(np.mean(np.abs(error))),
+        rmse=float(np.sqrt(np.mean(error**2))),
+        r2=1 - float(np.sum(error**2)) / total,
+    )
+```
+
+</GoDeeper>

@@ -9,7 +9,7 @@ export const JOURNEYS: Record<string, readonly string[]> = {
 
 export class ApiError extends Error {}
 
-const UNREACHABLE = "Can't reach the Glassbox API. Is it running on port 8000?";
+export const UNREACHABLE = "Can't reach the Glassbox API right now. If it was asleep, it takes about a minute to wake up.";
 
 export async function fetchJourney(slug: string): Promise<Journey> {
   const { data, error } = await api
