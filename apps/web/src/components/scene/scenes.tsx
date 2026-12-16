@@ -13,3 +13,5 @@ export const DataScene = dynamic(() => import("./DataScene"), { ssr: false, load
 export const CleanScene = dynamic(() => import("./CleanScene"), { ssr: false, loading });
 export const FeaturesScene = dynamic(() => import("./FeaturesScene"), { ssr: false, loading });
 export const TrainScene = dynamic(() => import("./TrainScene"), { ssr: false, loading });
+export const EvaluateScene = dynamic(() => import("./EvaluateScene"), { ssr: false, loading });
+export const PredictScene = dynamic(() => import("./PredictScene"), { ssr: false, loading });

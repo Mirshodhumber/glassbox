@@ -83,3 +83,34 @@ export function checkpointsFromSpans(spans: Span[]): Checkpoint[] {
   });
   return checkpoints.sort((a, b) => a.epoch - b.epoch);
 }
+
+export type Segment = { feature: string; from: number; to: number };
+
+/**
+ * The prediction as a tower: the baseline from zero, then each feature's contribution stacked on
+ * top, up for positive and down for negative, in the order given. The last segment ends at the price.
+ */
+export function towerSegments(baseline: number, contributions: Record<string, number>): Segment[] {
+  const segments: Segment[] = [{ feature: "baseline", from: 0, to: baseline }];
+  let level = baseline;
+  for (const [feature, value] of Object.entries(contributions)) {
+    segments.push({ feature, from: level, to: level + value });
+    level += value;
+  }
+  return segments;
+}
+
+export type Stick = { actual: number; predicted: number; error: number; severity: number };
+
+/**
+ * One stick per test row, from its actual price to the model's guess. ``severity`` runs from 0 to 1
+ * against the 90th-percentile miss, so a single wild miss doesn't wash every other stick out.
+ */
+export function errorSticks(rows: { median_house_value: number; predicted: number }[]): Stick[] {
+  const misses = rows.map((r) => Math.abs(r.predicted - r.median_house_value)).sort((a, b) => a - b);
+  const cap = misses[Math.round(0.9 * (misses.length - 1))] ?? 0;
+  return rows.map(({ median_house_value: actual, predicted }) => {
+    const error = predicted - actual;
+    return { actual, predicted, error, severity: cap > 0 ? Math.min(1, Math.abs(error) / cap) : 0 };
+  });
+}

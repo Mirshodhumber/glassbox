@@ -2,7 +2,7 @@ import type { Span } from "@glassbox/api-client";
 import { describe, expect, it } from "vitest";
 
 import { priceHsl } from "./charts";
-import { checkpointsFromSpans, clampedScale, gridValues, planeAt, robustRange } from "./scene";
+import { checkpointsFromSpans, clampedScale, errorSticks, gridValues, planeAt, robustRange, towerSegments } from "./scene";
 
 function span(name: string, attributes: Span["attributes"], extra: Partial<Span> = {}): Span {
   return {
@@ -122,5 +122,41 @@ describe("robustRange", () => {
   it("widens a single value into a usable range", () => {
     expect(robustRange([5, 5, 5])).toEqual([4.5, 5.5]);
     expect(robustRange([])).toEqual([0, 1]);
+  });
+});
+
+describe("towerSegments", () => {
+  it("stacks the baseline, then each contribution in the order given, ending at the price", () => {
+    expect(towerSegments(200_000, { median_income: 80_000, latitude: -15_000, house_age: 5_000 })).toEqual([
+      { feature: "baseline", from: 0, to: 200_000 },
+      { feature: "median_income", from: 200_000, to: 280_000 },
+      { feature: "latitude", from: 280_000, to: 265_000 },
+      { feature: "house_age", from: 265_000, to: 270_000 },
+    ]);
+  });
+
+  it("is just the baseline when nothing contributes", () => {
+    expect(towerSegments(150_000, {})).toEqual([{ feature: "baseline", from: 0, to: 150_000 }]);
+  });
+});
+
+describe("errorSticks", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ median_house_value: 100_000, predicted: 100_000 + (i + 1) * 10 * (i % 2 ? -1 : 1) }));
+
+  it("keeps each row's actual price, prediction and signed error", () => {
+    const [first, second] = errorSticks(rows);
+    expect(first).toMatchObject({ actual: 100_000, predicted: 100_010, error: 10 });
+    expect(second).toMatchObject({ actual: 100_000, predicted: 99_980, error: -20 });
+  });
+
+  it("scores severity against the 90th-percentile miss, capped at 1", () => {
+    const sticks = errorSticks(rows);
+    expect(sticks[4].severity).toBeCloseTo(50 / 90);
+    expect(sticks[8].severity).toBe(1);
+    expect(sticks[9].severity).toBe(1);
+  });
+
+  it("gives every stick zero severity when the model is perfect", () => {
+    expect(errorSticks([{ median_house_value: 5, predicted: 5 }])[0].severity).toBe(0);
   });
 });
