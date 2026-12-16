@@ -134,31 +134,31 @@ export interface components {
              * @description Passes of gradient descent over the data.
              * @default 60
              */
-            epochs: number;
+            epochs?: number;
             /**
              * Learning Rate
              * @description Step size per update.
              * @default 0.1
              */
-            learning_rate: number;
+            learning_rate?: number;
             /**
              * Pace Ms
              * @description Pause after each recorded epoch.
              * @default 0
              */
-            pace_ms: number;
+            pace_ms?: number;
             /**
              * Samples
              * @description Houses to generate.
              * @default 300
              */
-            samples: number;
+            samples?: number;
             /**
              * Seed
              * @description Random seed, for repeatable runs.
              * @default 42
              */
-            seed: number;
+            seed?: number;
         };
         /** Ready */
         Ready: {
@@ -178,22 +178,22 @@ export interface components {
          */
         Run: {
             /** Duration Ms */
-            duration_ms?: number | null;
+            duration_ms: number | null;
             /** Ended At */
-            ended_at?: string | null;
+            ended_at: string | null;
             /** Error */
-            error?: string | null;
+            error: string | null;
             /** Id */
             id: string;
             kind: components["schemas"]["RunKind"];
             /** Name */
             name: string;
             /** Params */
-            params?: {
+            params: {
                 [key: string]: components["schemas"]["JsonValue"];
             };
             /** Result */
-            result?: {
+            result: {
                 [key: string]: components["schemas"]["JsonValue"];
             } | null;
             /**
@@ -224,25 +224,25 @@ export interface components {
          */
         Span: {
             /** Attributes */
-            attributes?: {
+            attributes: {
                 [key: string]: components["schemas"]["JsonValue"];
             };
             /** Duration Ms */
-            duration_ms?: number | null;
+            duration_ms: number | null;
             /** Ended At */
-            ended_at?: string | null;
+            ended_at: string | null;
             /** Error */
-            error?: string | null;
+            error: string | null;
             /** Id */
             id: string;
             /** Input Preview */
-            input_preview?: string | null;
+            input_preview: string | null;
             /** Name */
             name: string;
             /** Output Preview */
-            output_preview?: string | null;
+            output_preview: string | null;
             /** Parent Id */
-            parent_id?: string | null;
+            parent_id: string | null;
             /** Run Id */
             run_id: string;
             /**
@@ -283,10 +283,10 @@ export interface components {
          * @description What the live stream sends: a span or run snapshot at a moment in time.
          */
         TraceEvent: {
-            run?: components["schemas"]["Run"] | null;
+            run: components["schemas"]["Run"] | null;
             /** Run Id */
             run_id: string;
-            span?: components["schemas"]["Span"] | null;
+            span: components["schemas"]["Span"] | null;
             /**
              * Type
              * @enum {string}

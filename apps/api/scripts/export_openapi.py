@@ -13,7 +13,9 @@ from glassbox_api.main import create_app
 def main() -> None:
     target = Path(sys.argv[1] if len(sys.argv) > 1 else "openapi.json")
     schema = create_app().openapi()
-    target.write_text(json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"Wrote {target}")
 
 

@@ -191,7 +191,13 @@
           "kind",
           "name",
           "status",
-          "started_at"
+          "params",
+          "started_at",
+          "ended_at",
+          "duration_ms",
+          "span_count",
+          "result",
+          "error"
         ],
         "title": "Run",
         "type": "object"
@@ -323,10 +329,17 @@
         "required": [
           "id",
           "run_id",
+          "parent_id",
           "name",
           "type",
           "status",
-          "started_at"
+          "started_at",
+          "ended_at",
+          "duration_ms",
+          "attributes",
+          "input_preview",
+          "output_preview",
+          "error"
         ],
         "title": "Span",
         "type": "object"
@@ -430,7 +443,9 @@
         },
         "required": [
           "type",
-          "run_id"
+          "run_id",
+          "span",
+          "run"
         ],
         "title": "TraceEvent",
         "type": "object"

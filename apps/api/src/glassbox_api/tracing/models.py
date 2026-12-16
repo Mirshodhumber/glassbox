@@ -2,7 +2,13 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
+
+
+class ResponseModel(BaseModel):
+    """Fields with defaults are always present in responses, so the schema marks them required."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class SpanType(StrEnum):
@@ -28,7 +34,7 @@ class Status(StrEnum):
     ERROR = "error"
 
 
-class Span(BaseModel):
+class Span(ResponseModel):
     """One step of a run. Spans nest through ``parent_id``."""
 
     id: str
@@ -46,7 +52,7 @@ class Span(BaseModel):
     error: str | None = None
 
 
-class Run(BaseModel):
+class Run(ResponseModel):
     """One execution of a pipeline, a prediction, a chat answer or an external job."""
 
     id: str
@@ -62,7 +68,7 @@ class Run(BaseModel):
     error: str | None = None
 
 
-class Trace(BaseModel):
+class Trace(ResponseModel):
     run: Run
     spans: list[Span]
 
@@ -70,7 +76,7 @@ class Trace(BaseModel):
 EventType = Literal["run.started", "span.started", "span.ended", "run.ended"]
 
 
-class TraceEvent(BaseModel):
+class TraceEvent(ResponseModel):
     """What the live stream sends: a span or run snapshot at a moment in time."""
 
     type: EventType
