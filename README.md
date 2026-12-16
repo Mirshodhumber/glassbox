@@ -13,9 +13,8 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 
 ![A live training run: every step on a timeline, the loss falling, and the prediction explained](docs/assets/live-run.jpg)
 
-> 🚧 **Under active development.** Phase 1 (foundation) is complete on the
-> [`feat/phase-1-foundation`](https://github.com/Mirshodhumber/glassbox/tree/feat/phase-1-foundation) branch.
-> Read the [system design](docs/design/2026-12-15-glassbox-design.md) and the
+> 🚧 **Under active development.** Phase 1 (foundation) is complete; Phase 2
+> (the first full ML journey) is next. Read the [system design](docs/design/2026-12-15-glassbox-design.md) and the
 > [architecture notes](docs/architecture.md).
 
 ## What works today
