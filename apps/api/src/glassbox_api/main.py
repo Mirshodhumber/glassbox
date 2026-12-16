@@ -1,15 +1,18 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from glassbox_api import __version__
 from glassbox_api.config import Settings
 from glassbox_api.db import create_engine, migrate
 from glassbox_api.errors import install_error_handlers
+from glassbox_api.journeys.registry import JOURNEYS
 from glassbox_api.middleware import REQUEST_ID_HEADER, RequestIdMiddleware
-from glassbox_api.routes import health, runs
+from glassbox_api.routes import health, journeys, predict, runs
 from glassbox_api.runs_service import RunsService
 from glassbox_api.tracing import EventBus, SqlTraceStore, Tracer
 
@@ -20,6 +23,9 @@ API_PREFIX = "/api/v1"
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if app.state.settings.auto_migrate:
         await migrate(app.state.engine)
+    # Train the reference models now, so the first visitor to a station doesn't wait.
+    for entry in JOURNEYS.values():
+        await asyncio.to_thread(entry.warm_up)
     yield
     await app.state.runs.shutdown()
     await app.state.engine.dispose()
@@ -45,10 +51,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type", REQUEST_ID_HEADER],
         expose_headers=[REQUEST_ID_HEADER],
     )
+    app.add_middleware(GZipMiddleware, minimum_size=1024)  # station payloads; skips SSE
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(runs.router, prefix=API_PREFIX)
+    app.include_router(journeys.router, prefix=API_PREFIX)
+    app.include_router(predict.router, prefix=API_PREFIX)
     return app
 
 
