@@ -2,7 +2,7 @@
 # The API applies database migrations itself on startup. Redis joins in Phase 5 (rate limits).
 services:
   db:
-    image: postgres:16
+    image: public.ecr.aws/docker/library/postgres:16
     environment:
       POSTGRES_USER: glassbox
       POSTGRES_PASSWORD: glassbox  # local development only

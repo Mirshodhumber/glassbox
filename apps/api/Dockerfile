@@ -1,4 +1,5 @@
-FROM python:3.12-slim
+# Docker Official Images via AWS's public mirror: Docker Hub rate-limits shared CI machines.
+FROM public.ecr.aws/docker/library/python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 
