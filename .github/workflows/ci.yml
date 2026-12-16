@@ -19,6 +19,19 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: glassbox
+          POSTGRES_PASSWORD: glassbox
+          POSTGRES_DB: glassbox_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U glassbox"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
@@ -28,7 +41,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src
-      - run: uv run pytest -q
+      - name: Tests on SQLite
+        run: uv run pytest -q
+      - name: Tests on Postgres
+        run: uv run pytest -q
+        env:
+          GLASSBOX_TEST_DATABASE_URL: postgresql+asyncpg://glassbox:glassbox@localhost:5432/glassbox_test
 
   contract:
     name: API contract · generated client is up to date

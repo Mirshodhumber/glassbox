@@ -17,11 +17,15 @@ COPY README.md ./
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
-RUN useradd --create-home --uid 1000 glassbox
+RUN useradd --create-home --uid 1000 glassbox \
+    && mkdir /app/data && chown glassbox /app/data
 USER glassbox
 
+# Without GLASSBOX_DATABASE_URL the API keeps a SQLite file here; production points it at Postgres.
+# Migrations run on startup.
 ENV PATH="/app/.venv/bin:$PATH" \
-    PORT=8000
+    PORT=8000 \
+    GLASSBOX_DATABASE_URL=sqlite+aiosqlite:////app/data/glassbox.db
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=3s \

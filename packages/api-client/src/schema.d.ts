@@ -21,6 +21,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/journeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All journeys */
+        get: operations["list_journeys_api_v1_journeys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journeys/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A journey with its dataset and stations */
+        get: operations["get_journey_api_v1_journeys__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journeys/{slug}/stations/{station}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The data behind one station's visuals */
+        get: operations["get_station_api_v1_journeys__slug__stations__station__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/predict/house-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Predict a neighbourhood's median house value, explained */
+        post: operations["predict_house_price_api_v1_predict_house_prices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ready": {
         parameters: {
             query?: never;
@@ -90,6 +158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A run's measurements per step (e.g. loss per epoch) */
+        get: operations["get_metrics_api_v1_runs__run_id__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/trace": {
         parameters: {
             query?: never;
@@ -111,6 +196,193 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CleanStation */
+        CleanStation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "clean";
+            price_after: components["schemas"]["Histogram"];
+            price_before: components["schemas"]["Histogram"];
+            /** Rows After */
+            rows_after: number;
+            /** Rows Before */
+            rows_before: number;
+            /** Rules */
+            rules: components["schemas"]["CleaningRule"][];
+        };
+        /** CleaningRule */
+        CleaningRule: {
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /** Removed */
+            removed: number;
+            /** Rows After */
+            rows_after: number;
+            /** Rows Before */
+            rows_before: number;
+        };
+        /** ColumnProfile */
+        ColumnProfile: {
+            /** Description */
+            description: string;
+            histogram: components["schemas"]["Histogram"];
+            /** Label */
+            label: string;
+            /** Max */
+            max: number;
+            /** Mean */
+            mean: number;
+            /** Min */
+            min: number;
+            /** Name */
+            name: string;
+            /** Std */
+            std: number;
+            /** Unit */
+            unit: string;
+        };
+        /** DataStation */
+        DataStation: {
+            /** Columns */
+            columns: components["schemas"]["ColumnProfile"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "data";
+            /**
+             * Points
+             * @description A random sample of rows on the map, valued by price.
+             */
+            points: components["schemas"]["GeoPoint"][];
+            /** Row Count */
+            row_count: number;
+            /** Sample Rows */
+            sample_rows: {
+                [key: string]: number;
+            }[];
+        };
+        /** DatasetInfo */
+        DatasetInfo: {
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Row Meaning
+             * @description What one row stands for.
+             */
+            row_meaning: string;
+            /** Rows */
+            rows: number;
+            /** Source */
+            source: string;
+            /** Url */
+            url: string;
+        };
+        /** EvaluateStation */
+        EvaluateStation: {
+            /** @description Always guessing the average training price. */
+            baseline: components["schemas"]["Scores"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "evaluate";
+            model: components["schemas"]["Scores"];
+            /**
+             * Predicted Vs Actual
+             * @description x: actual price, y: predicted price.
+             */
+            predicted_vs_actual: components["schemas"]["Point"][];
+            /** @description Predicted minus actual price, on the test set. */
+            residuals: components["schemas"]["Histogram"];
+            /** Test Rows */
+            test_rows: number;
+        };
+        /** ExamplePrediction */
+        ExamplePrediction: {
+            /** Contributions */
+            contributions: {
+                [key: string]: number;
+            };
+            /** Description */
+            description: string;
+            /** Features */
+            features: {
+                [key: string]: number;
+            };
+            /** Price */
+            price: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** FeatureInfo */
+        FeatureInfo: {
+            /**
+             * Correlation
+             * @description Pearson correlation with the price, -1 to 1.
+             */
+            correlation: number;
+            /** Description */
+            description: string;
+            /**
+             * Engineered
+             * @description Derived from other columns rather than measured.
+             */
+            engineered: boolean;
+            /** Label */
+            label: string;
+            /** Mean */
+            mean: number;
+            /** Name */
+            name: string;
+            /** Std */
+            std: number;
+            /** Unit */
+            unit: string;
+        };
+        /** FeatureRange */
+        FeatureRange: {
+            /** Label */
+            label: string;
+            /** Max */
+            max: number;
+            /** Min */
+            min: number;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+        };
+        /** FeaturesStation */
+        FeaturesStation: {
+            /** Features */
+            features: components["schemas"]["FeatureInfo"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "features";
+            scatter: components["schemas"]["Scatter"];
+            /** Target */
+            target: string;
+        };
+        /** GeoPoint */
+        GeoPoint: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Value */
+            value: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -126,13 +398,48 @@ export interface components {
             /** Version */
             version: string;
         };
-        JsonValue: unknown;
-        /** LinearRegressionParams */
-        LinearRegressionParams: {
+        /**
+         * Histogram
+         * @description ``counts[i]`` values fall between ``edges[i]`` and ``edges[i + 1]``.
+         */
+        Histogram: {
+            /** Counts */
+            counts: number[];
+            /** Edges */
+            edges: number[];
+        };
+        /**
+         * HousePriceInput
+         * @description One neighbourhood. Bounds match the range of the cleaned training data.
+         */
+        HousePriceInput: {
+            /** Bedrooms Per Room */
+            bedrooms_per_room: number;
+            /**
+             * House Age
+             * @description Median age of the homes, in years.
+             */
+            house_age: number;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Median Income
+             * @description In tens of thousands of 1990 $.
+             */
+            median_income: number;
+            /** People Per Household */
+            people_per_household: number;
+            /** Rooms Per Household */
+            rooms_per_household: number;
+        };
+        /** HousePricesParams */
+        HousePricesParams: {
             /**
              * Epochs
              * @description Passes of gradient descent over the data.
-             * @default 60
+             * @default 150
              */
             epochs?: number;
             /**
@@ -148,17 +455,105 @@ export interface components {
              */
             pace_ms?: number;
             /**
-             * Samples
-             * @description Houses to generate.
-             * @default 300
-             */
-            samples?: number;
-            /**
              * Seed
-             * @description Random seed, for repeatable runs.
+             * @description Shuffles the train/test split.
              * @default 42
              */
             seed?: number;
+        };
+        /** Journey */
+        Journey: {
+            dataset: components["schemas"]["DatasetInfo"];
+            /** Slug */
+            slug: string;
+            /** Station Count */
+            station_count: number;
+            /** Stations */
+            stations: components["schemas"]["StationSummary"][];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** JourneySummary */
+        JourneySummary: {
+            /** Slug */
+            slug: string;
+            /** Station Count */
+            station_count: number;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        JsonValue: unknown;
+        /** LossPoint */
+        LossPoint: {
+            /** Epoch */
+            epoch: number;
+            /** Train Loss */
+            train_loss: number;
+            /** Val Loss */
+            val_loss: number;
+        };
+        /**
+         * Metric
+         * @description One value of a named measurement at a step, e.g. ``train_loss`` at epoch 12.
+         */
+        Metric: {
+            /** Name */
+            name: string;
+            /** Step */
+            step: number;
+            /** Value */
+            value: number;
+        };
+        /** Point */
+        Point: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** PredictStation */
+        PredictStation: {
+            /**
+             * Baseline
+             * @description The price predicted when every feature is average.
+             */
+            baseline: number;
+            /** Examples */
+            examples: components["schemas"]["ExamplePrediction"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "predict";
+            /** Ranges */
+            ranges: components["schemas"]["FeatureRange"][];
+        };
+        /** Prediction */
+        Prediction: {
+            /**
+             * Baseline
+             * @description The price when every feature is average.
+             */
+            baseline: number;
+            /**
+             * Contributions
+             * @description How many dollars each feature added (or took away) from the baseline.
+             */
+            contributions: {
+                [key: string]: number;
+            };
+            /**
+             * Model
+             * @default linear-regression
+             * @constant
+             */
+            model: "linear-regression";
+            /** Price */
+            price: number;
         };
         /** Ready */
         Ready: {
@@ -218,6 +613,24 @@ export interface components {
          * @enum {string}
          */
         RunKind: "train" | "predict" | "chat" | "external";
+        /** Scatter */
+        Scatter: {
+            /** Feature */
+            feature: string;
+            /** Points */
+            points: components["schemas"]["Point"][];
+            /** Target */
+            target: string;
+        };
+        /** Scores */
+        Scores: {
+            /** Mae */
+            mae: number;
+            /** R2 */
+            r2: number;
+            /** Rmse */
+            rmse: number;
+        };
         /**
          * Span
          * @description One step of a run. Spans nest through ``parent_id``.
@@ -260,12 +673,23 @@ export interface components {
         SpanType: "data" | "train" | "eval" | "predict" | "retrieval" | "llm" | "tool";
         /** StartRunRequest */
         StartRunRequest: {
-            params?: components["schemas"]["LinearRegressionParams"];
+            params?: components["schemas"]["HousePricesParams"];
             /**
              * Pipeline
              * @constant
              */
-            pipeline: "linear-regression";
+            pipeline: "house-prices";
+        };
+        /** StationSummary */
+        StationSummary: {
+            /** Order */
+            order: number;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
         };
         /**
          * Status
@@ -292,6 +716,38 @@ export interface components {
              * @enum {string}
              */
             type: "run.started" | "span.started" | "span.ended" | "run.ended";
+        };
+        /** TrainStation */
+        TrainStation: {
+            /**
+             * Coefficients
+             * @description Dollars per one unit of each feature.
+             */
+            coefficients: {
+                [key: string]: number;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "train";
+            /** Loss Curve */
+            loss_curve: components["schemas"]["LossPoint"][];
+            /** Params */
+            params: {
+                [key: string]: number;
+            };
+            /** Test Rows */
+            test_rows: number;
+            /** Train Rows */
+            train_rows: number;
+            /**
+             * Weights
+             * @description Learned weights on standardised features.
+             */
+            weights: {
+                [key: string]: number;
+            };
         };
         /** ValidationError */
         ValidationError: {
@@ -335,6 +791,136 @@ export interface operations {
             };
         };
     };
+    list_journeys_api_v1_journeys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneySummary"][];
+                };
+            };
+        };
+    };
+    get_journey_api_v1_journeys__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journey"];
+                };
+            };
+            /** @description Journey or station not found (problem details) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_station_api_v1_journeys__slug__stations__station__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                station: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataStation"] | components["schemas"]["CleanStation"] | components["schemas"]["FeaturesStation"] | components["schemas"]["TrainStation"] | components["schemas"]["EvaluateStation"] | components["schemas"]["PredictStation"];
+                };
+            };
+            /** @description Journey or station not found (problem details) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    predict_house_price_api_v1_predict_house_prices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HousePriceInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prediction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ready_api_v1_ready_get: {
         parameters: {
             query?: never;
@@ -352,6 +938,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Ready"];
                 };
+            };
+            /** @description The database is unavailable (problem details) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -483,6 +1076,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TraceEvent"];
                     "text/event-stream": unknown;
+                };
+            };
+            /** @description Run not found (problem details) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_metrics_api_v1_runs__run_id__metrics_get: {
+        parameters: {
+            query?: {
+                /** @description Only this metric */
+                name?: string | null;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Metric"][];
                 };
             };
             /** @description Run not found (problem details) */
