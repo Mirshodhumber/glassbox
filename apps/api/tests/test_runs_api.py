@@ -1,23 +1,13 @@
 import asyncio
 import json
 import uuid
-from collections.abc import AsyncIterator
 
 import httpx
 import pytest
-from fastapi import FastAPI
 
 from glassbox_api.config import Settings
-from glassbox_api.main import create_app
 
 TOP_LEVEL = ["load_data", "split", "scale_features", "train", "evaluate", "predict_example"]
-
-
-@pytest.fixture
-async def app(settings: Settings) -> AsyncIterator[FastAPI]:
-    app = create_app(settings)
-    yield app
-    await app.state.runs.shutdown()
 
 
 async def _start(client: httpx.AsyncClient, **params: object) -> str:

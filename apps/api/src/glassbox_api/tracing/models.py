@@ -68,6 +68,14 @@ class Run(ResponseModel):
     error: str | None = None
 
 
+class Metric(ResponseModel):
+    """One value of a named measurement at a step, e.g. ``train_loss`` at epoch 12."""
+
+    name: str
+    step: int
+    value: float
+
+
 class Trace(ResponseModel):
     run: Run
     spans: list[Span]

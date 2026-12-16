@@ -6,19 +6,23 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from glassbox_api import __version__
 from glassbox_api.config import Settings
+from glassbox_api.db import create_engine, migrate
 from glassbox_api.errors import install_error_handlers
 from glassbox_api.middleware import REQUEST_ID_HEADER, RequestIdMiddleware
 from glassbox_api.routes import health, runs
 from glassbox_api.runs_service import RunsService
-from glassbox_api.tracing import EventBus, InMemoryTraceStore, Tracer
+from glassbox_api.tracing import EventBus, SqlTraceStore, Tracer
 
 API_PREFIX = "/api/v1"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    if app.state.settings.auto_migrate:
+        await migrate(app.state.engine)
     yield
     await app.state.runs.shutdown()
+    await app.state.engine.dispose()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -30,7 +34,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         summary="Machine learning you can watch: every step recorded as a live trace.",
     )
     app.state.settings = settings
-    app.state.tracer = Tracer(InMemoryTraceStore(settings.max_stored_runs), EventBus())
+    app.state.engine = create_engine(settings.database_url)
+    store = SqlTraceStore(app.state.engine, settings.max_stored_runs)
+    app.state.tracer = Tracer(store, EventBus())
     app.state.runs = RunsService(app.state.tracer, settings.max_active_runs)
     app.add_middleware(
         CORSMiddleware,

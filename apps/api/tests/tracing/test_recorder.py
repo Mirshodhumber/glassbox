@@ -1,14 +1,15 @@
 import pytest
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from glassbox_api.tracing.events import EventBus
 from glassbox_api.tracing.models import RunKind, SpanType, Status, TraceEvent
 from glassbox_api.tracing.recorder import Tracer
-from glassbox_api.tracing.store import InMemoryTraceStore
+from glassbox_api.tracing.sql_store import SqlTraceStore
 
 
 @pytest.fixture
-def store() -> InMemoryTraceStore:
-    return InMemoryTraceStore(max_runs=10)
+def store(engine: AsyncEngine) -> SqlTraceStore:
+    return SqlTraceStore(engine, max_runs=10)
 
 
 @pytest.fixture
@@ -17,13 +18,11 @@ def bus() -> EventBus:
 
 
 @pytest.fixture
-def tracer(store: InMemoryTraceStore, bus: EventBus) -> Tracer:
+def tracer(store: SqlTraceStore, bus: EventBus) -> Tracer:
     return Tracer(store, bus)
 
 
-async def test_nested_spans_record_parent_and_timing(
-    tracer: Tracer, store: InMemoryTraceStore
-) -> None:
+async def test_nested_spans_record_parent_and_timing(tracer: Tracer, store: SqlTraceStore) -> None:
     async with tracer.run(RunKind.TRAIN, "demo", {"epochs": 3}) as run:
         async with run.span("outer", SpanType.TRAIN, input={"x": 1}) as outer:
             async with run.span("inner", SpanType.EVAL) as inner:
@@ -52,9 +51,7 @@ async def test_nested_spans_record_parent_and_timing(
         assert span.ended_at is not None
 
 
-async def test_error_marks_span_and_run_and_reraises(
-    tracer: Tracer, store: InMemoryTraceStore
-) -> None:
+async def test_error_marks_span_and_run_and_reraises(tracer: Tracer, store: SqlTraceStore) -> None:
     with pytest.raises(ValueError, match="bad data"):
         async with tracer.run(RunKind.TRAIN, "demo") as run:
             async with run.span("load", SpanType.DATA):
@@ -94,3 +91,11 @@ async def test_unsubscribed_queues_get_nothing(tracer: Tracer, bus: EventBus) ->
         async with tracer.run(RunKind.TRAIN, "demo"):
             pass
         assert queue.empty()
+
+
+async def test_metrics_are_saved_when_the_run_ends(tracer: Tracer, store: SqlTraceStore) -> None:
+    async with tracer.run(RunKind.TRAIN, "demo") as run:
+        run.record_metric("loss", 1, 0.9)
+        run.record_metric("loss", 2, 0.4)
+        assert await store.get_metrics(run.id) == []
+    assert [(m.step, m.value) for m in await store.get_metrics(run.id)] == [(1, 0.9), (2, 0.4)]

@@ -24,3 +24,8 @@ Thumbs.db
 
 # Tooling scratch
 .superpowers/
+
+# Local SQLite databases
+*.db
+*.db-wal
+*.db-shm
