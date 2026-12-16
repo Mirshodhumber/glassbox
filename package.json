@@ -1,0 +1,13 @@
+{
+  "name": "glassbox",
+  "private": true,
+  "description": "Watch machine learning happen, step by step.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
