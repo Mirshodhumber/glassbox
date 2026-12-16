@@ -61,11 +61,17 @@ async def create_run(
     return RunCreated(run_id=run_id)
 
 
-@router.get("", summary="Recent runs, newest first")
+@router.get("", summary="Recent runs, newest first", responses=PROBLEM)
 async def list_runs(
-    tracer: TracerDep, limit: Annotated[int, Query(ge=1, le=100)] = 20
+    tracer: TracerDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    before: Annotated[
+        str | None, Query(description="A run id: only list runs created before it.")
+    ] = None,
 ) -> list[Run]:
-    return await tracer.store.list_runs(limit)
+    if before is not None:
+        await _require_run(tracer, before)
+    return await tracer.store.list_runs(limit, before)
 
 
 @router.get("/{run_id}", summary="A run's status and result", responses=PROBLEM)

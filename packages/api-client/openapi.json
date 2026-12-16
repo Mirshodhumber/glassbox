@@ -1739,6 +1739,24 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "A run id: only list runs created before it.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A run id: only list runs created before it.",
+              "title": "Before"
+            }
           }
         ],
         "responses": {
@@ -1755,6 +1773,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "Run not found (problem details)"
           },
           "422": {
             "content": {

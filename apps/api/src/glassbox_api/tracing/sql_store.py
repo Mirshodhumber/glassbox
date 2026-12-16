@@ -12,16 +12,23 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from glassbox_api.db import metrics, runs, spans
 from glassbox_api.tracing.models import Metric, Run, Span, Status
 
+INTERRUPTED = "Interrupted: the server restarted before this run finished."
+
 
 class TraceStore(Protocol):
     async def save_run(self, run: Run) -> None: ...
     async def get_run(self, run_id: str) -> Run | None: ...
-    async def list_runs(self, limit: int) -> list[Run]: ...
+    async def list_runs(self, limit: int, before: str | None = None) -> list[Run]: ...
+    async def fail_interrupted(self) -> int: ...
     async def save_span(self, span: Span) -> None: ...
     async def get_spans(self, run_id: str) -> list[Span]: ...
     async def save_metrics(self, run_id: str, values: Sequence[Metric]) -> None: ...
     async def get_metrics(self, run_id: str, name: str | None = None) -> list[Metric]: ...
     async def ping(self) -> bool: ...
+
+
+def _ms(start: datetime, end: datetime) -> float:
+    return (end - start).total_seconds() * 1000
 
 
 def _utc(value: datetime | None) -> datetime | None:
@@ -83,8 +90,12 @@ class SqlTraceStore:
             row = (await conn.execute(sa.select(runs).where(runs.c.id == run_id))).first()
         return None if row is None else Run.model_validate(_row_dict(row))
 
-    async def list_runs(self, limit: int) -> list[Run]:
+    async def list_runs(self, limit: int, before: str | None = None) -> list[Run]:
+        """Newest first; with ``before``, only runs created before that run."""
         query = sa.select(runs).order_by(runs.c.seq.desc()).limit(limit)
+        if before is not None:
+            cursor = sa.select(runs.c.seq).where(runs.c.id == before).scalar_subquery()
+            query = query.where(runs.c.seq < cursor)
         async with self._engine.connect() as conn:
             rows = (await conn.execute(query)).all()
         return [Run.model_validate(_row_dict(r)) for r in rows]
@@ -122,6 +133,46 @@ class SqlTraceStore:
         async with self._engine.connect() as conn:
             rows = (await conn.execute(query.order_by(metrics.c.name, metrics.c.step))).all()
         return [Metric.model_validate(dict(r._mapping)) for r in rows]
+
+    async def fail_interrupted(self) -> int:
+        """Close runs a restart cut short, so they don't show as running forever.
+
+        Each one ends at its last recorded moment: it stopped somewhere after that.
+        """
+        async with self._engine.connect() as conn:
+            stuck = await conn.execute(
+                sa.select(runs.c.id).where(runs.c.status == Status.RUNNING.value)
+            )
+            run_ids = stuck.scalars().all()
+        for run_id in run_ids:
+            run = await self.get_run(run_id)
+            if run is None:
+                continue
+            run_spans = await self.get_spans(run_id)
+            last = max([run.started_at, *(s.ended_at or s.started_at for s in run_spans)])
+            for span in run_spans:
+                if span.status == Status.RUNNING:
+                    await self.save_span(
+                        span.model_copy(
+                            update={
+                                "status": Status.ERROR,
+                                "ended_at": last,
+                                "duration_ms": _ms(span.started_at, last),
+                                "error": INTERRUPTED,
+                            }
+                        )
+                    )
+            await self.save_run(
+                run.model_copy(
+                    update={
+                        "status": Status.ERROR,
+                        "ended_at": last,
+                        "duration_ms": _ms(run.started_at, last),
+                        "error": INTERRUPTED,
+                    }
+                )
+            )
+        return len(run_ids)
 
     async def ping(self) -> bool:
         async with self._engine.connect() as conn:

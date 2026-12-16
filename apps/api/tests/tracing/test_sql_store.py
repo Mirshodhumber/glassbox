@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from glassbox_api.tracing.models import Metric, Run, RunKind, Span, SpanType, Status
-from glassbox_api.tracing.sql_store import SqlTraceStore
+from glassbox_api.tracing.sql_store import INTERRUPTED, SqlTraceStore
 
 T0 = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
 
@@ -127,3 +127,44 @@ async def test_metrics_round_trip_in_step_order_and_filter_by_name(engine: Async
 
 async def test_ping_reports_a_working_database(engine: AsyncEngine) -> None:
     assert await SqlTraceStore(engine, max_runs=2).ping() is True
+
+
+async def test_list_runs_before_cursor(engine: AsyncEngine) -> None:
+    store = SqlTraceStore(engine, max_runs=10)
+    for i, rid in enumerate(("a", "b", "c")):
+        await store.save_run(_run(rid, minute=i))
+    assert [r.id for r in await store.list_runs(limit=10, before="c")] == ["b", "a"]
+    assert [r.id for r in await store.list_runs(limit=1, before="b")] == ["a"]
+    assert await store.list_runs(limit=10, before="a") == []
+
+
+async def test_fail_interrupted_closes_running_runs_and_spans(engine: AsyncEngine) -> None:
+    store = SqlTraceStore(engine, max_runs=10)
+    await store.save_run(_run("a", Status.RUNNING))
+    await store.save_run(_run("b"))
+    done = _span("s1", "a").model_copy(
+        update={"ended_at": T0 + timedelta(seconds=2), "duration_ms": 2000.0}
+    )
+    await store.save_span(done)
+    await store.save_span(
+        _span("s2", "a").model_copy(
+            update={"status": Status.RUNNING, "started_at": T0 + timedelta(seconds=3)}
+        )
+    )
+
+    assert await store.fail_interrupted() == 1
+
+    run = await store.get_run("a")
+    assert run is not None
+    assert run.status == Status.ERROR
+    assert run.error == INTERRUPTED
+    # It stopped somewhere after its last recorded moment; that is the honest end to show.
+    assert run.ended_at == T0 + timedelta(seconds=3)
+    assert run.duration_ms == 3000.0
+    by_id = {s.id: s for s in await store.get_spans("a")}
+    assert by_id["s1"].status == Status.OK
+    assert by_id["s2"].status == Status.ERROR
+    assert by_id["s2"].ended_at == T0 + timedelta(seconds=3)
+    other = await store.get_run("b")
+    assert other is not None and other.status == Status.OK
+    assert await store.fail_interrupted() == 0

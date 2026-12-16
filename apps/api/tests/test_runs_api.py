@@ -1,11 +1,15 @@
 import asyncio
 import json
 import uuid
+from datetime import UTC, datetime
 
 import httpx
 import pytest
+from fastapi import FastAPI
 
 from glassbox_api.config import Settings
+from glassbox_api.main import lifespan
+from glassbox_api.tracing import Run, RunKind, Status
 
 TOP_LEVEL = [
     "load_data",
@@ -134,3 +138,55 @@ async def test_metrics_endpoint_returns_every_epoch(client: httpx.AsyncClient) -
     assert {m["name"] for m in body} == {"val_loss"}
     everything = (await client.get(f"/api/v1/runs/{run_id}/metrics")).json()
     assert len(everything) == 24
+
+
+async def test_list_runs_before_cursor(client: httpx.AsyncClient) -> None:
+    ids = []
+    for _ in range(3):
+        ids.append(await _start(client, epochs=1))
+        await _wait_done(client, ids[-1])
+    r = await client.get(f"/api/v1/runs?before={ids[2]}")
+    assert r.status_code == 200
+    assert [run["id"] for run in r.json()] == [ids[1], ids[0]]
+
+
+async def test_list_runs_unknown_cursor_is_404(client: httpx.AsyncClient) -> None:
+    r = await client.get("/api/v1/runs?before=nope")
+    assert r.status_code == 404
+    assert r.headers["content-type"].startswith("application/problem+json")
+
+
+async def test_startup_records_a_first_run_on_an_empty_store(app: FastAPI) -> None:
+    async with lifespan(app):
+        listed = await app.state.tracer.store.list_runs(10)
+        assert len(listed) == 1
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            run = await _wait_done(c, listed[0].id)
+    assert run["status"] == "ok"
+    assert run["params"]["pace_ms"] == 0
+
+
+async def test_startup_records_nothing_when_runs_exist(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    existing = await _start(client, epochs=1)
+    await _wait_done(client, existing)
+    async with lifespan(app):
+        assert [r.id for r in await app.state.tracer.store.list_runs(10)] == [existing]
+
+
+async def test_startup_closes_interrupted_runs(app: FastAPI) -> None:
+    store = app.state.tracer.store
+    stuck = Run(
+        id="stuck",
+        kind=RunKind.TRAIN,
+        name="stuck",
+        status=Status.RUNNING,
+        started_at=datetime(2026, 12, 16, tzinfo=UTC),
+    )
+    await store.save_run(stuck)
+    async with lifespan(app):
+        run = await store.get_run("stuck")
+    assert run is not None
+    assert run.status == Status.ERROR
