@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { SpanDetails } from "@/components/trace/SpanDetails";
 import { Waterfall } from "@/components/trace/TraceViewer";
-import { traceAt, traceDurationMs } from "@/lib/replay";
+import { advanceReplay, traceAt, traceDurationMs } from "@/lib/replay";
 
 import { FlowGraph } from "./FlowGraph";
 import { ReplayBar } from "./ReplayBar";
@@ -31,6 +31,7 @@ export function TraceExplorer({ run, spans, live }: { run: Run; spans: Span[]; l
   // null means "at the end": the whole trace. A number is a moment during a replay.
   const [elapsed, setElapsed] = useState<number | null>(null);
   const elapsedRef = useRef<number | null>(null);
+  const detailsRef = useRef<HTMLElement>(null);
   const duration = traceDurationMs(run, spans);
 
   const seek = (ms: number | null) => {
@@ -44,7 +45,7 @@ export function TraceExplorer({ run, spans, live }: { run: Run; spans: Span[]; l
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const next = (elapsedRef.current ?? 0) + (now - last) * speed;
+      const next = advanceReplay(elapsedRef.current ?? 0, now - last, speed);
       last = now;
       if (next >= duration) {
         elapsedRef.current = null;
@@ -72,6 +73,11 @@ export function TraceExplorer({ run, spans, live }: { run: Run; spans: Span[]; l
     if (id) url.searchParams.set("step", id);
     else url.searchParams.delete("step");
     window.history.replaceState(window.history.state, "", url);
+    // On narrow screens the details sit below the steps: bring them into view.
+    if (id && !window.matchMedia("(min-width: 1024px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => detailsRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }), 0);
+    }
   };
 
   const at = elapsed ?? duration;
@@ -119,14 +125,14 @@ export function TraceExplorer({ run, spans, live }: { run: Run; spans: Span[]; l
         )}
       </div>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="max-h-[38rem] min-w-0 overflow-y-auto">
+        <div className="min-w-0 lg:max-h-[38rem] lg:overflow-y-auto">
           {view === "flow" ? (
             <FlowGraph spans={shown.spans} selectedId={selectedId} onSelect={select} />
           ) : (
             <Waterfall run={shown.run} spans={shown.spans} selectedId={selectedId} onSelect={select} endMs={endMs} />
           )}
         </div>
-        <aside aria-live="polite" aria-label="Selected step" className="border-t border-white/5 bg-black/20 lg:border-l lg:border-t-0">
+        <aside ref={detailsRef} aria-live="polite" aria-label="Selected step" className="border-t border-white/5 bg-black/20 lg:border-l lg:border-t-0">
           <SpanDetails span={selected} runStartedAt={run.started_at} />
         </aside>
       </div>

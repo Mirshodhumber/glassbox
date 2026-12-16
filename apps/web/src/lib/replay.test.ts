@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { traceAt, traceDurationMs } from "./replay";
+import { advanceReplay, MAX_FRAME_MS, traceAt, traceDurationMs } from "./replay";
 import { makeRun, makeSpan } from "./test-trace";
 
 const spans = [
@@ -53,5 +53,20 @@ describe("traceAt", () => {
     const empty = makeRun(0);
     expect(traceDurationMs(empty, [])).toBe(0);
     expect(traceAt(empty, [], 0)).toEqual({ run: empty, spans: [] });
+  });
+});
+
+describe("advanceReplay", () => {
+  it("moves forward by the frame time times the speed", () => {
+    expect(advanceReplay(100, 16, 1)).toBe(116);
+    expect(advanceReplay(100, 16, 10)).toBe(260);
+  });
+
+  it("counts a long gap (a tab in the background) as one short frame, so the replay resumes instead of jumping", () => {
+    expect(advanceReplay(100, 5_000, 1)).toBe(100 + MAX_FRAME_MS);
+  });
+
+  it("never moves backwards", () => {
+    expect(advanceReplay(100, -50, 4)).toBe(100);
   });
 });

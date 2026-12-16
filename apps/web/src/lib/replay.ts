@@ -32,3 +32,15 @@ export function traceAt(run: Run, spans: Span[], elapsedMs: number): { run: Run;
     spans: visible,
   };
 }
+
+/** The longest stretch one animation frame may advance a replay, in ms of wall time. */
+export const MAX_FRAME_MS = 100;
+
+/**
+ * Where a replay is after one more animation frame. A long gap between frames (the tab was in
+ * the background) counts as one short frame, so the replay picks up where it was instead of
+ * jumping ahead.
+ */
+export function advanceReplay(elapsedMs: number, frameMs: number, speed: number): number {
+  return elapsedMs + Math.min(Math.max(frameMs, 0), MAX_FRAME_MS) * speed;
+}
