@@ -13,9 +13,9 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 
 ![A live training run on census data: every step on a timeline, the loss falling, and the prediction explained](docs/assets/live-run.jpg)
 
-> 🚧 **Under active development.** Phases 1–3 are done: a real model on real data, traced end to end, and a
-> six-station journey where every step is explained in words and shown in 3D. Phase 4 adds a viewer for any
-> trace. Read the
+> 🚧 **Under active development.** Phases 1–4 are done: a real model on real data, traced end to end, a
+> six-station journey where every step is explained in words and shown in 3D, and a flow viewer that replays
+> any run step by step. Phase 5 adds an AI assistant whose reasoning shows in the same viewer. Read the
 > [system design](docs/design/2026-12-15-glassbox-design.md) and the [architecture notes](docs/architecture.md).
 
 ## What works today
@@ -38,12 +38,18 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 - **Works without 3D** — phones, browsers without WebGL and anyone who asks get a 2D chart instead, and
   three.js is never downloaded. Every scene has a text description, and nothing auto-rotates for people who
   prefer reduced motion.
+- **A flow viewer for every run** — `/runs` lists recent runs; open one to see its steps as a flow or a
+  timeline, replay it on its recorded timing (1×, 4×, 10×, or drag to any moment), or watch it live while it
+  runs. Click a step for its timing, input, output and measurements; the step stays in the URL so it can be
+  shared.
 - **Typed end to end** — the TypeScript client is generated from the API's OpenAPI schema, and CI fails if they
   drift apart.
 - **Built to be public** — RFC 9457 error responses, request IDs, CORS, gzip, input bounds, limits on
   concurrent and stored runs.
 
 <img src="docs/assets/journey-train-3d.png" width="490" alt="Station 4 in 3D: training neighbourhoods as dots and the model's predicted surface tilting through them, with an epoch scrubber and live-training controls">
+
+<img src="docs/assets/flow-viewer.png" width="490" alt="The flow viewer: a finished run's steps in order, a replay bar, and the evaluate step selected showing its measurements">
 
 ## The idea: everything is a trace
 
@@ -100,7 +106,7 @@ npm run api:schema                                                       # regen
 glassbox/
 ├── apps/
 │   ├── api/            FastAPI backend: journeys (data, model, stations), tracing, SQL storage, REST + SSE
-│   └── web/            Next.js frontend: live run, trace viewer, journey stations, 3D scenes
+│   └── web/            Next.js frontend: live run, flow viewer, journey stations, 3D scenes
 ├── packages/
 │   └── api-client/     TypeScript client generated from the API's OpenAPI schema
 ├── content/            the narration for every station (MDX), compiled into the pages at build time
@@ -125,7 +131,7 @@ glassbox/
 - [x] **Phase 1 — Foundation:** monorepo, API with live traces, typed client, web shell, CI
 - [x] **Phase 2 — Journey 1 data & training:** census data, SQL traces and metrics, six station endpoints and pages
 - [x] **Phase 3 — Journey 1 experience:** narration, 3D scenes, live training in 3D, deep-dive panels
-- [ ] **Phase 4 — Flow viewer:** inspect any trace, live or replayed
+- [x] **Phase 4 — Flow viewer:** inspect any trace, live or replayed
 - [ ] **Phase 5 — Ask Glassbox:** AI assistant with its reasoning visible
 - [ ] **Phase 6 — Journeys 2 & 3:** handwritten digits (CNN), review sentiment (embeddings)
 - [ ] **Phase 7 — Playground:** train on your own CSV
