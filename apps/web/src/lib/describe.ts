@@ -43,8 +43,8 @@ const signed = (value: number, digits = 2) => `${value < 0 ? "−" : ""}${Math.a
 export function describeData(points: { value: number }[], total: number): string {
   const values = points.map((p) => p.value);
   return (
-    `${count(points.length)} of ${count(total)} neighbourhoods as columns on a map of California, placed by ` +
-    `longitude and latitude. Height and colour show the median home value, from ${formatMoney(Math.min(...values))} ` +
+    `${count(points.length)} of ${count(total)} neighbourhoods on a map of California, placed by ` +
+    `longitude and latitude. Colour (and height, in 3D) shows the median home value, from ${formatMoney(Math.min(...values))} ` +
     `to ${formatMoney(Math.max(...values))}; half are below ${formatMoney(median(values))}.`
   );
 }

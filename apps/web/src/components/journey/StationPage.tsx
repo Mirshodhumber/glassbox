@@ -85,9 +85,22 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
           narration={narration}
           scene={
             <ScenePlaceholder>
-              <p role="alert" className="text-sm text-rose-200">
-                {error.message}
-              </p>
+              <div className="space-y-3">
+                <p role="alert" className="text-sm text-rose-200">
+                  {error.message}
+                </p>
+                <p className="text-xs text-zinc-500">The explanation beside this still works without it.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void journey.refetch();
+                    void data.refetch();
+                  }}
+                  className="rounded-lg px-3 py-1.5 text-xs text-zinc-200 ring-1 ring-white/15 hover:bg-white/5"
+                >
+                  Try again
+                </button>
+              </div>
             </ScenePlaceholder>
           }
         />

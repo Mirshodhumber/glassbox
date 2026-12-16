@@ -103,7 +103,7 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
               : "waiting for the first epoch…"}
         </p>
       ) : (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button type="button" onClick={togglePlay} className={`${chip} ${chipOff} w-16`}>
             {isPlaying ? "Pause" : atEnd ? "Replay" : "Play"}
           </button>
@@ -119,7 +119,7 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
             }}
             className="min-w-0 flex-1 accent-violet-400"
           />
-          <p className="w-44 shrink-0 text-right text-xs tabular-nums text-zinc-400">
+          <p className="w-full text-right text-xs tabular-nums text-zinc-400 sm:w-44 sm:shrink-0">
             Epoch {epoch} of {total} · loss {formatLoss(loss)}
           </p>
         </div>

@@ -25,7 +25,7 @@ export function DataView({ data, narration }: { data: DataStation; narration: Re
   );
   return (
     <StationLayout scene={scene} narration={narration}>
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <Panel title="Every column, profiled" note="Hover a bar to see how many rows fall in that range.">
         <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {data.columns.map((column) => (
