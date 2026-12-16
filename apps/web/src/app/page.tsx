@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { LiveRun } from "@/components/run/LiveRun";
 import { Footer } from "@/components/site/Footer";
 import { Nav } from "@/components/site/Nav";
@@ -6,23 +8,24 @@ const STEPS = [
   {
     title: "Data",
     type: "data",
-    text: "300 houses are generated with a fixed seed, split 80/20 into training and test sets, and scaled so every feature counts fairly.",
+    text: "20,640 California neighbourhoods from the 1990 census are cleaned, turned into seven features and split 80/20 into training and test sets.",
   },
   {
     title: "Training",
     type: "train",
-    text: "Gradient descent nudges three weights a little each epoch to shrink the error. Every tenth epoch is recorded as its own step.",
+    text: "Gradient descent nudges seven weights a little each epoch to shrink the error. Every epoch's loss is stored; ten are recorded as their own steps.",
   },
   {
     title: "Evaluation & prediction",
     type: "predict",
-    text: "The model is scored on houses it never saw, then prices one example house — and shows how much each feature contributed.",
+    text: "The model is scored on neighbourhoods it never saw, against just guessing the average, then prices an example — showing what each feature contributed.",
   },
 ] as const;
 
 const STACK = [
   ["Frontend", "Next.js 16 · React 19 · TypeScript · Tailwind CSS"],
   ["Backend", "FastAPI · Pydantic v2 · NumPy · Server-Sent Events"],
+  ["Data", "SQLAlchemy 2 · Alembic · SQLite locally, Postgres in production"],
   ["Contract", "OpenAPI → generated TypeScript client, checked in CI"],
   ["Quality", "pytest · Vitest · ruff · mypy (strict) · GitHub Actions"],
 ];
@@ -47,9 +50,12 @@ export default function Home() {
               <a href="#live" className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-400">
                 Train a model live ↓
               </a>
-              <a href="#how" className="rounded-xl px-5 py-3 text-sm font-semibold text-zinc-200 ring-1 ring-white/15 hover:bg-white/5">
-                How it works
-              </a>
+              <Link
+                href="/journeys/house-prices"
+                className="rounded-xl px-5 py-3 text-sm font-semibold text-zinc-200 ring-1 ring-white/15 hover:bg-white/5"
+              >
+                Walk through the journey →
+              </Link>
             </div>
           </div>
         </section>
@@ -57,8 +63,8 @@ export default function Home() {
         <section id="live" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-12">
           <h2 className="text-2xl font-semibold tracking-tight text-zinc-50">Predict house prices — live</h2>
           <p className="mt-2 max-w-2xl text-zinc-400">
-            Press train. The API runs a linear regression and sends each step the moment it starts and ends. Click any
-            step to open it up.
+            Press train. The API trains a linear regression on real census data and sends each step the moment it starts
+            and ends. Click any step to open it up.
           </p>
           <div className="mt-8">
             <LiveRun />

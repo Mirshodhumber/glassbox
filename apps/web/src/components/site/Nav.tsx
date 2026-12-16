@@ -1,16 +1,19 @@
+import Link from "next/link";
+
 const GITHUB_URL = "https://github.com/Mirshodhumber/glassbox";
 
 export function Nav() {
   return (
     <header className="sticky top-0 z-20 border-b border-white/5 bg-zinc-950/70 backdrop-blur">
       <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-        <a href="#top" className="flex items-center gap-2 font-semibold tracking-tight text-zinc-100">
+        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-zinc-100">
           <span aria-hidden className="size-5 rounded-md bg-gradient-to-br from-violet-400 to-cyan-300" />
           Glassbox
-        </a>
+        </Link>
         <div className="flex items-center gap-6 text-sm text-zinc-400">
-          <a href="#live" className="hover:text-zinc-100">Live demo</a>
-          <a href="#how" className="hidden hover:text-zinc-100 sm:inline">How it works</a>
+          <Link href="/journeys/house-prices" className="hover:text-zinc-100">Journey</Link>
+          <Link href="/#live" className="hover:text-zinc-100">Live demo</Link>
+          <Link href="/#how" className="hidden hover:text-zinc-100 sm:inline">How it works</Link>
           <a href={GITHUB_URL} className="rounded-lg px-3 py-1.5 text-zinc-200 ring-1 ring-white/10 hover:bg-white/5">
             GitHub
           </a>

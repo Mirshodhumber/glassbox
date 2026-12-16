@@ -23,20 +23,24 @@ function span(name: string, attributes: Span["attributes"], extra: Partial<Span>
 }
 
 describe("lossCurve", () => {
-  it("reads epoch and loss from epoch spans, in epoch order", () => {
+  it("reads epoch, training and validation loss from epoch spans, in epoch order", () => {
     const spans = [
       span("train", {}),
-      span("epoch 6", { epoch: 6, loss: 0.2 }, { parent_id: "train" }),
-      span("epoch 1", { epoch: 1, loss: 0.9 }, { parent_id: "train" }),
+      span("epoch 6", { epoch: 6, train_loss: 0.2, val_loss: 0.25 }, { parent_id: "train" }),
+      span("epoch 1", { epoch: 1, train_loss: 0.9, val_loss: 0.95 }, { parent_id: "train" }),
     ];
     expect(lossCurve(spans)).toEqual([
-      { epoch: 1, loss: 0.9 },
-      { epoch: 6, loss: 0.2 },
+      { epoch: 1, loss: 0.9, val: 0.95 },
+      { epoch: 6, loss: 0.2, val: 0.25 },
     ]);
   });
 
-  it("ignores spans without numeric epoch and loss", () => {
-    expect(lossCurve([span("epoch x", { epoch: "1", loss: 0.5 })])).toEqual([]);
+  it("leaves validation loss out when a span has none", () => {
+    expect(lossCurve([span("epoch 1", { epoch: 1, train_loss: 0.5 })])).toEqual([{ epoch: 1, loss: 0.5 }]);
+  });
+
+  it("ignores spans without numeric epoch and training loss", () => {
+    expect(lossCurve([span("epoch x", { epoch: "1", train_loss: 0.5 })])).toEqual([]);
   });
 });
 
