@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from glassbox_api import __version__
@@ -23,6 +23,14 @@ async def health() -> Health:
     return Health(status="ok", version=__version__)
 
 
-@router.get("/ready", summary="Readiness check")
-async def ready() -> Ready:
-    return Ready(status="ready", checks={"trace_store": "ok"})
+@router.get(
+    "/ready",
+    summary="Readiness check",
+    responses={503: {"description": "The database is unavailable (problem details)"}},
+)
+async def ready(request: Request) -> Ready:
+    try:
+        await request.app.state.tracer.store.ping()
+    except Exception:
+        raise HTTPException(status_code=503, detail="The database is unavailable.") from None
+    return Ready(status="ready", checks={"database": "ok"})

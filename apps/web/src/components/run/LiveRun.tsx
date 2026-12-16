@@ -1,5 +1,6 @@
 "use client";
 
+import type { Span } from "@glassbox/api-client";
 import { useState } from "react";
 
 import { TraceViewer } from "@/components/trace/TraceViewer";
@@ -12,9 +13,14 @@ import { PredictionCard } from "./PredictionCard";
 
 const LEARNING_RATES = [0.01, 0.05, 0.1, 0.3];
 
+function exampleTitle(spans: Span[]): string | undefined {
+  const title = spans.find((s) => s.name === "predict_example")?.attributes.example;
+  return typeof title === "string" ? title.toLowerCase() : undefined;
+}
+
 /** Start a real training run on the API and watch every step stream in. */
 export function LiveRun() {
-  const [epochs, setEpochs] = useState(60);
+  const [epochs, setEpochs] = useState(150);
   const [learningRate, setLearningRate] = useState(0.1);
   const [runId, setRunId] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
@@ -27,7 +33,7 @@ export function LiveRun() {
     setStartError(null);
     try {
       const { data, error, response } = await api.POST("/api/v1/runs", {
-        body: { pipeline: "linear-regression", params: { epochs, learning_rate: learningRate, pace_ms: 60 } },
+        body: { pipeline: "house-prices", params: { epochs, learning_rate: learningRate, pace_ms: 60 } },
       });
       if (data) setRunId(data.run_id);
       else if (response.status === 429) setStartError("A few runs are already going. Try again in a moment.");
@@ -50,9 +56,9 @@ export function LiveRun() {
           </span>
           <input
             type="range"
-            min={5}
-            max={200}
-            step={5}
+            min={10}
+            max={300}
+            step={10}
             value={epochs}
             disabled={busy}
             onChange={(e) => setEpochs(Number(e.target.value))}
@@ -85,7 +91,7 @@ export function LiveRun() {
         {status === "done" && result?.r2 !== undefined && (
           <p className="text-sm text-zinc-400">
             Explains <span className="font-semibold text-zinc-100">{Math.round(result.r2 * 100)}%</span> of price
-            differences on houses it never saw.
+            differences in neighbourhoods it never saw.
           </p>
         )}
         {(startError || status === "error") && (
@@ -99,7 +105,7 @@ export function LiveRun() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <LossChart points={lossCurve(spans)} totalEpochs={Number(run?.params.epochs ?? epochs)} />
-        <PredictionCard insight={predictionInsight(spans)} />
+        <PredictionCard insight={predictionInsight(spans)} title={exampleTitle(spans)} />
       </div>
     </div>
   );

@@ -1,15 +1,18 @@
 import type { Span } from "@glassbox/api-client";
 
-export type LossPoint = { epoch: number; loss: number };
+export type LossPoint = { epoch: number; loss: number; val?: number };
 export type Contribution = { feature: string; value: number };
 export type PredictionInsight = { price: number; baseline: number; contributions: Contribution[] };
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
-/** The training curve: one point per recorded epoch span. */
+/** The training curve: one point per recorded epoch span, with validation loss when present. */
 export function lossCurve(spans: Span[]): LossPoint[] {
   return spans
-    .flatMap(({ attributes: { epoch, loss } }) => (isNumber(epoch) && isNumber(loss) ? [{ epoch, loss }] : []))
+    .flatMap(({ attributes: { epoch, train_loss: loss, val_loss: val } }) => {
+      if (!isNumber(epoch) || !isNumber(loss)) return [];
+      return [isNumber(val) ? { epoch, loss, val } : { epoch, loss }];
+    })
     .sort((a, b) => a.epoch - b.epoch);
 }
 

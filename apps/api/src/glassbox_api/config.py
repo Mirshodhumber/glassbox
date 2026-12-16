@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     max_active_runs: int = 3
     max_stored_runs: int = 200
+    # SQLite file locally; in production e.g. postgresql+asyncpg://user:pass@host/glassbox
+    database_url: str = "sqlite+aiosqlite:///./glassbox.db"
+    # Apply database migrations on startup (one API instance; no separate release step).
+    auto_migrate: bool = True
 
     @field_validator("cors_origins", mode="before")
     @classmethod

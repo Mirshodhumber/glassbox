@@ -1,6 +1,444 @@
 {
   "components": {
     "schemas": {
+      "CleanStation": {
+        "properties": {
+          "kind": {
+            "const": "clean",
+            "default": "clean",
+            "title": "Kind",
+            "type": "string"
+          },
+          "price_after": {
+            "$ref": "#/components/schemas/Histogram"
+          },
+          "price_before": {
+            "$ref": "#/components/schemas/Histogram"
+          },
+          "rows_after": {
+            "title": "Rows After",
+            "type": "integer"
+          },
+          "rows_before": {
+            "title": "Rows Before",
+            "type": "integer"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/CleaningRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "rows_before",
+          "rows_after",
+          "rules",
+          "price_before",
+          "price_after"
+        ],
+        "title": "CleanStation",
+        "type": "object"
+      },
+      "CleaningRule": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          },
+          "rows_after": {
+            "title": "Rows After",
+            "type": "integer"
+          },
+          "rows_before": {
+            "title": "Rows Before",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "rows_before",
+          "rows_after",
+          "removed"
+        ],
+        "title": "CleaningRule",
+        "type": "object"
+      },
+      "ColumnProfile": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "histogram": {
+            "$ref": "#/components/schemas/Histogram"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "min": {
+            "title": "Min",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "std": {
+            "title": "Std",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "unit",
+          "description",
+          "mean",
+          "std",
+          "min",
+          "max",
+          "histogram"
+        ],
+        "title": "ColumnProfile",
+        "type": "object"
+      },
+      "DataStation": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnProfile"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "kind": {
+            "const": "data",
+            "default": "data",
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "description": "A random sample of rows on the map, valued by price.",
+            "items": {
+              "$ref": "#/components/schemas/GeoPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "sample_rows": {
+            "items": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "title": "Sample Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "row_count",
+          "columns",
+          "sample_rows",
+          "points"
+        ],
+        "title": "DataStation",
+        "type": "object"
+      },
+      "DatasetInfo": {
+        "properties": {
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "row_meaning": {
+            "description": "What one row stands for.",
+            "title": "Row Meaning",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "license",
+          "url",
+          "rows",
+          "row_meaning"
+        ],
+        "title": "DatasetInfo",
+        "type": "object"
+      },
+      "EvaluateStation": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Scores",
+            "description": "Always guessing the average training price."
+          },
+          "kind": {
+            "const": "evaluate",
+            "default": "evaluate",
+            "title": "Kind",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "predicted_vs_actual": {
+            "description": "x: actual price, y: predicted price.",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Predicted Vs Actual",
+            "type": "array"
+          },
+          "residuals": {
+            "$ref": "#/components/schemas/Histogram",
+            "description": "Predicted minus actual price, on the test set."
+          },
+          "test_rows": {
+            "title": "Test Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "test_rows",
+          "model",
+          "baseline",
+          "residuals",
+          "predicted_vs_actual"
+        ],
+        "title": "EvaluateStation",
+        "type": "object"
+      },
+      "ExamplePrediction": {
+        "properties": {
+          "contributions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Contributions",
+            "type": "object"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "features": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Features",
+            "type": "object"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "description",
+          "features",
+          "price",
+          "contributions"
+        ],
+        "title": "ExamplePrediction",
+        "type": "object"
+      },
+      "FeatureInfo": {
+        "properties": {
+          "correlation": {
+            "description": "Pearson correlation with the price, -1 to 1.",
+            "title": "Correlation",
+            "type": "number"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "engineered": {
+            "description": "Derived from other columns rather than measured.",
+            "title": "Engineered",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "std": {
+            "title": "Std",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "unit",
+          "description",
+          "engineered",
+          "correlation",
+          "mean",
+          "std"
+        ],
+        "title": "FeatureInfo",
+        "type": "object"
+      },
+      "FeatureRange": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "min": {
+            "title": "Min",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "unit",
+          "min",
+          "max"
+        ],
+        "title": "FeatureRange",
+        "type": "object"
+      },
+      "FeaturesStation": {
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureInfo"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "kind": {
+            "const": "features",
+            "default": "features",
+            "title": "Kind",
+            "type": "string"
+          },
+          "scatter": {
+            "$ref": "#/components/schemas/Scatter"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "features",
+          "scatter"
+        ],
+        "title": "FeaturesStation",
+        "type": "object"
+      },
+      "GeoPoint": {
+        "properties": {
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "longitude",
+          "latitude",
+          "value"
+        ],
+        "title": "GeoPoint",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -33,14 +471,99 @@
         "title": "Health",
         "type": "object"
       },
-      "JsonValue": {},
-      "LinearRegressionParams": {
+      "Histogram": {
+        "description": "``counts[i]`` values fall between ``edges[i]`` and ``edges[i + 1]``.",
+        "properties": {
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Edges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edges",
+          "counts"
+        ],
+        "title": "Histogram",
+        "type": "object"
+      },
+      "HousePriceInput": {
+        "additionalProperties": false,
+        "description": "One neighbourhood. Bounds match the range of the cleaned training data.",
+        "properties": {
+          "bedrooms_per_room": {
+            "maximum": 1.0,
+            "minimum": 0.1,
+            "title": "Bedrooms Per Room",
+            "type": "number"
+          },
+          "house_age": {
+            "description": "Median age of the homes, in years.",
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "House Age",
+            "type": "number"
+          },
+          "latitude": {
+            "maximum": 42.0,
+            "minimum": 32.5,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": -114.3,
+            "minimum": -124.4,
+            "title": "Longitude",
+            "type": "number"
+          },
+          "median_income": {
+            "description": "In tens of thousands of 1990 $.",
+            "maximum": 15.1,
+            "minimum": 0.4,
+            "title": "Median Income",
+            "type": "number"
+          },
+          "people_per_household": {
+            "maximum": 10.0,
+            "minimum": 0.7,
+            "title": "People Per Household",
+            "type": "number"
+          },
+          "rooms_per_household": {
+            "maximum": 20.0,
+            "minimum": 0.8,
+            "title": "Rooms Per Household",
+            "type": "number"
+          }
+        },
+        "required": [
+          "median_income",
+          "house_age",
+          "rooms_per_household",
+          "bedrooms_per_room",
+          "people_per_household",
+          "latitude",
+          "longitude"
+        ],
+        "title": "HousePriceInput",
+        "type": "object"
+      },
+      "HousePricesParams": {
         "additionalProperties": false,
         "properties": {
           "epochs": {
-            "default": 60,
+            "default": 150,
             "description": "Passes of gradient descent over the data.",
-            "maximum": 500.0,
+            "maximum": 1000.0,
             "minimum": 1.0,
             "title": "Epochs",
             "type": "integer"
@@ -61,24 +584,222 @@
             "title": "Pace Ms",
             "type": "integer"
           },
-          "samples": {
-            "default": 300,
-            "description": "Houses to generate.",
-            "maximum": 2000.0,
-            "minimum": 50.0,
-            "title": "Samples",
-            "type": "integer"
-          },
           "seed": {
             "default": 42,
-            "description": "Random seed, for repeatable runs.",
+            "description": "Shuffles the train/test split.",
             "maximum": 2147483647.0,
             "minimum": 0.0,
             "title": "Seed",
             "type": "integer"
           }
         },
-        "title": "LinearRegressionParams",
+        "title": "HousePricesParams",
+        "type": "object"
+      },
+      "Journey": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetInfo"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "station_count": {
+            "title": "Station Count",
+            "type": "integer"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationSummary"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "station_count",
+          "dataset",
+          "stations"
+        ],
+        "title": "Journey",
+        "type": "object"
+      },
+      "JourneySummary": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "station_count": {
+            "title": "Station Count",
+            "type": "integer"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "station_count"
+        ],
+        "title": "JourneySummary",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "LossPoint": {
+        "properties": {
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "train_loss": {
+            "title": "Train Loss",
+            "type": "number"
+          },
+          "val_loss": {
+            "title": "Val Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "epoch",
+          "train_loss",
+          "val_loss"
+        ],
+        "title": "LossPoint",
+        "type": "object"
+      },
+      "Metric": {
+        "description": "One value of a named measurement at a step, e.g. ``train_loss`` at epoch 12.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "step",
+          "value"
+        ],
+        "title": "Metric",
+        "type": "object"
+      },
+      "Point": {
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Point",
+        "type": "object"
+      },
+      "PredictStation": {
+        "properties": {
+          "baseline": {
+            "description": "The price predicted when every feature is average.",
+            "title": "Baseline",
+            "type": "number"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/ExamplePrediction"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "kind": {
+            "const": "predict",
+            "default": "predict",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ranges": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureRange"
+            },
+            "title": "Ranges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "baseline",
+          "ranges",
+          "examples"
+        ],
+        "title": "PredictStation",
+        "type": "object"
+      },
+      "Prediction": {
+        "properties": {
+          "baseline": {
+            "description": "The price when every feature is average.",
+            "title": "Baseline",
+            "type": "number"
+          },
+          "contributions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "How many dollars each feature added (or took away) from the baseline.",
+            "title": "Contributions",
+            "type": "object"
+          },
+          "model": {
+            "const": "linear-regression",
+            "default": "linear-regression",
+            "title": "Model",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "price",
+          "baseline",
+          "contributions"
+        ],
+        "title": "Prediction",
         "type": "object"
       },
       "Ready": {
@@ -225,6 +946,55 @@
         "title": "RunKind",
         "type": "string"
       },
+      "Scatter": {
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "target",
+          "points"
+        ],
+        "title": "Scatter",
+        "type": "object"
+      },
+      "Scores": {
+        "properties": {
+          "mae": {
+            "title": "Mae",
+            "type": "number"
+          },
+          "r2": {
+            "title": "R2",
+            "type": "number"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mae",
+          "rmse",
+          "r2"
+        ],
+        "title": "Scores",
+        "type": "object"
+      },
       "Span": {
         "description": "One step of a run. Spans nest through ``parent_id``.",
         "properties": {
@@ -360,10 +1130,10 @@
       "StartRunRequest": {
         "properties": {
           "params": {
-            "$ref": "#/components/schemas/LinearRegressionParams"
+            "$ref": "#/components/schemas/HousePricesParams"
           },
           "pipeline": {
-            "const": "linear-regression",
+            "const": "house-prices",
             "title": "Pipeline",
             "type": "string"
           }
@@ -372,6 +1142,34 @@
           "pipeline"
         ],
         "title": "StartRunRequest",
+        "type": "object"
+      },
+      "StationSummary": {
+        "properties": {
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "order",
+          "title",
+          "summary"
+        ],
+        "title": "StationSummary",
         "type": "object"
       },
       "Status": {
@@ -450,6 +1248,65 @@
         "title": "TraceEvent",
         "type": "object"
       },
+      "TrainStation": {
+        "properties": {
+          "coefficients": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Dollars per one unit of each feature.",
+            "title": "Coefficients",
+            "type": "object"
+          },
+          "kind": {
+            "const": "train",
+            "default": "train",
+            "title": "Kind",
+            "type": "string"
+          },
+          "loss_curve": {
+            "items": {
+              "$ref": "#/components/schemas/LossPoint"
+            },
+            "title": "Loss Curve",
+            "type": "array"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "test_rows": {
+            "title": "Test Rows",
+            "type": "integer"
+          },
+          "train_rows": {
+            "title": "Train Rows",
+            "type": "integer"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Learned weights on standardised features.",
+            "title": "Weights",
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "params",
+          "train_rows",
+          "test_rows",
+          "loss_curve",
+          "weights",
+          "coefficients"
+        ],
+        "title": "TrainStation",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -520,6 +1377,202 @@
         ]
       }
     },
+    "/api/v1/journeys": {
+      "get": {
+        "operationId": "list_journeys_api_v1_journeys_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JourneySummary"
+                  },
+                  "title": "Response List Journeys Api V1 Journeys Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "All journeys",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/v1/journeys/{slug}": {
+      "get": {
+        "operationId": "get_journey_api_v1_journeys__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Journey"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Journey or station not found (problem details)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A journey with its dataset and stations",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/v1/journeys/{slug}/stations/{station}": {
+      "get": {
+        "operationId": "get_station_api_v1_journeys__slug__stations__station__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "station",
+            "required": true,
+            "schema": {
+              "title": "Station",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "clean": "#/components/schemas/CleanStation",
+                      "data": "#/components/schemas/DataStation",
+                      "evaluate": "#/components/schemas/EvaluateStation",
+                      "features": "#/components/schemas/FeaturesStation",
+                      "predict": "#/components/schemas/PredictStation",
+                      "train": "#/components/schemas/TrainStation"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DataStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CleanStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FeaturesStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TrainStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EvaluateStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PredictStation"
+                    }
+                  ],
+                  "title": "Response Get Station Api V1 Journeys  Slug  Stations  Station  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Journey or station not found (problem details)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The data behind one station's visuals",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/v1/predict/house-prices": {
+      "post": {
+        "operationId": "predict_house_price_api_v1_predict_house_prices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HousePriceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prediction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Predict a neighbourhood's median house value, explained",
+        "tags": [
+          "predict"
+        ]
+      }
+    },
     "/api/v1/ready": {
       "get": {
         "operationId": "ready_api_v1_ready_get",
@@ -533,6 +1586,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "description": "The database is unavailable (problem details)"
           }
         },
         "summary": "Readiness check",
@@ -718,6 +1774,74 @@
           }
         },
         "summary": "Live trace events (Server-Sent Events)",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/metrics": {
+      "get": {
+        "operationId": "get_metrics_api_v1_runs__run_id__metrics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this metric",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this metric",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Metric"
+                  },
+                  "title": "Response Get Metrics Api V1 Runs  Run Id  Metrics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Run not found (problem details)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A run's measurements per step (e.g. loss per epoch)",
         "tags": [
           "runs"
         ]

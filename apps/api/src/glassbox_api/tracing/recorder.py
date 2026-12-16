@@ -15,9 +15,9 @@ from datetime import UTC, datetime
 from pydantic import JsonValue
 
 from glassbox_api.tracing.events import EventBus
-from glassbox_api.tracing.models import Run, RunKind, Span, SpanType, Status, TraceEvent
+from glassbox_api.tracing.models import Metric, Run, RunKind, Span, SpanType, Status, TraceEvent
 from glassbox_api.tracing.preview import make_preview
-from glassbox_api.tracing.store import InMemoryTraceStore
+from glassbox_api.tracing.sql_store import TraceStore
 
 _current_span: ContextVar[str | None] = ContextVar("current_span", default=None)
 _ERROR_LIMIT = 500
@@ -56,6 +56,7 @@ class RunHandle:
     def __init__(self, tracer: "Tracer", run: Run) -> None:
         self._tracer = tracer
         self._run = run
+        self.metrics: list[Metric] = []
 
     @property
     def id(self) -> str:
@@ -63,6 +64,10 @@ class RunHandle:
 
     def set_result(self, result: dict[str, JsonValue]) -> None:
         self._run.result = result
+
+    def record_metric(self, name: str, step: int, value: float) -> None:
+        """Buffer a measurement; all of a run's metrics are saved together when it ends."""
+        self.metrics.append(Metric(name=name, step=step, value=value))
 
     @asynccontextmanager
     async def span(
@@ -98,7 +103,7 @@ class RunHandle:
 
 
 class Tracer:
-    def __init__(self, store: InMemoryTraceStore, bus: EventBus) -> None:
+    def __init__(self, store: TraceStore, bus: EventBus) -> None:
         self.store = store
         self.bus = bus
 
@@ -121,8 +126,9 @@ class Tracer:
         await self._emit_run("run.started", run)
         token = _current_span.set(None)
         started = time.perf_counter()
+        handle = RunHandle(self, run)
         try:
-            yield RunHandle(self, run)
+            yield handle
         except BaseException as exc:
             run.status = Status.ERROR
             run.error = _describe(exc)
@@ -133,6 +139,7 @@ class Tracer:
             _current_span.reset(token)
             run.ended_at = _now()
             run.duration_ms = _elapsed_ms(started)
+            await self.store.save_metrics(run.id, handle.metrics)
             await self._emit_run("run.ended", run)
 
     async def _emit_span(self, event_type: str, span: Span) -> None:

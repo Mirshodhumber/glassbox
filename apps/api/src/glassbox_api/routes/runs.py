@@ -7,7 +7,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from glassbox_api.runs_service import RunsService, StartRunRequest, TooManyActiveRunsError
-from glassbox_api.tracing import Run, Status, Trace, TraceEvent, Tracer
+from glassbox_api.tracing import Metric, Run, Status, Trace, TraceEvent, Tracer
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -77,6 +77,20 @@ async def get_run(run_id: str, tracer: TracerDep) -> Run:
 async def get_trace(run_id: str, tracer: TracerDep) -> Trace:
     run = await _require_run(tracer, run_id)
     return Trace(run=run, spans=await tracer.store.get_spans(run_id))
+
+
+@router.get(
+    "/{run_id}/metrics",
+    summary="A run's measurements per step (e.g. loss per epoch)",
+    responses=PROBLEM,
+)
+async def get_metrics(
+    run_id: str,
+    tracer: TracerDep,
+    name: Annotated[str | None, Query(max_length=64, description="Only this metric")] = None,
+) -> list[Metric]:
+    await _require_run(tracer, run_id)
+    return await tracer.store.get_metrics(run_id, name=name)
 
 
 def _sse(event: TraceEvent) -> str:
