@@ -1,16 +1,21 @@
 import type { TrainStation } from "@glassbox/api-client";
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { LossChart } from "@/components/run/LossChart";
 import { formatFeature, formatMoney, formatSigned } from "@/lib/format";
 
-import { Panel, Stat } from "../Panel";
+import { ScenePlaceholder } from "@/components/scene/Scene3D";
 
-export function TrainView({ data }: { data: TrainStation }) {
+import { Panel, Stat } from "../Panel";
+import { StationLayout } from "../StationLayout";
+
+export function TrainView({ data, narration }: { data: TrainStation; narration: ReactNode }) {
   const curve = data.loss_curve.map((p) => ({ epoch: p.epoch, loss: p.train_loss, val: p.val_loss }));
   const weights = Object.entries(data.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const maxAbs = Math.max(...weights.map(([, w]) => Math.abs(w)), 1e-9);
   return (
+    <StationLayout scene={<ScenePlaceholder />} narration={narration}>
     <div className="space-y-6">
       <dl className="grid gap-4 sm:grid-cols-4">
         <Stat label="Epochs" value={String(data.params.epochs)} />
@@ -60,5 +65,6 @@ export function TrainView({ data }: { data: TrainStation }) {
         </Link>
       </p>
     </div>
+    </StationLayout>
   );
 }

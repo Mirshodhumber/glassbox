@@ -1,10 +1,14 @@
 import type { EvaluateStation } from "@glassbox/api-client";
+import type { ReactNode } from "react";
 
 import { HistogramChart } from "@/components/charts/HistogramChart";
 import { ScatterChart } from "@/components/charts/ScatterChart";
 import { formatCompactMoney, formatMoney } from "@/lib/format";
 
+import { ScenePlaceholder } from "@/components/scene/Scene3D";
+
 import { Panel } from "../Panel";
+import { StationLayout } from "../StationLayout";
 
 function Scorecard({ title, mae, rmse, r2, highlight }: { title: string; mae: number; rmse: number; r2: number; highlight?: boolean }) {
   return (
@@ -28,9 +32,10 @@ function Scorecard({ title, mae, rmse, r2, highlight }: { title: string; mae: nu
   );
 }
 
-export function EvaluateView({ data }: { data: EvaluateStation }) {
+export function EvaluateView({ data, narration }: { data: EvaluateStation; narration: ReactNode }) {
   const better = 1 - data.model.mae / data.baseline.mae;
   return (
+    <StationLayout scene={<ScenePlaceholder />} narration={narration}>
     <div className="space-y-6">
       <p className="max-w-3xl text-sm leading-relaxed text-zinc-400">
         Scored on <span className="text-zinc-200">{data.test_rows.toLocaleString("en-US")}</span> neighbourhoods it never
@@ -61,5 +66,6 @@ export function EvaluateView({ data }: { data: EvaluateStation }) {
         </Panel>
       </div>
     </div>
+    </StationLayout>
   );
 }

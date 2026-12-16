@@ -1,13 +1,18 @@
 import type { FeaturesStation } from "@glassbox/api-client";
+import type { ReactNode } from "react";
 
 import { ScatterChart } from "@/components/charts/ScatterChart";
 import { formatCompactMoney, formatFeature, formatSigned } from "@/lib/format";
 
-import { Panel } from "../Panel";
+import { ScenePlaceholder } from "@/components/scene/Scene3D";
 
-export function FeaturesView({ data }: { data: FeaturesStation }) {
+import { Panel } from "../Panel";
+import { StationLayout } from "../StationLayout";
+
+export function FeaturesView({ data, narration }: { data: FeaturesStation; narration: ReactNode }) {
   const ranked = [...data.features].sort((a, b) => Math.abs(b.correlation) - Math.abs(a.correlation));
   return (
+    <StationLayout scene={<ScenePlaceholder />} narration={narration}>
     <div className="grid gap-6 lg:grid-cols-2">
       <Panel
         title="How strongly each feature moves with price"
@@ -52,5 +57,6 @@ export function FeaturesView({ data }: { data: FeaturesStation }) {
         />
       </Panel>
     </div>
+    </StationLayout>
   );
 }

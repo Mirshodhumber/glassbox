@@ -2,13 +2,16 @@
 
 import type { HousePriceInput, Prediction, PredictStation } from "@glassbox/api-client";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { ContributionBars } from "@/components/charts/ContributionBars";
 import { api } from "@/lib/api";
 import { formatMoney, formatNumber } from "@/lib/format";
 
+import { ScenePlaceholder } from "@/components/scene/Scene3D";
+
 import { Panel } from "../Panel";
+import { StationLayout } from "../StationLayout";
 
 async function predict(input: HousePriceInput): Promise<Prediction> {
   const { data, error } = await api.POST("/api/v1/predict/house-prices", { body: input });
@@ -16,7 +19,7 @@ async function predict(input: HousePriceInput): Promise<Prediction> {
   return data;
 }
 
-export function PredictView({ data }: { data: PredictStation }) {
+export function PredictView({ data, narration }: { data: PredictStation; narration: ReactNode }) {
   const [selected, setSelected] = useState(data.examples[0]?.slug ?? "");
   const [values, setValues] = useState<Record<string, number>>(data.examples[0]?.features ?? {});
   const mutation = useMutation({ mutationFn: predict });
@@ -31,6 +34,7 @@ export function PredictView({ data }: { data: PredictStation }) {
   const result = mutation.data;
 
   return (
+    <StationLayout scene={<ScenePlaceholder />} narration={narration}>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <Panel title="Describe a neighbourhood" note="Start from an example, then move any slider. Ranges match the cleaned data.">
         <div className="flex flex-wrap gap-2">
@@ -104,5 +108,6 @@ export function PredictView({ data }: { data: PredictStation }) {
         )}
       </Panel>
     </div>
+    </StationLayout>
   );
 }

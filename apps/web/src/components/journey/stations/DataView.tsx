@@ -1,24 +1,33 @@
+"use client";
+
 import type { DataStation } from "@glassbox/api-client";
+import type { ReactNode } from "react";
 
 import { GeoMap } from "@/components/charts/GeoMap";
 import { HistogramChart } from "@/components/charts/HistogramChart";
+import { Scene3D } from "@/components/scene/Scene3D";
+import { DataScene } from "@/components/scene/scenes";
+import { describeData } from "@/lib/describe";
 import { formatNumber } from "@/lib/format";
 
 import { Panel } from "../Panel";
+import { StationLayout } from "../StationLayout";
 
-export function DataView({ data }: { data: DataStation }) {
+export function DataView({ data, narration }: { data: DataStation; narration: ReactNode }) {
   const columns = data.columns.map((c) => c.name);
+  const scene = (
+    <Scene3D
+      label="California, one column per neighbourhood"
+      description={describeData(data.points, data.row_count)}
+      fallback={<GeoMap points={data.points} />}
+      scene={(view) => <DataScene points={data.points} view={view} />}
+    />
+  );
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <Panel
-        title="Where the neighbourhoods are"
-        note={`${data.points.length.toLocaleString("en-US")} of ${data.row_count.toLocaleString("en-US")} rows, placed by longitude and latitude. Nobody drew this map: it is the data.`}
-      >
-        <GeoMap points={data.points} />
-      </Panel>
-
+    <StationLayout scene={scene} narration={narration}>
+    <div className="grid gap-6">
       <Panel title="Every column, profiled" note="Hover a bar to see how many rows fall in that range.">
-        <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {data.columns.map((column) => (
             <li key={column.name}>
               <div className="flex items-baseline justify-between gap-2">
@@ -41,7 +50,7 @@ export function DataView({ data }: { data: DataStation }) {
         </ul>
       </Panel>
 
-      <Panel title="A few rows, exactly as stored" className="lg:col-span-2">
+      <Panel title="A few rows, exactly as stored">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead className="text-zinc-500">
@@ -68,5 +77,6 @@ export function DataView({ data }: { data: DataStation }) {
         </div>
       </Panel>
     </div>
+    </StationLayout>
   );
 }

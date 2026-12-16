@@ -23,6 +23,7 @@ export type Histogram = Schemas["Histogram"];
 export type Point = Schemas["Point"];
 export type Scores = Schemas["Scores"];
 export type DataStation = Schemas["DataStation"];
+export type GeoPoint = Schemas["GeoPoint"];
 export type CleanStation = Schemas["CleanStation"];
 export type CleanPoint = Schemas["CleanPoint"];
 export type FeaturesStation = Schemas["FeaturesStation"];
