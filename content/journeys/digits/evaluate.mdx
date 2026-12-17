@@ -1,0 +1,45 @@
+Accuracy on the training images would flatter the network: it has seen them hundreds of times. The
+honest test is the 1,000 digits it has never seen. It reads **96.5%** of them correctly, against 10%
+for guessing.
+
+A single number hides where the mistakes are, so the **confusion matrix** counts every test digit by
+what it was (rows) and what the network read (columns). Right answers sit on the green diagonal;
+every number off it is a mistake. The hardest digit here is the 8, at 93%, and the most common single
+mistake is reading a 2 as an 8: three times out of a hundred.
+
+The most useful view is the mistakes themselves, starting with the ones the network was surest about.
+Some are real errors. Others are digits you might hesitate over too. A model is only as clear as its
+data.
+
+<LookFor>
+
+- The diagonal holds nearly everything; the red cells off it are rare and small.
+- Which pairs get confused: they look alike in strokes, not in meaning.
+- The gallery: how many of those "mistakes" would you have read correctly?
+
+</LookFor>
+
+<GoDeeper>
+
+### Accuracy and the confusion matrix
+
+For $$n$$ test images with predictions $$\hat{c}_i = \arg\max_c \hat{y}_{i,c}$$, accuracy is the share
+predicted right, and cell $$(a, b)$$ of the confusion matrix counts images of digit $$a$$ read as $$b$$:
+
+$$
+\text{accuracy} = \frac{1}{n} \sum_{i=1}^{n} \mathbb{1}\!\left[\hat{c}_i = y_i\right], \qquad C_{a,b} = \sum_{i=1}^{n} \mathbb{1}\!\left[y_i = a,\; \hat{c}_i = b\right]
+$$
+
+The diagonal of $$C$$ divided by its row sums gives the accuracy for each digit.
+
+### The code
+
+Every test image is scored in chunks, then counted into the matrix:
+
+```python title="apps/api/src/glassbox_api/journeys/digits/model.py"
+    predictions = probabilities.argmax(axis=1)
+    confusion = np.zeros((CLASSES, CLASSES), np.int64)
+    np.add.at(confusion, (y, predictions), 1)
+```
+
+</GoDeeper>

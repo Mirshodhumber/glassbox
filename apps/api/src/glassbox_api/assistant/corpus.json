@@ -1,5 +1,194 @@
 [
   {
+    "id": "digits/data#overview",
+    "journey": "digits",
+    "station": "data",
+    "title": "The digits",
+    "text": "Every image here is one handwritten digit, written by a real person and scanned for MNIST, the\ndataset that a generation of neural networks learned to read on. We use a balanced sample of 7,000\nof them: 600 of each digit to learn from, and 100 of each kept back for the test at the end.\n\nTo a computer, a digit is not a picture. It is a grid of 28 by 28 squares, and each square holds one\nnumber: 0 where the paper is blank, up to 255 where the ink is darkest. That makes 784 numbers per\ndigit, and those 784 numbers are the only thing the network will ever see. It has no idea what a\n\"7\" is; it has to work that out from the numbers alone.\n\nMost of each grid is empty: 81% of all pixels are pure paper. The ink sits in the middle, and it\nvaries a lot from writer to writer: slants, loops, thick pens and thin ones."
+  },
+  {
+    "id": "digits/data#look-for",
+    "journey": "digits",
+    "station": "data",
+    "title": "The digits · What to look for",
+    "text": "- The same digit written ten different ways: open and closed 4s, 7s with and without a bar.\n- In the grid of numbers, the 7 is still visible: a band of large values on a sea of zeros.\n- The ink histogram: most inked pixels are fully dark, with a soft edge of greys around each stroke."
+  },
+  {
+    "id": "digits/data#images-as-vectors",
+    "journey": "digits",
+    "station": "data",
+    "title": "The digits · Images as vectors",
+    "text": "Each image is a 28 by 28 matrix of ink levels. Flattened row by row, it becomes one vector of 784\nnumbers, and the whole training set becomes a stack of them:\n\n$$\nx \\in \\{0, 1, \\dots, 255\\}^{28 \\times 28}, \\qquad X \\in \\mathbb{R}^{n \\times 784}, \\qquad n = 6000\n$$\n\nEach image comes with a label $$y \\in \\{0, 1, \\dots, 9\\}$$: the digit the writer meant. Learning\nmeans finding a function that maps the 784 numbers to the right label, for images it has never seen."
+  },
+  {
+    "id": "digits/data#the-code",
+    "journey": "digits",
+    "station": "data",
+    "title": "The digits · The code",
+    "text": "The sample ships with the API as one compressed NumPy file, loaded once and kept read-only:\n\ndef load() -> Digits:\n    with np.load(DATA_FILE) as data:\n        return Digits(\n            x_train=_frozen(data[\"x_train\"].astype(np.uint8)),\n            y_train=_frozen(data[\"y_train\"].astype(np.int64)),\n            x_test=_frozen(data[\"x_test\"].astype(np.uint8)),\n            y_test=_frozen(data[\"y_test\"].astype(np.int64)),\n        )"
+  },
+  {
+    "id": "digits/prepare#overview",
+    "journey": "digits",
+    "station": "prepare",
+    "title": "Pixels",
+    "text": "Raw ink levels run from 0 to 255. The first step is to divide every one by 255, so each pixel becomes\na number between 0 and 1. Nothing about the picture changes, but the network's starting weights are\nsized for small inputs: feed it values in the hundreds and its first steps are wildly too big.\n\nNext, look at what the data says before training anything. Averaging all 600 training images of a\ndigit gives a blurry ghost of it: bright where that digit usually has ink. The ghosts already\ndiffer, which is a hint that the pixels carry what we need.\n\nThe last picture shows how much each pixel varies across every image. The border is dark: 117\npixels are blank in every single training image, so they can never help tell digits apart. The\nbright ring in the middle is where digits differ, and that is where a model has to look."
+  },
+  {
+    "id": "digits/prepare#look-for",
+    "journey": "digits",
+    "station": "prepare",
+    "title": "Pixels · What to look for",
+    "text": "- The ghost 1 is a narrow stroke; the ghost 0 is a ring; the 8 and the 3 share most of their ink.\n- The spread map: a bright ring around a dimmer centre, and a dark frame where nothing is ever drawn.\n- The scaled row: the same pattern of numbers, just squeezed into 0 to 1."
+  },
+  {
+    "id": "digits/prepare#scaling",
+    "journey": "digits",
+    "station": "prepare",
+    "title": "Pixels · Scaling",
+    "text": "Every pixel is divided by the largest possible value:\n\n$$\nx' = \\frac{x}{255} \\in [0, 1]\n$$"
+  },
+  {
+    "id": "digits/prepare#averages-and-spread",
+    "journey": "digits",
+    "station": "prepare",
+    "title": "Pixels · Averages and spread",
+    "text": "The ghost of digit $$k$$ is the mean of its $$n_k$$ training images, pixel by pixel, and the spread\nmap is each pixel's standard deviation over all $$n$$ images:\n\n$$\n\\mu_k = \\frac{1}{n_k} \\sum_{i:\\, y_i = k} x'_i, \\qquad \\sigma = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} \\left( x'_i - \\bar{x}' \\right)^2}\n$$\n\nA pixel with $$\\sigma = 0$$ is the same in every image, so it carries no information at all."
+  },
+  {
+    "id": "digits/prepare#the-code",
+    "journey": "digits",
+    "station": "prepare",
+    "title": "Pixels · The code",
+    "text": "The scaling the network and every station use:\n\ndef scale(pixels: npt.NDArray[np.uint8]) -> Floats:\n    \"\"\"0-255 ink levels to 0-1, the range the network's starting weights are sized for.\"\"\"\n    return (pixels.astype(np.float32) / np.float32(255)).astype(np.float32)"
+  },
+  {
+    "id": "digits/network#overview",
+    "journey": "digits",
+    "station": "network",
+    "title": "The network",
+    "text": "A linear model would give every pixel one fixed weight per digit. That breaks the moment a digit\nmoves a little to the left. A convolutional network looks for small patterns wherever they are.\n\nIt starts with 8 filters, each a 3 by 3 grid of weights. A filter slides over the image, one\nposition at a time, and at each position multiplies the 9 pixels under it by its 9 weights and adds\nthem up. Where the strokes match its pattern (an edge, a corner, a slope), the total is high. The\nresult is a feature map: 26 by 26 numbers saying where that pattern was found.\n\nThen two fixed rules. ReLU turns negative responses into zero: the pattern was there, or it\nwasn't. Max-pooling keeps only the strongest response in each 2 by 2 square, halving each map to\n13 by 13 while keeping what was found.\n\nFinally, all 8 × 13 × 13 = 1,352 numbers vote. Each has its own weight for each digit, and\nsoftmax turns the ten totals into probabilities that add up to 1. In all, 13,610 weights, and the\nnetwork learns every one of them."
+  },
+  {
+    "id": "digits/network#look-for",
+    "journey": "digits",
+    "station": "network",
+    "title": "The network · What to look for",
+    "text": "- Turn the scene: the digit on the left, eight glowing maps, eight smaller pooled maps, ten bars.\n- Each map glows in different places on the same 7: every filter found a different pattern in it.\n- The tallest bar is the network's answer. For this 7 it is nearly certain."
+  },
+  {
+    "id": "digits/network#convolution",
+    "journey": "digits",
+    "station": "network",
+    "title": "The network · Convolution",
+    "text": "Filter $$k$$ has weights $$W_k \\in \\mathbb{R}^{3 \\times 3}$$ and a bias $$b_k$$. Its response at row\n$$i$$, column $$j$$ is the weighted sum of the 3 by 3 patch there, passed through ReLU:\n\n$$\nA_k[i, j] = \\max\\!\\left(0,\\; b_k + \\sum_{u=0}^{2} \\sum_{v=0}^{2} W_k[u, v] \\, x[i + u, j + v]\\right)\n$$"
+  },
+  {
+    "id": "digits/network#pooling-and-the-vote",
+    "journey": "digits",
+    "station": "network",
+    "title": "The network · Pooling and the vote",
+    "text": "Pooling keeps the largest of each 2 by 2 square, $$P_k[i, j] = \\max A_k[2i{:}2i{+}2,\\, 2j{:}2j{+}2]$$.\nThe 1,352 pooled values $$p$$ then become ten scores, and softmax makes them probabilities:\n\n$$\nz = p \\, W_{\\text{dense}} + b, \\qquad \\hat{y}_c = \\frac{e^{z_c}}{\\sum_{c'=0}^{9} e^{z_{c'}}}\n$$"
+  },
+  {
+    "id": "digits/network#the-code",
+    "journey": "digits",
+    "station": "network",
+    "title": "The network · The code",
+    "text": "The whole forward pass, as the live runs, the stations and your drawings use it. Every 3 by 3 patch\nis gathered at once, so one matrix product applies all 8 filters everywhere:\n\n    patches = sliding_window_view(x, (KERNEL, KERNEL), axis=(1, 2)).reshape(n, CONV, CONV, -1)\n    pre = patches @ net.conv_w.reshape(FILTERS, -1).T + net.conv_b\n    conv = np.maximum(pre, 0)\n    pooled = conv.reshape(n, POOLED, POOL, POOLED, POOL, FILTERS).max(axis=(2, 4))\n    logits = pooled.reshape(n, -1) @ net.dense_w + net.dense_b\n    shifted = np.exp(logits - logits.max(axis=1, keepdims=True))"
+  },
+  {
+    "id": "digits/train#overview",
+    "journey": "digits",
+    "station": "train",
+    "title": "Learning",
+    "text": "Every one of the 13,610 weights starts as small random noise, so at first the network guesses: right\nabout one time in ten. Training fixes that in small steps.\n\nTake a batch of 32 training images. Run them through the network and measure the loss: how\nlittle probability it gave the right digits. Then backpropagation works backwards through every\nlayer, through the vote, the pooling and the filters, to find how each weight should move to lower\nthat loss. Every weight takes a small step that way. Then the next batch.\n\n188 batches make one pass over the training images, an epoch. After just 47 batches the network\nalready reads 88.5% of the test digits; after three epochs, 564 steps in all, it reads 96.5%.\n\nHow big is a step? That's the learning rate. Too big and something worse than overshooting\nhappens here: a filter can be pushed so far that it never responds to anything again. ReLU passes\nnothing back from a filter that is always off, so it can never recover. Lose all eight and the\nnetwork is stuck guessing. Try it live."
+  },
+  {
+    "id": "digits/train#look-for",
+    "journey": "digits",
+    "station": "train",
+    "title": "Learning · What to look for",
+    "text": "- Scrub from the start: the filters begin as noise and settle into clear patterns of violet and cyan.\n- Accuracy climbs fast in the first checkpoints, then creeps: the easy digits first, the hard ones last.\n- Train live with \"Too big\" and watch the run end stuck at 10%."
+  },
+  {
+    "id": "digits/train#the-loss",
+    "journey": "digits",
+    "station": "train",
+    "title": "Learning · The loss",
+    "text": "For a batch of $$n$$ images with true labels $$y_i$$, the cross-entropy loss is the average of how\nsurprised the network was by the right answer:\n\n$$\nL = -\\frac{1}{n} \\sum_{i=1}^{n} \\log \\hat{y}_{i,\\, y_i}\n$$"
+  },
+  {
+    "id": "digits/train#backpropagation",
+    "journey": "digits",
+    "station": "train",
+    "title": "Learning · Backpropagation",
+    "text": "The chain rule carries the error back from the output. At the softmax it is simply the predicted\nprobabilities minus the truth, $$\\partial L / \\partial z = \\hat{y} - \\mathbb{1}_{y}$$. Through\nmax-pooling, only the strongest position in each square receives it; through ReLU, only positions\nthat were on. Each weight then steps against its gradient, scaled by the learning rate $$\\eta$$:\n\n$$\nW \\leftarrow W - \\eta \\, \\frac{\\partial L}{\\partial W}\n$$"
+  },
+  {
+    "id": "digits/train#the-code",
+    "journey": "digits",
+    "station": "train",
+    "title": "Learning · The code",
+    "text": "One batch, exactly as the live run and the reference network execute it:\n\n            loss, accuracy, grads = loss_and_grads(self.network, x, y)\n            self.step += 1\n            if not math.isfinite(loss) or loss > DIVERGED_LOSS:\n                self.diverged = True\n                break\n            losses.append(loss)\n            accuracies.append(accuracy)\n            for name, grad in vars(grads).items():\n                getattr(self.network, name)[...] -= self.learning_rate * grad"
+  },
+  {
+    "id": "digits/evaluate#overview",
+    "journey": "digits",
+    "station": "evaluate",
+    "title": "Testing",
+    "text": "Accuracy on the training images would flatter the network: it has seen them hundreds of times. The\nhonest test is the 1,000 digits it has never seen. It reads 96.5% of them correctly, against 10%\nfor guessing.\n\nA single number hides where the mistakes are, so the confusion matrix counts every test digit by\nwhat it was (rows) and what the network read (columns). Right answers sit on the green diagonal;\nevery number off it is a mistake. The hardest digit here is the 8, at 93%, and the most common single\nmistake is reading a 2 as an 8: three times out of a hundred.\n\nThe most useful view is the mistakes themselves, starting with the ones the network was surest about.\nSome are real errors. Others are digits you might hesitate over too. A model is only as clear as its\ndata."
+  },
+  {
+    "id": "digits/evaluate#look-for",
+    "journey": "digits",
+    "station": "evaluate",
+    "title": "Testing · What to look for",
+    "text": "- The diagonal holds nearly everything; the red cells off it are rare and small.\n- Which pairs get confused: they look alike in strokes, not in meaning.\n- The gallery: how many of those \"mistakes\" would you have read correctly?"
+  },
+  {
+    "id": "digits/evaluate#accuracy-and-the-confusion-matrix",
+    "journey": "digits",
+    "station": "evaluate",
+    "title": "Testing · Accuracy and the confusion matrix",
+    "text": "For $$n$$ test images with predictions $$\\hat{c}_i = \\arg\\max_c \\hat{y}_{i,c}$$, accuracy is the share\npredicted right, and cell $$(a, b)$$ of the confusion matrix counts images of digit $$a$$ read as $$b$$:\n\n$$\n\\text{accuracy} = \\frac{1}{n} \\sum_{i=1}^{n} \\mathbb{1}\\!\\left[\\hat{c}_i = y_i\\right], \\qquad C_{a,b} = \\sum_{i=1}^{n} \\mathbb{1}\\!\\left[y_i = a,\\; \\hat{c}_i = b\\right]\n$$\n\nThe diagonal of $$C$$ divided by its row sums gives the accuracy for each digit."
+  },
+  {
+    "id": "digits/evaluate#the-code",
+    "journey": "digits",
+    "station": "evaluate",
+    "title": "Testing · The code",
+    "text": "Every test image is scored in chunks, then counted into the matrix:\n\n    predictions = probabilities.argmax(axis=1)\n    confusion = np.zeros((CLASSES, CLASSES), np.int64)\n    np.add.at(confusion, (y, predictions), 1)"
+  },
+  {
+    "id": "digits/predict#overview",
+    "journey": "digits",
+    "station": "predict",
+    "title": "Your digit",
+    "text": "Your turn. Draw a digit and the trained network reads it, the same way it read the test set.\n\nThere is one step in between. MNIST digits were prepared before anyone trained on them: each was\nshrunk to fit a 20 by 20 box and centred, by its mass, in the 28 by 28 frame. A digit drawn in a\ncorner, or huge, would look nothing like what the network learned from. So your strokes get the same\ntreatment first; the small image beside the answer is exactly what the network reads.\n\nThen the scene shows the trip: your 784 ink levels, what each of the 8 filters found in them, the\npooled maps, and the ten probabilities. Draw something ambiguous, halfway between a 4 and a 9, and\nwatch two bars split the vote. Draw nothing much and it says so instead of pretending."
+  },
+  {
+    "id": "digits/predict#look-for",
+    "journey": "digits",
+    "station": "predict",
+    "title": "Your digit · What to look for",
+    "text": "- Draw slowly and lift: the answer and every layer update each time you finish a stroke.\n- The prepared image: your digit, shrunk and centred however you drew it.\n- Try a 1 with a base, a crossed 7, a 4 that is almost a 9: when is it unsure?"
+  },
+  {
+    "id": "digits/predict#preparing-a-drawing",
+    "journey": "digits",
+    "station": "predict",
+    "title": "Your digit · Preparing a drawing",
+    "text": "The ink's bounding box is scaled so its longer side is 20 pixels, then placed so its centre of mass\nlands on the frame's centre $$(13.5, 13.5)$$:\n\n$$\n\\bar{r} = \\frac{\\sum_{r,c} r \\, x[r, c]}{\\sum_{r,c} x[r, c]}, \\qquad \\bar{c} = \\frac{\\sum_{r,c} c \\, x[r, c]}{\\sum_{r,c} x[r, c]}\n$$"
+  },
+  {
+    "id": "digits/predict#the-code",
+    "journey": "digits",
+    "station": "predict",
+    "title": "Your digit · The code",
+    "text": "The preparation your drawing goes through before the network sees it:\n\n    crop = pixels[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1].astype(np.float64)\n    scale = BOX / max(crop.shape)\n    height, width = (max(1, round(side * scale)) for side in crop.shape)\n    fitted = _resize(crop, height, width)\n    mass = fitted.sum()\n    cy = (fitted.sum(axis=1) * np.arange(height)).sum() / mass\n    cx = (fitted.sum(axis=0) * np.arange(width)).sum() / mass\n    top, left = round(CENTRE - cy), round(CENTRE - cx)"
+  },
+  {
     "id": "house-prices/data#overview",
     "journey": "house-prices",
     "station": "data",

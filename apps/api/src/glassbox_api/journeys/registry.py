@@ -66,6 +66,11 @@ JOURNEYS: dict[str, JourneyEntry] = {
 }
 
 
+def station_titles() -> dict[str, dict[str, str]]:
+    """Every journey's station titles by slug, used to label the assistant's search corpus."""
+    return {slug: {s.slug: s.title for s in e.journey.stations} for slug, e in JOURNEYS.items()}
+
+
 def summaries() -> list[JourneySummary]:
     return [
         JourneySummary.model_validate(

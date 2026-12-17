@@ -150,17 +150,21 @@ def _sections(source: str) -> list[tuple[str, str, list[str]]]:
     return sections
 
 
-def build_chunks(content_dir: Path, titles: Mapping[str, str]) -> list[Chunk]:
-    """One chunk per section of every narration file, in station order."""
-    order = {slug: i for i, slug in enumerate(titles)}
+def build_chunks(content_dir: Path, titles: Mapping[str, Mapping[str, str]]) -> list[Chunk]:
+    """One chunk per section of every narration file, in station order.
+
+    ``titles`` maps each journey to its stations' titles, since journeys share station slugs.
+    """
     chunks: list[Chunk] = []
     for journey_dir in sorted(p for p in content_dir.iterdir() if p.is_dir()):
+        journey_titles = titles.get(journey_dir.name, {})
+        order = {slug: i for i, slug in enumerate(journey_titles)}
         files = sorted(
             journey_dir.glob("*.mdx"), key=lambda p: (order.get(p.stem, len(order)), p.stem)
         )
         for path in files:
             station = path.stem
-            station_title = titles.get(station, station.title())
+            station_title = journey_titles.get(station, station.title())
             for slug, heading, lines in _sections(path.read_text(encoding="utf-8")):
                 text = _clean(lines)
                 if not text:

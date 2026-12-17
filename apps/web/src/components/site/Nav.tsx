@@ -11,7 +11,7 @@ export function Nav() {
           Glassbox
         </Link>
         <div className="flex items-center gap-5 whitespace-nowrap text-sm text-zinc-400 sm:gap-6">
-          <Link href="/journeys/house-prices" className="hover:text-zinc-100">Journey</Link>
+          <Link href="/journeys" className="hover:text-zinc-100">Journeys</Link>
           <Link href="/ask" className="hover:text-zinc-100">Ask</Link>
           <Link href="/runs" className="hover:text-zinc-100">Runs</Link>
           <Link href="/#live" className="hidden hover:text-zinc-100 sm:inline">Live demo</Link>

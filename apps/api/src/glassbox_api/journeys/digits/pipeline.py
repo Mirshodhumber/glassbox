@@ -98,6 +98,8 @@ async def run_digits(run: RunHandle, params: DigitsParams) -> dict[str, JsonValu
         step.set_attribute("layers", layer_table(trainer.network))
         step.set_attribute("parameters", model.parameter_count(trainer.network))
         step.set_attribute("filters", filters_as_lists(trainer.network))
+        step.set_attribute("batch_size", model.BATCH)
+        step.set_attribute("batches_per_epoch", trainer.batches_per_epoch)
 
     sizes = checkpoint_sizes(trainer.batches_per_epoch)
     stats: model.EpochStats | None = None

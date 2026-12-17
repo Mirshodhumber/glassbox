@@ -38,34 +38,34 @@ STATIONS = (
     StationSummary(
         slug="prepare",
         order=2,
-        title="Prepare the pixels",
+        title="Pixels",
         summary="Scale the ink to 0-1, look at the average of each digit, and find the pixels "
         "that carry the information.",
     ),
     StationSummary(
         slug="network",
         order=3,
-        title="Build the network",
+        title="The network",
         summary="Eight small filters slide over the image, the strongest responses are kept, and "
         "ten scores come out.",
     ),
     StationSummary(
         slug="train",
         order=4,
-        title="Train it",
+        title="Learning",
         summary="Batch by batch, backpropagation nudges every weight. Watch the filters turn into "
         "stroke detectors.",
     ),
     StationSummary(
         slug="evaluate",
         order=5,
-        title="Test it",
+        title="Testing",
         summary="1,000 digits it has never seen: what it gets right, what it mixes up, and why.",
     ),
     StationSummary(
         slug="predict",
         order=6,
-        title="Draw a digit",
+        title="Your digit",
         summary="Draw one yourself and watch it travel through every layer to a prediction.",
     ),
 )

@@ -1,6 +1,7 @@
 import type { Span } from "@glassbox/api-client";
 
-export type LossPoint = { epoch: number; loss: number; val?: number };
+/** One point on a loss curve. ``at`` is the epoch, or the batch for runs that check in within an epoch. */
+export type LossPoint = { at: number; loss: number; val?: number };
 export type Contribution = { feature: string; value: number };
 export type PredictionInsight = { price: number; baseline: number; contributions: Contribution[] };
 
@@ -9,11 +10,12 @@ const isNumber = (value: unknown): value is number => typeof value === "number" 
 /** The training curve: one point per recorded epoch span, with validation loss when present. */
 export function lossCurve(spans: Span[]): LossPoint[] {
   return spans
-    .flatMap(({ attributes: { epoch, train_loss: loss, val_loss: val } }) => {
+    .flatMap(({ attributes: { epoch, step, train_loss: loss, val_loss: val } }) => {
       if (!isNumber(epoch) || !isNumber(loss)) return [];
-      return [isNumber(val) ? { epoch, loss, val } : { epoch, loss }];
+      const at = isNumber(step) ? step : epoch;
+      return [isNumber(val) ? { at, loss, val } : { at, loss }];
     })
-    .sort((a, b) => a.epoch - b.epoch);
+    .sort((a, b) => a.at - b.at);
 }
 
 /** Why the example house got its price: the baseline plus each feature's push up or down. */

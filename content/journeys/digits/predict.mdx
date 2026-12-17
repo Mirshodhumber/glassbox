@@ -1,0 +1,46 @@
+Your turn. Draw a digit and the trained network reads it, the same way it read the test set.
+
+There is one step in between. MNIST digits were prepared before anyone trained on them: each was
+shrunk to fit a 20 by 20 box and centred, by its mass, in the 28 by 28 frame. A digit drawn in a
+corner, or huge, would look nothing like what the network learned from. So your strokes get the same
+treatment first; the small image beside the answer is exactly what the network reads.
+
+Then the scene shows the trip: your 784 ink levels, what each of the 8 filters found in them, the
+pooled maps, and the ten probabilities. Draw something ambiguous, halfway between a 4 and a 9, and
+watch two bars split the vote. Draw nothing much and it says so instead of pretending.
+
+<LookFor>
+
+- Draw slowly and lift: the answer and every layer update each time you finish a stroke.
+- The prepared image: your digit, shrunk and centred however you drew it.
+- Try a 1 with a base, a crossed 7, a 4 that is almost a 9: when is it unsure?
+
+</LookFor>
+
+<GoDeeper>
+
+### Preparing a drawing
+
+The ink's bounding box is scaled so its longer side is 20 pixels, then placed so its centre of mass
+lands on the frame's centre $$(13.5, 13.5)$$:
+
+$$
+\bar{r} = \frac{\sum_{r,c} r \, x[r, c]}{\sum_{r,c} x[r, c]}, \qquad \bar{c} = \frac{\sum_{r,c} c \, x[r, c]}{\sum_{r,c} x[r, c]}
+$$
+
+### The code
+
+The preparation your drawing goes through before the network sees it:
+
+```python title="apps/api/src/glassbox_api/journeys/digits/prepare.py"
+    crop = pixels[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1].astype(np.float64)
+    scale = BOX / max(crop.shape)
+    height, width = (max(1, round(side * scale)) for side in crop.shape)
+    fitted = _resize(crop, height, width)
+    mass = fitted.sum()
+    cy = (fitted.sum(axis=1) * np.arange(height)).sum() / mass
+    cx = (fitted.sum(axis=0) * np.arange(width)).sum() / mass
+    top, left = round(CENTRE - cy), round(CENTRE - cx)
+```
+
+</GoDeeper>

@@ -34,6 +34,7 @@ async def test_records_every_step_and_checkpoint(engine: AsyncEngine) -> None:
     assert result["stuck"] is False
     network = next(s for s in spans if s.name == "build_network").attributes
     assert network["parameters"] == 8 * 9 + 8 + 8 * 13 * 13 * 10 + 10
+    assert network["batches_per_epoch"] == 188 and network["batch_size"] == 32
     metrics = await store.get_metrics(run_id)
     assert {m.name for m in metrics} >= {"train_loss", "val_loss", "val_accuracy"}
 

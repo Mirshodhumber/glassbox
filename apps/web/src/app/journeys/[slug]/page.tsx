@@ -5,16 +5,17 @@ import { Suspense } from "react";
 import { JourneyOverview } from "@/components/journey/JourneyOverview";
 import { Footer } from "@/components/site/Footer";
 import { Nav } from "@/components/site/Nav";
-import { JOURNEYS } from "@/lib/journeys";
+import { JOURNEY_META, JOURNEYS } from "@/lib/journeys";
 
 export function generateStaticParams() {
   return Object.keys(JOURNEYS).map((slug) => ({ slug }));
 }
 
-export const metadata: Metadata = {
-  title: "Predict house prices — Glassbox",
-  description: "Follow one model from raw census data to an explained prediction, station by station.",
-};
+export async function generateMetadata({ params }: { params: PageProps<"/journeys/[slug]">["params"] }): Promise<Metadata> {
+  const { slug } = await params;
+  const meta = JOURNEY_META[slug];
+  return meta ? { title: `${meta.title} — Glassbox`, description: meta.blurb } : {};
+}
 
 async function Journey({ params }: { params: PageProps<"/journeys/[slug]">["params"] }) {
   const { slug } = await params;

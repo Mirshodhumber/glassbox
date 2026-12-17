@@ -20,12 +20,22 @@ export function stepSummary(span: Span): string | null {
   if (isNumber(a.removed)) return `−${count(a.removed)} rows`;
   if (isNumber(a.rows)) return `${count(a.rows)} rows`;
   if (isNumber(a.train_rows) && isNumber(a.test_rows)) return `${count(a.train_rows)} train · ${count(a.test_rows)} test`;
+  if (isNumber(a.train_images) && isNumber(a.test_images)) {
+    return `${count(a.train_images)} train · ${count(a.test_images)} test images`;
+  }
+  if (Array.isArray(a.layers) && isNumber(a.parameters)) return `${count(a.parameters)} weights`;
+  if (a.stuck === true) return "stuck at guessing";
   if (Array.isArray(a.features)) return `${a.features.length} features`;
   if (isNumber(a.epochs_completed)) {
     return a.diverged === true ? `diverged at epoch ${a.epochs_completed}` : `${count(a.epochs_completed)} epochs`;
   }
-  if (isNumber(a.epoch) && isNumber(a.train_loss)) return `loss ${formatLoss(a.train_loss)}`;
+  if (isNumber(a.epoch) && isNumber(a.train_loss)) {
+    const right = isNumber(a.accuracy) ? ` · ${Math.round(a.accuracy * 100)}% right` : "";
+    return `loss ${formatLoss(a.train_loss)}${right}`;
+  }
   if (isNumber(a.r2)) return `R² ${a.r2.toFixed(2)}`;
+  if (isNumber(a.accuracy)) return `${(a.accuracy * 100).toFixed(1)}% right`;
+  if (isNumber(a.predicted) && isNumber(a.confidence)) return `reads ${a.predicted} (${Math.round(a.confidence * 100)}%)`;
   if (isNumber(a.chunks)) return `${count(a.chunks)} passage${a.chunks === 1 ? "" : "s"}`;
   if (isNumber(a.input_tokens) && isNumber(a.output_tokens)) return `${count(a.input_tokens)} → ${count(a.output_tokens)} tokens`;
   if (isNumber(a.price)) return formatMoney(a.price);
@@ -62,6 +72,11 @@ export function resultSummary(result: Run["result"] | undefined): string | null 
   }
   if (result.diverged === true) {
     return isNumber(result.epochs_completed) ? `Diverged at epoch ${result.epochs_completed}` : "Diverged";
+  }
+  // A classifier: how many it reads correctly, and whether it got stuck guessing.
+  if (isNumber(result.accuracy)) {
+    const percent = `${(result.accuracy * 100).toFixed(1)}%`;
+    return result.stuck === true ? `Stuck at guessing · accuracy ${percent}` : `Accuracy ${percent}`;
   }
   const scores = SCORES.flatMap(([key, label, format]) => {
     const value = result[key];
