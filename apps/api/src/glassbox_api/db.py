@@ -81,6 +81,20 @@ metrics = sa.Table(
 )
 
 
+# What the assistant spent each UTC day, so the daily cap holds across restarts.
+assistant_usage = sa.Table(
+    "assistant_usage",
+    metadata,
+    sa.Column("day", sa.Date, primary_key=True),
+    sa.Column("questions", sa.Integer, nullable=False),
+    sa.Column("input_tokens", sa.BigInteger, nullable=False),
+    sa.Column("output_tokens", sa.BigInteger, nullable=False),
+    sa.Column("cache_read_tokens", sa.BigInteger, nullable=False),
+    sa.Column("cache_write_tokens", sa.BigInteger, nullable=False),
+    sa.Column("cost_usd", sa.Float, nullable=False),
+)
+
+
 def create_engine(url: str) -> AsyncEngine:
     if not url.startswith("sqlite"):
         return create_async_engine(url, pool_pre_ping=True)

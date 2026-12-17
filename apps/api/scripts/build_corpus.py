@@ -18,7 +18,7 @@ def main() -> None:
     chunks = build_chunks(CONTENT, {s.slug: s.title for s in STATIONS})
     payload = [c.model_dump() for c in chunks]
     CORPUS_PATH.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     print(f"Wrote {len(chunks)} chunks to {CORPUS_PATH}")
 
