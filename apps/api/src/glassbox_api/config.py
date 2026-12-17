@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./glassbox.db"
     # Apply database migrations on startup (one API instance; no separate release step).
     auto_migrate: bool = True
+    # Record one real run on startup when there are none, so the flow viewer is never empty.
+    seed_run: bool = True
 
     @field_validator("cors_origins", mode="before")
     @classmethod

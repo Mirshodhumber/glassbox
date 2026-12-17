@@ -1,6 +1,7 @@
 "use client";
 
 import type { Span } from "@glassbox/api-client";
+import Link from "next/link";
 import { useState } from "react";
 
 import { TraceViewer } from "@/components/trace/TraceViewer";
@@ -103,6 +104,13 @@ export function LiveRun() {
       </div>
 
       <TraceViewer run={run} spans={spans} />
+      {runId && (
+        <p className="-mt-3 text-right text-xs">
+          <Link href={`/runs/${runId}`} className="text-violet-300 hover:underline">
+            Open this run in the flow viewer →
+          </Link>
+        </p>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <LossChart points={lossCurve(spans)} totalEpochs={Number(run?.params.epochs ?? epochs)} />

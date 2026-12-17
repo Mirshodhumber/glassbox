@@ -1023,6 +1023,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                /** @description A run id: only list runs created before it. */
+                before?: string | null;
             };
             header?: never;
             path?: never;
@@ -1038,6 +1040,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Run"][];
                 };
+            };
+            /** @description Run not found (problem details) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

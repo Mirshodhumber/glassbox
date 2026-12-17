@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+import { flowSteps, resultSummary, stepSummary } from "./flow";
+import { makeSpan } from "./test-trace";
+
+const withAttrs = (attributes: Record<string, unknown>) =>
+  makeSpan("s", null, 0, 1, { attributes: attributes as never });
+
+describe("stepSummary", () => {
+  it("prefers rows removed, then rows", () => {
+    expect(stepSummary(withAttrs({ rows_before: 20640, rows_after: 19675, removed: 965 }))).toBe("−965 rows");
+    expect(stepSummary(withAttrs({ rows: 20640, columns: ["a"] }))).toBe("20,640 rows");
+  });
+
+  it("describes a split, features, training and evaluation", () => {
+    expect(stepSummary(withAttrs({ train_rows: 15660, test_rows: 3915 }))).toBe("15,660 train · 3,915 test");
+    expect(stepSummary(withAttrs({ features: ["a", "b", "c"] }))).toBe("3 features");
+    expect(stepSummary(withAttrs({ diverged: false, epochs_completed: 150 }))).toBe("150 epochs");
+    expect(stepSummary(withAttrs({ diverged: true, epochs_completed: 14 }))).toBe("diverged at epoch 14");
+    expect(stepSummary(withAttrs({ epoch: 1, train_loss: 0.626484 }))).toBe("loss 0.626");
+    expect(stepSummary(withAttrs({ mae: 43329.17, r2: 0.6158 }))).toBe("R² 0.62");
+  });
+
+  it("falls back to the first number it finds, or nothing", () => {
+    expect(stepSummary(withAttrs({ label: "x", tokens: 1200 }))).toBe("tokens 1,200");
+    expect(stepSummary(withAttrs({ label: "x" }))).toBeNull();
+    expect(stepSummary(withAttrs({}))).toBeNull();
+  });
+});
+
+describe("flowSteps", () => {
+  it("lists top-level steps in start order, each with its direct children", () => {
+    const steps = flowSteps([
+      makeSpan("train", null, 100, 900),
+      makeSpan("epoch 2", "train", 300, 310),
+      makeSpan("load", null, 0, 100),
+      makeSpan("epoch 1", "train", 200, 210),
+      makeSpan("weights", "epoch 1", 205, 206),
+    ]);
+    expect(steps.map((s) => s.span.id)).toEqual(["load", "train"]);
+    expect(steps[1].children.map((c) => c.id)).toEqual(["epoch 1", "epoch 2"]);
+  });
+
+  it("treats a step whose parent isn't in the trace as top level", () => {
+    expect(flowSteps([makeSpan("orphan", "gone", 0, 1)]).map((s) => s.span.id)).toEqual(["orphan"]);
+  });
+});
+
+describe("resultSummary", () => {
+  it("leads with the usual scores", () => {
+    expect(resultSummary({ r2: 0.6158, mae: 43329.17, rmse: 59219.72, coefficients: { a: 1 } })).toBe("R² 0.62 · MAE 43,329 · RMSE 59,220");
+  });
+
+  it("says when a run diverged", () => {
+    expect(resultSummary({ diverged: true, epochs_completed: 14 })).toBe("Diverged at epoch 14");
+  });
+
+  it("falls back to the first three numbers, or nothing", () => {
+    expect(resultSummary({ answer: "hi", tokens: 120, cost: 0.0042, a: 1, b: 2 })).toBe("tokens 120 · cost 0.0042 · a 1");
+    expect(resultSummary({ answer: "hi" })).toBeNull();
+    expect(resultSummary(null)).toBeNull();
+  });
+});

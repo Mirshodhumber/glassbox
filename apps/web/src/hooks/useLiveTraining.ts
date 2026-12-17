@@ -10,6 +10,8 @@ import { useRunStream } from "./useRunStream";
 
 export type LiveTraining = {
   status: "idle" | "starting" | "streaming" | "done" | "error";
+  /** The run being followed, once the API has accepted it. */
+  runId: string | null;
   learningRate: number | null;
   spans: Span[];
   checkpoints: Checkpoint[];
@@ -61,6 +63,7 @@ export function useLiveTraining(epochs: number): LiveTraining {
 
   return {
     status: starting ? "starting" : failed ? "error" : status === "idle" && learningRate === null ? "idle" : status === "idle" ? "starting" : status,
+    runId,
     learningRate,
     spans,
     checkpoints,

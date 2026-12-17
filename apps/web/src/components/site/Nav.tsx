@@ -10,10 +10,11 @@ export function Nav() {
           <span aria-hidden className="size-5 rounded-md bg-gradient-to-br from-violet-400 to-cyan-300" />
           Glassbox
         </Link>
-        <div className="flex items-center gap-6 text-sm text-zinc-400">
+        <div className="flex items-center gap-5 whitespace-nowrap text-sm text-zinc-400 sm:gap-6">
           <Link href="/journeys/house-prices" className="hover:text-zinc-100">Journey</Link>
-          <Link href="/#live" className="hover:text-zinc-100">Live demo</Link>
-          <Link href="/#how" className="hidden hover:text-zinc-100 sm:inline">How it works</Link>
+          <Link href="/runs" className="hover:text-zinc-100">Runs</Link>
+          <Link href="/#live" className="hidden hover:text-zinc-100 sm:inline">Live demo</Link>
+          <Link href="/#how" className="hidden hover:text-zinc-100 md:inline">How it works</Link>
           <a href={GITHUB_URL} className="rounded-lg px-3 py-1.5 text-zinc-200 ring-1 ring-white/10 hover:bg-white/5">
             GitHub
           </a>
