@@ -1,0 +1,191 @@
+[
+  {
+    "id": "house-prices/data#overview",
+    "journey": "house-prices",
+    "station": "data",
+    "title": "The data",
+    "text": "Every row in this dataset is one neighbourhood in California, as counted by the 1990 US Census:\na block group of roughly 600 to 3,000 people. For each one, the census recorded where it is, how old\nits homes are, how many rooms, bedrooms, people and households it has, the median household income,\nand the median value of its homes.\n\nThat last column is what we want to predict. Everything else is a clue.\n\nNotice what a row is _not_: it isn't one house. Prices are neighbourhood medians, so the model will\nlearn what typical homes in an area are worth, not what one particular house sells for.\n\nBefore any machine learning happens, the first job is to look. What does each column mean, what\nrange does it cover, and does anything look strange? The charts below answer that for every column."
+  },
+  {
+    "id": "house-prices/data#look-for",
+    "journey": "house-prices",
+    "station": "data",
+    "title": "The data · What to look for",
+    "text": "- Prices rise along the coast, around Los Angeles and the San Francisco Bay.\n- Inland and far-north neighbourhoods are short and blue: cheaper.\n- Each column stands where its neighbourhood is; its height and colour are the median home value."
+  },
+  {
+    "id": "house-prices/data#rows-and-columns",
+    "journey": "house-prices",
+    "station": "data",
+    "title": "The data · Rows and columns",
+    "text": "A dataset like this is a table. We write the clues as a matrix $$X$$, one row per neighbourhood and\none column per feature, and the prices as a vector $$y$$:\n\n$$\nX \\in \\mathbb{R}^{n \\times d}, \\qquad y \\in \\mathbb{R}^{n}, \\qquad n = 20640\n$$\n\nLearning means finding a function $$f$$ with $$f(x_i) \\approx y_i$$ for every row $$i$$, including\nrows it has never seen."
+  },
+  {
+    "id": "house-prices/data#the-code",
+    "journey": "house-prices",
+    "station": "data",
+    "title": "The data · The code",
+    "text": "The file is read once into numpy, one array per column, and shared read-only by everything that\nuses it:\n\ndef load_raw() -> Table:\n    \"\"\"All 20,640 rows, one numpy column per field (read-only).\"\"\"\n    data = _load()\n    return {name: data[:, i] for i, name in enumerate(RAW_COLUMNS)}"
+  },
+  {
+    "id": "house-prices/clean#overview",
+    "journey": "house-prices",
+    "station": "clean",
+    "title": "Cleaning",
+    "text": "Real data is messy, and a model believes everything you show it. Cleaning means removing rows that\nwould teach it something untrue, and writing down why, so anyone can check.\n\nThree rules run here, in order:\n\n1. Capped prices. The census wrote every home worth more than $500,000 as exactly $500,001.\n   Their real value is unknown, so keeping them would teach the model a ceiling that isn't real.\n2. Implausible rooms. A few neighbourhoods average more than 20 rooms per household. Those are\n   mostly holiday homes or data errors, not typical housing.\n3. Implausible occupancy. More than 10 people per household usually means dormitories, prisons\n   or barracks were counted as households.\n\nTogether they remove about one row in twenty: a small price for a model that learns from honest\ndata."
+  },
+  {
+    "id": "house-prices/clean#look-for",
+    "journey": "house-prices",
+    "station": "clean",
+    "title": "Cleaning · What to look for",
+    "text": "- Turn each rule on to see which neighbourhoods it removes, and where they are.\n- The capped prices are the tallest columns: the most expensive areas lose their top end.\n- Below, the spike at $500,001 in the price histogram disappears."
+  },
+  {
+    "id": "house-prices/clean#a-rule-is-a-mask",
+    "journey": "house-prices",
+    "station": "clean",
+    "title": "Cleaning · A rule is a mask",
+    "text": "Each rule asks a yes-or-no question about every row, giving a mask $$m$$. Only rows where the\nanswer is yes survive:\n\n$$\n\\text{kept} = \\{\\, i : m_i \\,\\}, \\qquad m_i = \\left[\\, y_i < 500001 \\,\\right]\n$$\n\nRules run one after another, so each sees only what the one before kept. The code records every\nrule's counts before and after, and which rows it dropped. The 3D scene draws those dropped rows\n(up to 200 per rule) among a random sample of the rows kept."
+  },
+  {
+    "id": "house-prices/clean#the-code",
+    "journey": "house-prices",
+    "station": "clean",
+    "title": "Cleaning · The code",
+    "text": "def apply(name: str, description: str, keep: NDArray[np.bool_]) -> None:\n        nonlocal table, rows\n        before = len(table[TARGET])\n        table = _filter(table, keep)\n        removed[name], rows = rows[~keep], rows[keep]\n        steps.append(CleaningStep(name, description, before, len(table[TARGET])))\n\nThe first rule, with the reason it gives:\n\n    apply(\n        \"drop_capped_prices\",\n        \"The census recorded every price above $500,000 as $500,001, so the real value is \"\n        \"unknown. Training on them would teach the model a ceiling that isn't real.\",\n        raw[TARGET] < PRICE_CAP,\n    )"
+  },
+  {
+    "id": "house-prices/features#overview",
+    "journey": "house-prices",
+    "station": "features",
+    "title": "Features",
+    "text": "A model can only compare numbers that mean the same thing from row to row. Raw totals don't: a\nneighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.\n\nSo we turn totals into ratios:\n\n- rooms per household: how roomy a typical home is,\n- bedrooms per room: low means more living space besides bedrooms,\n- people per household: how crowded homes are.\n\nThese are _engineered features_, made from other columns. With median income, house age, latitude\nand longitude, they give the model seven clues.\n\nThe bars below show how strongly each clue moves with price. Median income is by far the strongest:\nricher neighbourhoods have pricier homes. But no single clue explains everything, which is why the\nmodel gets all seven."
+  },
+  {
+    "id": "house-prices/features#look-for",
+    "journey": "house-prices",
+    "station": "features",
+    "title": "Features · What to look for",
+    "text": "- Choose any two features for the floor of the chart. Height is always the price.\n- Income against price climbs clearly; most other pairs are a loose cloud.\n- How wide the cloud spreads is what those features alone can't explain."
+  },
+  {
+    "id": "house-prices/features#correlation",
+    "journey": "house-prices",
+    "station": "features",
+    "title": "Features · Correlation",
+    "text": "Each bar is the Pearson correlation between a feature $$x$$ and the price $$y$$, from -1 to 1:\n\n$$\nr = \\frac{\\sum_i (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum_i (x_i - \\bar{x})^2}\\,\\sqrt{\\sum_i (y_i - \\bar{y})^2}}\n$$"
+  },
+  {
+    "id": "house-prices/features#one-scale-for-every-feature",
+    "journey": "house-prices",
+    "station": "features",
+    "title": "Features · One scale for every feature",
+    "text": "Income is around 4, longitude around -120. Before training, each feature is standardised to mean 0\nand spread 1, so a single learning rate suits them all:\n\n$$\nz = \\frac{x - \\mu}{\\sigma}\n$$"
+  },
+  {
+    "id": "house-prices/features#the-code",
+    "journey": "house-prices",
+    "station": "features",
+    "title": "Features · The code",
+    "text": "def engineer(table: Table) -> Table:\n    \"\"\"Add per-household ratios: totals depend on how big a block group is, ratios don't.\"\"\"\n    return {\n        table,\n        \"rooms_per_household\": table[\"total_rooms\"] / table[\"households\"],\n        \"bedrooms_per_room\": table[\"total_bedrooms\"] / table[\"total_rooms\"],\n        \"people_per_household\": table[\"population\"] / table[\"households\"],\n    }\n\n    def transform(self, x: Array) -> Array:\n        return (x - self.mean) / self.std"
+  },
+  {
+    "id": "house-prices/train#overview",
+    "journey": "house-prices",
+    "station": "train",
+    "title": "Training",
+    "text": "The model is a simple recipe: start from an average price, then add or subtract a fixed amount for\neach clue. Those amounts are the weights. Training means finding the weights that bring the\npredictions as close to the real prices as possible.\n\nIt starts knowing nothing. Every weight is zero, so it predicts the average for everyone. Then it\nrepeats one move, called gradient descent:\n\n1. Predict a price for every training neighbourhood.\n2. Measure how wrong that was, on average: the loss.\n3. Work out which way each weight should move to shrink the loss, and nudge it a little that way.\n\nOne pass over the data is an epoch. After 150 epochs the loss has stopped falling, and the model\nis about as good as this recipe gets.\n\nHow big is a nudge? That's the learning rate. Too small and training crawls. Too big and every\nstep overshoots: the errors grow instead of shrinking, and training blows up. Try it live."
+  },
+  {
+    "id": "house-prices/train#look-for",
+    "journey": "house-prices",
+    "station": "train",
+    "title": "Training · What to look for",
+    "text": "- Scrub through the epochs. The flat surface is the model, tilting into the cloud of real\n  neighbourhoods.\n- It tilts fast at first, then settles: the same shape as the loss curve.\n- Train it live with a learning rate of 0.5 and watch it overshoot."
+  },
+  {
+    "id": "house-prices/train#the-model",
+    "journey": "house-prices",
+    "station": "train",
+    "title": "Training · The model",
+    "text": "For a neighbourhood with standardised features $$x$$, the prediction is a weighted sum plus a bias:\n\n$$\n\\hat{y} = w \\cdot x + b\n$$"
+  },
+  {
+    "id": "house-prices/train#the-loss",
+    "journey": "house-prices",
+    "station": "train",
+    "title": "Training · The loss",
+    "text": "Mean squared error over the $$n$$ training rows:\n\n$$\nL(w, b) = \\frac{1}{n} \\sum_{i=1}^{n} \\left( \\hat{y}_i - y_i \\right)^2\n$$"
+  },
+  {
+    "id": "house-prices/train#one-step-downhill",
+    "journey": "house-prices",
+    "station": "train",
+    "title": "Training · One step downhill",
+    "text": "The gradient points the way the loss rises fastest, so each step goes the other way, scaled by the\nlearning rate $$\\eta$$:\n\n$$\nw \\leftarrow w - \\eta \\, \\frac{2}{n} X^{\\top} (\\hat{y} - y), \\qquad b \\leftarrow b - \\eta \\, \\frac{2}{n} \\sum_{i=1}^{n} (\\hat{y}_i - y_i)\n$$\n\nSeven weights make the model a flat surface in eight dimensions. The scene shows a slice of it: two\nfeatures at a time, with the other five held at their average."
+  },
+  {
+    "id": "house-prices/train#the-code",
+    "journey": "house-prices",
+    "station": "train",
+    "title": "Training · The code",
+    "text": "The update at the heart of every epoch, exactly as the live run and the reference model execute it. The rest of the function measures both losses on the new weights:\n\n    def step(self) -> EpochStats:\n        error = self._xs @ self.weights + self.bias - self._ys\n        self.weights = self.weights - self.learning_rate * 2 * (self._xs.T @ error) / len(error)\n        self.bias -= self.learning_rate * 2 * float(error.mean())\n        self.epoch += 1"
+  },
+  {
+    "id": "house-prices/evaluate#overview",
+    "journey": "house-prices",
+    "station": "evaluate",
+    "title": "Evaluation",
+    "text": "A model that only did well on the data it trained on would be useless. So before training, one\nneighbourhood in five was set aside as a test set, and the model never saw it.\n\nNow it predicts prices for those test neighbourhoods, and we compare with the truth. Three scores\nsum up how close it got:\n\n- MAE, the mean absolute error: the typical miss, in dollars.\n- RMSE: like MAE, but big misses count extra.\n- R²: the share of the differences in price that the model explains, from 0 (no better than\n  guessing the average) to 1 (perfect).\n\nA score means little without a comparison, so we also score a \"model\" that always guesses the\naverage training price. Beating it by a wide margin shows the weights learned something real.\n\nThe model isn't perfect. It is a straight-line recipe, so some neighbourhoods are badly missed. The\nscene shows which ones."
+  },
+  {
+    "id": "house-prices/evaluate#look-for",
+    "journey": "house-prices",
+    "station": "evaluate",
+    "title": "Evaluation · What to look for",
+    "text": "- Each stick is one test neighbourhood. The dot is its real price; the other end is the model's\n  guess.\n- Long, warm-coloured sticks are the big misses. Look at where they gather.\n- Short green sticks are near misses. Full red marks the worst tenth of guesses in this sample."
+  },
+  {
+    "id": "house-prices/evaluate#the-scores",
+    "journey": "house-prices",
+    "station": "evaluate",
+    "title": "Evaluation · The scores",
+    "text": "For $$n$$ test rows with predictions $$\\hat{y}_i$$:\n\n$$\n\\text{MAE} = \\frac{1}{n} \\sum_{i=1}^{n} \\left| \\hat{y}_i - y_i \\right|, \\qquad \\text{RMSE} = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} \\left( \\hat{y}_i - y_i \\right)^2}\n$$\n\n$$\nR^2 = 1 - \\frac{\\sum_i (\\hat{y}_i - y_i)^2}{\\sum_i (y_i - \\bar{y})^2}\n$$\n\nThe baseline predicts $$\\bar{y}$$ for every row, so its R² is about 0 by definition."
+  },
+  {
+    "id": "house-prices/evaluate#the-code",
+    "journey": "house-prices",
+    "station": "evaluate",
+    "title": "Evaluation · The code",
+    "text": "def _scores(predicted: Array, actual: Array) -> Scores:\n    error = predicted - actual\n    total = float(np.sum((actual - actual.mean())  2))\n    return Scores(\n        mae=float(np.mean(np.abs(error))),\n        rmse=float(np.sqrt(np.mean(error2))),\n        r2=1 - float(np.sum(error2)) / total,\n    )"
+  },
+  {
+    "id": "house-prices/predict#overview",
+    "journey": "house-prices",
+    "station": "predict",
+    "title": "Prediction",
+    "text": "Now the model is trained, it can price a neighbourhood it has never seen. Pick an example or move\nthe sliders, and the price updates as you go.\n\nBecause the model is a sum, every prediction comes with its own explanation. It starts from the\nbaseline, the price of a neighbourhood where every feature is exactly average. Each feature then\nadds or takes away an amount that depends on how far it is from average.\n\nThat is why the parts always add up to the total. There is no hidden step: you can check the\narithmetic yourself.\n\nExplaining a prediction as contributions that add up to the answer is the same idea that tools\nlike SHAP apply to far more complex models."
+  },
+  {
+    "id": "house-prices/predict#look-for",
+    "journey": "house-prices",
+    "station": "predict",
+    "title": "Prediction · What to look for",
+    "text": "- The tower starts at the baseline. Each block is one feature pushing the price up or down.\n- Raise the income: its block grows and the tower gets taller.\n- Move north (raise the latitude) and its block pulls the price down."
+  },
+  {
+    "id": "house-prices/predict#explaining-a-prediction",
+    "journey": "house-prices",
+    "station": "predict",
+    "title": "Prediction · Explaining a prediction",
+    "text": "With the scaling written out, the model's prediction splits into a baseline plus one contribution\nper feature $$f$$:\n\n$$\n\\hat{y} = \\underbrace{b\\,\\sigma_y + \\mu_y}_{\\text{baseline}} + \\sum_{f} \\underbrace{w_f \\, \\frac{x_f - \\mu_f}{\\sigma_f} \\, \\sigma_y}_{\\text{contribution of } f}\n$$\n\nHere $$\\mu_f, \\sigma_f$$ are each feature's training mean and spread, and $$\\mu_y, \\sigma_y$$ the\nprice's."
+  },
+  {
+    "id": "house-prices/predict#the-code",
+    "journey": "house-prices",
+    "station": "predict",
+    "title": "Prediction · The code",
+    "text": "def explain(self, row: dict[str, float]) -> Explanation:\n        values = np.array([row[f] for f in self.features], dtype=np.float64)\n        scaled = (values - self.scaler.mean) / self.scaler.std\n        parts = self.weights * scaled * self.y_std\n        contributions = {f: float(p) for f, p in zip(self.features, parts, strict=True)}\n        return Explanation(\n            price=self.baseline + float(parts.sum()),\n            baseline=self.baseline,\n            contributions=contributions,\n        )"
+  }
+]

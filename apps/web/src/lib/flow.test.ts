@@ -21,6 +21,15 @@ describe("stepSummary", () => {
     expect(stepSummary(withAttrs({ mae: 43329.17, r2: 0.6158 }))).toBe("R² 0.62");
   });
 
+  it("describes the assistant's steps: passages, tokens and prices", () => {
+    expect(stepSummary(withAttrs({ chunks: 3, top_score: 4.2 }))).toBe("3 passages");
+    expect(stepSummary(withAttrs({ chunks: 1 }))).toBe("1 passage");
+    expect(stepSummary(withAttrs({ model: "m", input_tokens: 1234, output_tokens: 56, cost_usd: 0.003 }))).toBe(
+      "1,234 → 56 tokens",
+    );
+    expect(stepSummary(withAttrs({ price: 287412.4 }))).toBe("$287,412");
+  });
+
   it("falls back to the first number it finds, or nothing", () => {
     expect(stepSummary(withAttrs({ label: "x", tokens: 1200 }))).toBe("tokens 1,200");
     expect(stepSummary(withAttrs({ label: "x" }))).toBeNull();
@@ -59,5 +68,13 @@ describe("resultSummary", () => {
     expect(resultSummary({ answer: "hi", tokens: 120, cost: 0.0042, a: 1, b: 2 })).toBe("tokens 120 · cost 0.0042 · a 1");
     expect(resultSummary({ answer: "hi" })).toBeNull();
     expect(resultSummary(null)).toBeNull();
+  });
+});
+
+describe("resultSummary for answers", () => {
+  it("counts model calls and tools, and says what the answer cost", () => {
+    const result = { answer: "x", model_calls: 2, tool_calls: ["explain_prediction"], cost_usd: 0.0042 };
+    expect(resultSummary(result)).toBe("2 model calls · 1 tool · $0.0042");
+    expect(resultSummary({ answer: "x", model_calls: 1, tool_calls: [], cost_usd: 0.012 })).toBe("1 model call · no tools · $0.012");
   });
 });

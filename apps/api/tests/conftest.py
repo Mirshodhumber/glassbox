@@ -46,6 +46,7 @@ async def app(settings: Settings, database_url: str, engine: AsyncEngine) -> Asy
     # The ``engine`` fixture has already migrated the database this app connects to.
     app = create_app(settings.model_copy(update={"database_url": database_url}))
     yield app
+    await app.state.assistant.shutdown()
     await app.state.runs.shutdown()
     await app.state.engine.dispose()
 

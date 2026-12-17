@@ -1,7 +1,7 @@
 import type { Run, Span } from "@glassbox/api-client";
 
 import { formatLoss } from "./describe";
-import { formatNumber } from "./format";
+import { formatCost, formatMoney, formatNumber } from "./format";
 import { spanStartMs } from "./trace";
 
 export type FlowStep = { span: Span; children: Span[] };
@@ -26,6 +26,9 @@ export function stepSummary(span: Span): string | null {
   }
   if (isNumber(a.epoch) && isNumber(a.train_loss)) return `loss ${formatLoss(a.train_loss)}`;
   if (isNumber(a.r2)) return `R² ${a.r2.toFixed(2)}`;
+  if (isNumber(a.chunks)) return `${count(a.chunks)} passage${a.chunks === 1 ? "" : "s"}`;
+  if (isNumber(a.input_tokens) && isNumber(a.output_tokens)) return `${count(a.input_tokens)} → ${count(a.output_tokens)} tokens`;
+  if (isNumber(a.price)) return formatMoney(a.price);
   const first = Object.entries(a).find(([, v]) => isNumber(v));
   return first ? `${first[0]} ${formatNumber(first[1] as number)}` : null;
 }
@@ -49,6 +52,14 @@ const SCORES: [key: string, label: string, format: (v: number) => string][] = [
 /** One line about how a run ended, from its result: the usual scores, or its first numbers. */
 export function resultSummary(result: Run["result"] | undefined): string | null {
   if (!result) return null;
+  // An assistant's answer: how many times it asked the model, which tools it ran, what it cost.
+  if (typeof result.answer === "string" && isNumber(result.model_calls)) {
+    const calls = result.model_calls;
+    const tools = Array.isArray(result.tool_calls) ? result.tool_calls.length : 0;
+    const parts = [`${calls} model call${calls === 1 ? "" : "s"}`, tools ? `${tools} tool${tools === 1 ? "" : "s"}` : "no tools"];
+    if (isNumber(result.cost_usd)) parts.push(formatCost(result.cost_usd));
+    return parts.join(" · ");
+  }
   if (result.diverged === true) {
     return isNumber(result.epochs_completed) ? `Diverged at epoch ${result.epochs_completed}` : "Diverged";
   }

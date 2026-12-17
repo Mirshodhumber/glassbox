@@ -81,13 +81,17 @@ class Trace(ResponseModel):
     spans: list[Span]
 
 
-EventType = Literal["run.started", "span.started", "span.ended", "run.ended"]
+EventType = Literal["run.started", "span.started", "span.ended", "run.ended", "answer.delta"]
 
 
 class TraceEvent(ResponseModel):
-    """What the live stream sends: a span or run snapshot at a moment in time."""
+    """What the live stream sends: a span or run snapshot at a moment in time.
+
+    Chat runs also send ``answer.delta`` events, each carrying the next piece of the answer's text.
+    """
 
     type: EventType
     run_id: str
     span: Span | None = None
     run: Run | None = None
+    text: str | None = None
