@@ -57,3 +57,8 @@ export function timeAgo(iso: string, nowMs: number): string {
   if (seconds < 86_400) return `${Math.floor(seconds / 3600)} h ago`;
   return shortDate.format(new Date(iso));
 }
+
+/** What a model call cost: two significant digits, so a fraction of a cent still reads ($0.0042). */
+export function formatCost(usd: number): string {
+  return `$${Number(usd.toPrecision(2))}`;
+}

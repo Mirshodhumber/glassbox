@@ -175,6 +175,7 @@ async def _explain_prediction(args: ExplainInput, ctx: ToolContext | None) -> Js
     if ctx is not None and ctx.run is not None:
         async with ctx.run.span("model.predict", SpanType.PREDICT, input=inputs) as step:
             result = explain()
+            step.set_attribute("price", result["price"])
             step.set_output(result)
     else:
         result = explain()

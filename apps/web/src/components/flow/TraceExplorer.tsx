@@ -18,19 +18,30 @@ const VIEWS: [View, string][] = [
   ["timeline", "Timeline"],
 ];
 
+type Props = {
+  run: Run;
+  spans: Span[];
+  live: boolean;
+  /** Start replaying from the beginning as soon as it appears (a finished run only). */
+  autoPlay?: boolean;
+  /** Told the moment shown, in ms from the run's start, whenever it changes. */
+  onElapsedChange?: (ms: number) => void;
+};
+
 /**
  * Any run, live or finished, as a flow of steps or a timeline. Finished runs can be replayed on
  * their recorded timing; the selected step is kept in the URL (`?step=`) so it can be shared.
  */
-export function TraceExplorer({ run, spans, live }: { run: Run; spans: Span[]; live: boolean }) {
+export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedChange }: Props) {
   const searchParams = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get("step"));
   const [view, setView] = useState<View>("flow");
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoPlay && !live);
   const [speed, setSpeed] = useState(1);
   // null means "at the end": the whole trace. A number is a moment during a replay.
-  const [elapsed, setElapsed] = useState<number | null>(null);
-  const elapsedRef = useRef<number | null>(null);
+  const [elapsed, setElapsed] = useState<number | null>(autoPlay && !live ? 0 : null);
+  const elapsedRef = useRef<number | null>(autoPlay && !live ? 0 : null);
+  const onElapsed = useRef(onElapsedChange);
   const detailsRef = useRef<HTMLElement>(null);
   const duration = traceDurationMs(run, spans);
 
@@ -81,6 +92,12 @@ export function TraceExplorer({ run, spans, live }: { run: Run; spans: Span[]; l
   };
 
   const at = elapsed ?? duration;
+  useEffect(() => {
+    onElapsed.current = onElapsedChange;
+  }, [onElapsedChange]);
+  useEffect(() => {
+    onElapsed.current?.(at);
+  }, [at]);
   const shown = live ? { run, spans } : traceAt(run, spans, at);
   // A step that doesn't exist (or hasn't started yet in a replay) is simply not shown.
   const selected = shown.spans.find((s) => s.id === selectedId) ?? null;

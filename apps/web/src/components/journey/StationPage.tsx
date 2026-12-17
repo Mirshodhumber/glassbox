@@ -78,6 +78,14 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-50">{current?.title ?? " "}</h1>
         {current && <p className="mt-2 max-w-2xl text-zinc-400">{current.summary}</p>}
+        {current && (
+          <Link
+            href={`/ask?q=${encodeURIComponent(`What happens in the ${current.title} step, and why does it matter?`)}`}
+            className="mt-3 inline-flex items-center gap-1.5 text-sm text-violet-300 hover:underline"
+          >
+            Ask about this step →
+          </Link>
+        )}
       </header>
 
       {error ? (

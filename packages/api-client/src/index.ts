@@ -40,6 +40,11 @@ export type StationData =
   | PredictStation;
 export type HousePriceInput = Schemas["HousePriceInput"];
 export type Prediction = Schemas["Prediction"];
+export type AssistantStatus = Schemas["AssistantStatus"];
+export type AssistantMode = AssistantStatus["mode"];
+export type ShowcaseItem = Schemas["ShowcaseItem"];
+export type ChatRequest = Schemas["ChatRequest"];
+export type ChatTurn = Schemas["ChatTurn"];
 
 /** A typed client: paths, request bodies and responses all come from the API's schema. */
 export function createGlassboxClient(baseUrl: string) {
