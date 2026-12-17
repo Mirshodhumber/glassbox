@@ -1,9 +1,9 @@
 """Find the passages of Glassbox's own explanations that best match a question.
 
-The corpus is the station narration (``content/journeys/**.mdx``), split into one chunk per section and
-saved as ``corpus.json`` inside this package by ``scripts/build_corpus.py`` (the API image does not
-contain ``content/``). Ranking is BM25: a few dozen short passages need no embedding model, and every
-score can be explained (ADR 0004).
+The corpus is the station narration (``content/journeys/**.mdx``), split into one chunk per
+section and saved as ``corpus.json`` inside this package by ``scripts/build_corpus.py`` (the API
+image does not contain ``content/``). Ranking is BM25: a few dozen short passages need no
+embedding model, and every score can be explained (ADR 0004).
 """
 
 import json
@@ -20,10 +20,88 @@ from pydantic import BaseModel
 CORPUS_PATH = Path(__file__).with_name("corpus.json")
 
 _STOP_WORDS = frozenset(
-    "a an and are as at be but by can do does for from has have how i if in into is it its me my of "
-    "on or so than that the their them then there these this to was we were what when where which "
-    "who why will with would you your about after all also any been before being both did each "
-    "just more most no not only other our out over same should some such very".split()
+    [
+        "a",
+        "about",
+        "after",
+        "all",
+        "also",
+        "an",
+        "and",
+        "any",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "before",
+        "being",
+        "both",
+        "but",
+        "by",
+        "can",
+        "did",
+        "do",
+        "does",
+        "each",
+        "for",
+        "from",
+        "has",
+        "have",
+        "how",
+        "i",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "its",
+        "just",
+        "me",
+        "more",
+        "most",
+        "my",
+        "no",
+        "not",
+        "of",
+        "on",
+        "only",
+        "or",
+        "other",
+        "our",
+        "out",
+        "over",
+        "same",
+        "should",
+        "so",
+        "some",
+        "such",
+        "than",
+        "that",
+        "the",
+        "their",
+        "them",
+        "then",
+        "there",
+        "these",
+        "this",
+        "to",
+        "very",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+    ]
 )
 _TAG_LINE = re.compile(r"^\s*</?[A-Z][A-Za-z]*\s*/?>\s*$")
 _WORD = re.compile(r"[a-z0-9]+")
@@ -111,7 +189,10 @@ def tokenize(text: str) -> list[str]:
 
 
 class Bm25Index:
-    """Okapi BM25 over chunk titles and text. Titles count twice: they say what a section is about."""
+    """Okapi BM25 over chunk titles and text.
+
+    Titles count twice: they say what a section is about.
+    """
 
     def __init__(self, chunks: list[Chunk], k1: float = 1.5, b: float = 0.75) -> None:
         self._chunks = chunks
