@@ -1,19 +1,52 @@
 import asyncio
 import logging
 import uuid
-from typing import Literal
+from collections.abc import Awaitable, Callable
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue, RootModel
 
+from glassbox_api.journeys.digits.pipeline import DigitsParams, run_digits
 from glassbox_api.journeys.house_prices.pipeline import HousePricesParams, run_house_prices
-from glassbox_api.tracing import RunKind, Tracer
+from glassbox_api.tracing import RunHandle, RunKind, Tracer
 
 logger = logging.getLogger(__name__)
 
 
-class StartRunRequest(BaseModel):
+class HousePricesRun(BaseModel):
     pipeline: Literal["house-prices"]
     params: HousePricesParams = Field(default_factory=HousePricesParams)
+
+
+class DigitsRun(BaseModel):
+    pipeline: Literal["digits"]
+    params: DigitsParams = Field(default_factory=DigitsParams)
+
+
+class StartRunRequest(
+    RootModel[Annotated[HousePricesRun | DigitsRun, Field(discriminator="pipeline")]]
+):
+    """Which pipeline to run, with that pipeline's own settings."""
+
+
+Runner = Callable[[RunHandle], Awaitable[dict[str, JsonValue]]]
+
+
+def _plan(request: StartRunRequest) -> tuple[str, dict[str, JsonValue], Runner]:
+    """The run's name, its recorded parameters, and how to execute it."""
+    match request.root:
+        case HousePricesRun(params=house):
+            return (
+                "Predict house prices · linear regression",
+                house.model_dump(),
+                lambda run: run_house_prices(run, house),
+            )
+        case DigitsRun(params=digits):
+            return (
+                "Read handwritten digits · small CNN",
+                digits.model_dump(),
+                lambda run: run_digits(run, digits),
+            )
 
 
 class TooManyActiveRunsError(Exception):
@@ -40,15 +73,11 @@ class RunsService:
         return run_id
 
     async def _execute(self, run_id: str, request: StartRunRequest, started: asyncio.Event) -> None:
+        name, params, runner = _plan(request)
         try:
-            async with self._tracer.run(
-                RunKind.TRAIN,
-                "Predict house prices · linear regression",
-                params=request.params.model_dump(),
-                run_id=run_id,
-            ) as run:
+            async with self._tracer.run(RunKind.TRAIN, name, params=params, run_id=run_id) as run:
                 started.set()
-                run.set_result(await run_house_prices(run, request.params))
+                run.set_result(await runner(run))
         except Exception:
             logger.exception("Run %s failed", run_id)  # already recorded on the run as an error
         finally:
