@@ -1,6 +1,6 @@
 """What the journey endpoints return. Each station has its own payload, told apart by ``kind``."""
 
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import Field
 
@@ -201,9 +201,3 @@ class PredictStation(ResponseModel):
     baseline: float = Field(description="The price predicted when every feature is average.")
     ranges: list[FeatureRange]
     examples: list[ExamplePrediction]
-
-
-StationData = Annotated[
-    DataStation | CleanStation | FeaturesStation | TrainStation | EvaluateStation | PredictStation,
-    Field(discriminator="kind"),
-]

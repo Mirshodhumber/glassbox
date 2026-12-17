@@ -3,9 +3,12 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from glassbox_api.journeys.digits import stations as digits
+from glassbox_api.journeys.digits.reference import reference as digits_reference
 from glassbox_api.journeys.house_prices import stations as house_prices
 from glassbox_api.journeys.house_prices.reference import reference
-from glassbox_api.journeys.models import DatasetInfo, Journey, JourneySummary, StationData
+from glassbox_api.journeys.models import DatasetInfo, Journey, JourneySummary
+from glassbox_api.journeys.station_data import StationData
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,28 @@ JOURNEYS: dict[str, JourneyEntry] = {
         ),
         station_data=house_prices.station_data,
         warm_up=reference,
+    ),
+    "digits": JourneyEntry(
+        journey=Journey(
+            slug="digits",
+            title="Read handwritten digits",
+            summary=(
+                "Watch a small convolutional network learn to read handwriting: from a grid of "
+                "ink levels, through filters that find strokes, to a digit you draw yourself."
+            ),
+            station_count=len(digits.STATIONS),
+            dataset=DatasetInfo(
+                name="MNIST (a balanced 7,000-image sample)",
+                source="Y. LeCun, C. Cortes and C. J. C. Burges, The MNIST database",
+                license="Creative Commons Attribution-Share Alike 3.0",
+                url="https://yann.lecun.com/exdb/mnist/",
+                rows=7_000,
+                row_meaning="One handwritten digit: 28x28 greyscale pixels and the digit meant.",
+            ),
+            stations=list(digits.STATIONS),
+        ),
+        station_data=digits.station_data,
+        warm_up=digits_reference,
     ),
 }
 

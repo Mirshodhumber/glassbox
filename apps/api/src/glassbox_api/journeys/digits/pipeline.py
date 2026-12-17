@@ -7,6 +7,7 @@ checkpoints: slow motion for watching, never invented data.
 
 import asyncio
 import math
+from dataclasses import dataclass
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
@@ -42,22 +43,29 @@ def filters_as_lists(net: model.Network) -> list[JsonValue]:
     return [[round(float(v), 3) for v in f.reshape(-1)] for f in net.conv_w]
 
 
+@dataclass(frozen=True)
+class LayerInfo:
+    name: str
+    shape: tuple[int, ...]
+    parameters: int
+
+
+def layers(net: model.Network) -> list[LayerInfo]:
+    conv, pooled, f = model.CONV, model.POOLED, model.FILTERS
+    return [
+        LayerInfo("input", (model.SIZE, model.SIZE, 1), 0),
+        LayerInfo("conv 3x3", (conv, conv, f), int(net.conv_w.size + net.conv_b.size)),
+        LayerInfo("relu", (conv, conv, f), 0),
+        LayerInfo("max-pool 2x2", (pooled, pooled, f), 0),
+        LayerInfo("dense", (model.CLASSES,), int(net.dense_w.size + net.dense_b.size)),
+        LayerInfo("softmax", (model.CLASSES,), 0),
+    ]
+
+
 def layer_table(net: model.Network) -> list[JsonValue]:
     return [
-        {"name": "input", "shape": [28, 28, 1], "parameters": 0},
-        {
-            "name": "conv 3x3",
-            "shape": [26, 26, model.FILTERS],
-            "parameters": int(net.conv_w.size + net.conv_b.size),
-        },
-        {"name": "relu", "shape": [26, 26, model.FILTERS], "parameters": 0},
-        {"name": "max-pool 2x2", "shape": [13, 13, model.FILTERS], "parameters": 0},
-        {
-            "name": "dense",
-            "shape": [model.CLASSES],
-            "parameters": int(net.dense_w.size + net.dense_b.size),
-        },
-        {"name": "softmax", "shape": [model.CLASSES], "parameters": 0},
+        {"name": layer.name, "shape": list(layer.shape), "parameters": layer.parameters}
+        for layer in layers(net)
     ]
 
 

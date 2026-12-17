@@ -8,8 +8,7 @@ BASE = "/api/v1/journeys"
 async def test_list_has_house_prices_with_six_stations(client: httpx.AsyncClient) -> None:
     r = await client.get(BASE)
     assert r.status_code == 200
-    (journey,) = r.json()
-    assert journey["slug"] == "house-prices"
+    journey = next(j for j in r.json() if j["slug"] == "house-prices")
     assert journey["station_count"] == 6
 
 
