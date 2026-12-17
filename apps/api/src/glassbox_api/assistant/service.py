@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from glassbox_api.assistant.agent import answer
 from glassbox_api.assistant.llm import LLM, AnthropicLLM
+from glassbox_api.assistant.pricing import Usage
 from glassbox_api.assistant.showcase import ShowcaseItem, showcase_items
 from glassbox_api.assistant.tools import TOOLS
 from glassbox_api.assistant.usage import RateLimiter, UsageLedger
@@ -172,6 +173,7 @@ class AssistantService:
 
         question = request.question
         history = [t.model_dump() for t in request.history]
+        paid: list[tuple[Usage, float]] = []  # each model call's tokens and cost, as it is paid for
         try:
             async with self.tracer.run(
                 RunKind.CHAT,
@@ -180,12 +182,29 @@ class AssistantService:
                 run_id=run_id,
             ) as run:
                 outcome = await answer(
-                    question, history, run, llm, TOOLS, self.tracer.store, on_text
+                    question,
+                    history,
+                    run,
+                    llm,
+                    TOOLS,
+                    self.tracer.store,
+                    on_text,
+                    on_usage=lambda usage, cost: paid.append((usage, cost)),
                 )
                 run.set_result(outcome.result())
-            await self.ledger.record(outcome.cost_usd, outcome.usage)
         except Exception:
             logger.exception("Answer %s failed", run_id)  # already recorded on the run as an error
+        finally:
+            # Whatever was paid for counts against the budget, whether or not the answer finished.
+            try:
+                await self.ledger.record(
+                    sum(cost for _, cost in paid), sum((u for u, _ in paid), Usage())
+                )
+            except Exception:
+                logger.exception("Could not record the spend of answer %s", run_id)
+
+    def running(self, run_id: str) -> bool:
+        return run_id in self._tasks
 
     async def wait_idle(self) -> None:
         await asyncio.gather(*self._tasks.values(), return_exceptions=True)

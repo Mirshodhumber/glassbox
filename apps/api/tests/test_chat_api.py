@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import date
 
@@ -9,6 +10,7 @@ from fastapi import FastAPI
 from glassbox_api.assistant.pricing import Usage
 from glassbox_api.assistant.usage import today
 from glassbox_api.config import Settings
+from glassbox_api.routes import chat as chat_routes
 from glassbox_api.tracing.models import Status
 
 QUESTION = {"question": "Why does income matter so much?"}
@@ -169,3 +171,31 @@ async def test_a_failed_model_call_ends_the_run_with_an_error(
 async def test_unknown_showcase_is_404(client: httpx.AsyncClient) -> None:
     r = await client.get("/api/v1/assistant/showcase/nope")
     assert r.status_code == 404
+
+
+async def test_spend_is_recorded_even_when_the_answer_fails(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    # The first model call succeeds and is paid for; the second fails (the script runs out).
+    live(app, tool_reply(("get_station_data", {"station": "train"})))
+    events = parse_sse((await client.post("/api/v1/chat", json=QUESTION)).text)
+    final = events[-1]["run"]
+    assert isinstance(final, dict) and final["status"] == "error"
+    ledger = app.state.assistant.ledger
+    assert await ledger.spent() == pytest.approx(0.003)  # 1,200 in and 60 out on Sonnet 5.5
+    assert await ledger.questions() == 1
+
+
+async def test_the_stream_ends_if_the_answer_cannot_start(
+    app: FastAPI, client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    live(app, text_reply("unused"))
+    monkeypatch.setattr(chat_routes, "KEEP_ALIVE_SECONDS", 0.05)
+
+    def broken(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("the database is down")
+
+    monkeypatch.setattr(app.state.tracer, "run", broken)
+    r = await asyncio.wait_for(client.post("/api/v1/chat", json=QUESTION), timeout=5)
+    assert r.status_code == 200
+    assert "run.ended" not in r.text

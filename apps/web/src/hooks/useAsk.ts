@@ -67,7 +67,7 @@ export function useAsk(onSettled?: () => void) {
         dispatch({ type: "event", id, event });
       });
       if (!ended) {
-        dispatch({ type: "fail", id, error: "The connection closed before the answer finished. It is still recorded: look for it in Runs in a moment." });
+        dispatch({ type: "fail", id, error: "The answer stopped before it reached you. If it finished on the server, you'll find it in Runs." });
       }
     } catch {
       if (!controller.signal.aborted) {

@@ -110,6 +110,8 @@ async def chat(body: ChatRequest, request: Request, service: AssistantDep) -> St
                 try:
                     event = await asyncio.wait_for(queue.get(), timeout=KEEP_ALIVE_SECONDS)
                 except TimeoutError:
+                    if not service.running(run_id):
+                        return  # the answer ended without a trace (it could not even start)
                     yield ": keep-alive\n\n"
                     continue
                 yield _sse(event)

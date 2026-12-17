@@ -46,6 +46,7 @@ instead of describing what you would do.
 """
 
 OnText = Callable[[str], Awaitable[None]]
+OnUsage = Callable[[Usage, float], None]
 
 
 @dataclass(frozen=True)
@@ -129,8 +130,13 @@ async def answer(
     tools: Mapping[str, Tool],
     store: TraceStore | None,
     on_text: OnText,
+    on_usage: OnUsage | None = None,
 ) -> Answer:
-    """Answer one question, streaming its text through ``on_text``."""
+    """Answer one question, streaming its text through ``on_text``.
+
+    ``on_usage`` hears each model call's tokens and cost as soon as it is paid for, so the spend is
+    known even if a later step fails.
+    """
     async with run.span("retrieve_docs", SpanType.RETRIEVAL, input=question) as step:
         hits = search(question, k=3)
         step.set_attribute("chunks", len(hits))
@@ -181,6 +187,8 @@ async def answer(
             step.set_output(reply.text or (f"calls {', '.join(requested)}" if requested else ""))
         calls_made += 1
         usage, cost = usage + reply.usage, cost + call_cost
+        if on_usage is not None:
+            on_usage(reply.usage, call_cost)
         stop_reason = reply.stop_reason
         messages.append({"role": "assistant", "content": reply.content})
 
