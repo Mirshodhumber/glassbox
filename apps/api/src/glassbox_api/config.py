@@ -1,5 +1,5 @@
 import json
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -21,6 +21,19 @@ class Settings(BaseSettings):
     auto_migrate: bool = True
     # Record one real run on startup when there are none, so the flow viewer is never empty.
     seed_run: bool = True
+
+    # Ask Glassbox. The Anthropic API key is read from ANTHROPIC_API_KEY, never from these settings.
+    # None: the assistant is on when ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN) is set.
+    assistant_enabled: bool | None = None
+    assistant_model: str = "claude-sonnet-5-5"  # or claude-opus-5-5
+    assistant_effort: Literal["low", "medium", "high"] = "low"
+    assistant_max_tokens: int = 1500  # per model call
+    assistant_daily_budget_usd: float = 0.50  # past it, the assistant switches to replays
+    assistant_questions_per_hour: int = 10  # per visitor
+    assistant_max_active: int = 3  # answers in progress at once
+    # How many proxies in front of the API append to X-Forwarded-For (Render: 1). 0 trusts none and
+    # counts visitors by the connecting address.
+    trusted_proxy_hops: int = 0
 
     @field_validator("cors_origins", mode="before")
     @classmethod

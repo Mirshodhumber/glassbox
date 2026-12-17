@@ -1,6 +1,114 @@
 {
   "components": {
     "schemas": {
+      "AssistantStatus": {
+        "properties": {
+          "max_question_chars": {
+            "default": 500,
+            "title": "Max Question Chars",
+            "type": "integer"
+          },
+          "mode": {
+            "description": "live: answers are generated now. replay: today's budget is spent, recorded answers can be replayed. off: no API key on this server.",
+            "enum": [
+              "live",
+              "replay",
+              "off"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "questions_per_hour": {
+            "title": "Questions Per Hour",
+            "type": "integer"
+          },
+          "showcase": {
+            "items": {
+              "$ref": "#/components/schemas/ShowcaseItem"
+            },
+            "title": "Showcase",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "model",
+          "questions_per_hour",
+          "max_question_chars",
+          "suggestions",
+          "showcase"
+        ],
+        "title": "AssistantStatus",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "description": "Earlier turns of this conversation, oldest first: user, assistant, user, \u2026",
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "maxItems": 6,
+            "title": "History",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "ChatTurn": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn",
+        "type": "object"
+      },
       "CleanPoint": {
         "properties": {
           "latitude": {
@@ -1092,6 +1200,24 @@
         "title": "Scores",
         "type": "object"
       },
+      "ShowcaseItem": {
+        "properties": {
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "question"
+        ],
+        "title": "ShowcaseItem",
+        "type": "object"
+      },
       "Span": {
         "description": "One step of a run. Spans nest through ``parent_id``.",
         "properties": {
@@ -1299,7 +1425,7 @@
         "type": "object"
       },
       "TraceEvent": {
-        "description": "What the live stream sends: a span or run snapshot at a moment in time.",
+        "description": "What the live stream sends: a span or run snapshot at a moment in time.\n\nChat runs also send ``answer.delta`` events, each carrying the next piece of the answer's text.",
         "properties": {
           "run": {
             "anyOf": [
@@ -1325,12 +1451,24 @@
               }
             ]
           },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
           "type": {
             "enum": [
               "run.started",
               "span.started",
               "span.ended",
-              "run.ended"
+              "run.ended",
+              "answer.delta"
             ],
             "title": "Type",
             "type": "string"
@@ -1340,7 +1478,8 @@
           "type",
           "run_id",
           "span",
-          "run"
+          "run",
+          "text"
         ],
         "title": "TraceEvent",
         "type": "object"
@@ -1483,6 +1622,115 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/assistant": {
+      "get": {
+        "operationId": "assistant_status_api_v1_assistant_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Whether the assistant is answering live, and what to ask it",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/showcase/{slug}": {
+      "get": {
+        "operationId": "get_showcase_api_v1_assistant_showcase__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No recorded answer with that slug (problem details)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A recorded answer's full trace, for replay mode",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/chat": {
+      "post": {
+        "operationId": "chat_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            },
+            "description": "TraceEvent objects, one per `data:` line, until `run.ended`. `answer.delta` events carry the answer's text as it is written."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many questions from this visitor, or too many at once"
+          },
+          "503": {
+            "description": "Live answers are off or today's budget is spent; use replays"
+          }
+        },
+        "summary": "Ask a question: streams the answer's trace and text as Server-Sent Events",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "health_api_v1_health_get",

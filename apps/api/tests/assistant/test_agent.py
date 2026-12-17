@@ -28,7 +28,7 @@ async def ask(tracer: Tracer, llm: ScriptedLLM, question: str = "Why is income s
         pieces.append(text)
 
     async with tracer.run(RunKind.CHAT, "test") as run:
-        result = await answer(question, [], run, llm, TOOLS, tracer.store, on_text)
+        result = (await answer(question, [], run, llm, TOOLS, tracer.store, on_text)).result()
     spans = await tracer.store.get_spans(run.id)
     return result, spans, "".join(pieces)
 

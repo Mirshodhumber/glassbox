@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/v1/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the assistant is answering live, and what to ask it */
+        get: operations["assistant_status_api_v1_assistant_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/showcase/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A recorded answer's full trace, for replay mode */
+        get: operations["get_showcase_api_v1_assistant_showcase__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a question: streams the answer's trace and text as Server-Sent Events */
+        post: operations["chat_api_v1_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -196,6 +247,48 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AssistantStatus */
+        AssistantStatus: {
+            /**
+             * Max Question Chars
+             * @default 500
+             */
+            max_question_chars: number;
+            /**
+             * Mode
+             * @description live: answers are generated now. replay: today's budget is spent, recorded answers can be replayed. off: no API key on this server.
+             * @enum {string}
+             */
+            mode: "live" | "replay" | "off";
+            /** Model */
+            model: string | null;
+            /** Questions Per Hour */
+            questions_per_hour: number;
+            /** Showcase */
+            showcase: components["schemas"]["ShowcaseItem"][];
+            /** Suggestions */
+            suggestions: string[];
+        };
+        /** ChatRequest */
+        ChatRequest: {
+            /**
+             * History
+             * @description Earlier turns of this conversation, oldest first: user, assistant, user, …
+             */
+            history?: components["schemas"]["ChatTurn"][];
+            /** Question */
+            question: string;
+        };
+        /** ChatTurn */
+        ChatTurn: {
+            /** Content */
+            content: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+        };
         /** CleanPoint */
         CleanPoint: {
             /** Latitude */
@@ -683,6 +776,13 @@ export interface components {
             /** Rmse */
             rmse: number;
         };
+        /** ShowcaseItem */
+        ShowcaseItem: {
+            /** Question */
+            question: string;
+            /** Slug */
+            slug: string;
+        };
         /**
          * Span
          * @description One step of a run. Spans nest through ``parent_id``.
@@ -757,17 +857,21 @@ export interface components {
         /**
          * TraceEvent
          * @description What the live stream sends: a span or run snapshot at a moment in time.
+         *
+         *     Chat runs also send ``answer.delta`` events, each carrying the next piece of the answer's text.
          */
         TraceEvent: {
             run: components["schemas"]["Run"] | null;
             /** Run Id */
             run_id: string;
             span: components["schemas"]["Span"] | null;
+            /** Text */
+            text: string | null;
             /**
              * Type
              * @enum {string}
              */
-            type: "run.started" | "span.started" | "span.ended" | "run.ended";
+            type: "run.started" | "span.started" | "span.ended" | "run.ended" | "answer.delta";
         };
         /** TrainStation */
         TrainStation: {
@@ -842,6 +946,111 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    assistant_status_api_v1_assistant_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantStatus"];
+                };
+            };
+        };
+    };
+    get_showcase_api_v1_assistant_showcase__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trace"];
+                };
+            };
+            /** @description No recorded answer with that slug (problem details) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_api_v1_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description TraceEvent objects, one per `data:` line, until `run.ended`. `answer.delta` events carry the answer's text as it is written. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many questions from this visitor, or too many at once */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Live answers are off or today's budget is spent; use replays */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;

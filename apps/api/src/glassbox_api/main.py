@@ -7,13 +7,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from glassbox_api import __version__
+from glassbox_api.assistant.service import AssistantService, make_llm
+from glassbox_api.assistant.usage import UsageLedger
 from glassbox_api.config import Settings
 from glassbox_api.db import create_engine, migrate
 from glassbox_api.errors import install_error_handlers
 from glassbox_api.journeys.house_prices.pipeline import HousePricesParams
 from glassbox_api.journeys.registry import JOURNEYS
 from glassbox_api.middleware import REQUEST_ID_HEADER, RequestIdMiddleware
-from glassbox_api.routes import health, journeys, predict, runs
+from glassbox_api.routes import chat, health, journeys, predict, runs
 from glassbox_api.runs_service import RunsService, StartRunRequest
 from glassbox_api.tracing import EventBus, SqlTraceStore, Tracer
 
@@ -33,6 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         params = HousePricesParams(pace_ms=0)
         await app.state.runs.start(StartRunRequest(pipeline="house-prices", params=params))
     yield
+    await app.state.assistant.shutdown()
     await app.state.runs.shutdown()
     await app.state.engine.dispose()
 
@@ -50,6 +53,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     store = SqlTraceStore(app.state.engine, settings.max_stored_runs)
     app.state.tracer = Tracer(store, EventBus())
     app.state.runs = RunsService(app.state.tracer, settings.max_active_runs)
+    app.state.assistant = AssistantService(
+        app.state.tracer, settings, UsageLedger(app.state.engine), make_llm(settings)
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -64,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(runs.router, prefix=API_PREFIX)
     app.include_router(journeys.router, prefix=API_PREFIX)
     app.include_router(predict.router, prefix=API_PREFIX)
+    app.include_router(chat.router, prefix=API_PREFIX)
     return app
 
 

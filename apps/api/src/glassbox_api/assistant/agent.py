@@ -5,6 +5,7 @@ Every step is a span on the run, so the visitor watches it happen in the flow vi
 
 import json
 from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import JsonValue, ValidationError
@@ -45,6 +46,34 @@ instead of describing what you would do.
 """
 
 OnText = Callable[[str], Awaitable[None]]
+
+
+@dataclass(frozen=True)
+class Answer:
+    text: str
+    model: str
+    stop_reason: str | None
+    model_calls: int
+    tool_calls: list[str]
+    sources: list[str]
+    usage: Usage
+    cost_usd: float
+
+    def result(self) -> dict[str, JsonValue]:
+        """The run's result, as stored and shown in the flow viewer."""
+        return {
+            "answer": self.text,
+            "model": self.model,
+            "stop_reason": self.stop_reason,
+            "model_calls": self.model_calls,
+            "tool_calls": list(self.tool_calls),
+            "sources": list(self.sources),
+            "input_tokens": self.usage.input_tokens,
+            "output_tokens": self.usage.output_tokens,
+            "cache_read_tokens": self.usage.cache_read_tokens,
+            "cache_write_tokens": self.usage.cache_write_tokens,
+            "cost_usd": self.cost_usd,
+        }
 
 
 def _passages(hits: list[Hit]) -> str:
@@ -100,8 +129,8 @@ async def answer(
     tools: Mapping[str, Tool],
     store: TraceStore | None,
     on_text: OnText,
-) -> dict[str, JsonValue]:
-    """Answer one question, streaming its text through ``on_text``. Returns the run's result."""
+) -> Answer:
+    """Answer one question, streaming its text through ``on_text``."""
     async with run.span("retrieve_docs", SpanType.RETRIEVAL, input=question) as step:
         hits = search(question, k=3)
         step.set_attribute("chunks", len(hits))
@@ -129,7 +158,7 @@ async def answer(
         await on_text(text)
 
     usage, cost, calls_made = Usage(), 0.0, 0
-    used_tools: list[JsonValue] = []
+    used_tools: list[str] = []
     reply: ModelReply | None = None
     stop_reason: str | None = None
     for number in range(1, MAX_MODEL_CALLS + 1):
@@ -177,16 +206,13 @@ async def answer(
             results.append(await _run_tool(call, run, tools, ctx))
         messages.append({"role": "user", "content": results})
 
-    return {
-        "answer": "".join(parts),
-        "model": reply.model if reply else llm.model,
-        "stop_reason": stop_reason,
-        "model_calls": calls_made,
-        "tool_calls": used_tools,
-        "sources": [h.chunk.title for h in hits],
-        "input_tokens": usage.input_tokens,
-        "output_tokens": usage.output_tokens,
-        "cache_read_tokens": usage.cache_read_tokens,
-        "cache_write_tokens": usage.cache_write_tokens,
-        "cost_usd": round(cost, 6),
-    }
+    return Answer(
+        text="".join(parts),
+        model=reply.model if reply else llm.model,
+        stop_reason=stop_reason,
+        model_calls=calls_made,
+        tool_calls=used_tools,
+        sources=[h.chunk.title for h in hits],
+        usage=usage,
+        cost_usd=round(cost, 6),
+    )
