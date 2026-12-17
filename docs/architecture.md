@@ -1,4 +1,4 @@
-# Architecture (Phase 2)
+# Architecture (Phase 5)
 
 The full target architecture is in the [system design](design/2026-12-15-glassbox-design.md). This page
 describes what exists today.
@@ -8,6 +8,8 @@ flowchart LR
   subgraph Browser["apps/web — Next.js"]
     LANDING[Landing page<br/>live run]
     JOURNEY[Journey pages<br/>6 stations]
+    FLOW[Flow viewer<br/>/runs]
+    ASK[Ask page<br/>chat + live trace]
     HOOK[useRunStream<br/>EventSource]
     QUERY[TanStack Query]
     CLIENT["@glassbox/api-client<br/>generated from OpenAPI"]
@@ -17,6 +19,10 @@ flowchart LR
     RUNS["/runs<br/>REST + SSE"]
     JOURNEYS["/journeys<br/>station data"]
     PREDICT["/predict/house-prices"]
+    CHAT["/chat<br/>POST → SSE"]
+    AGENT[assistant.agent<br/>tool loop, ≤5 model calls]
+    TOOLS[4 read-only tools<br/>+ BM25 retrieval]
+    GUARD[cost guards<br/>daily budget · per-visitor limit]
     SERVICE[RunsService<br/>caps active runs]
     PIPE[house_prices.pipeline<br/>traced run]
     REF[reference model<br/>built once per process]
@@ -25,8 +31,9 @@ flowchart LR
     BUS[EventBus]
   end
 
-  DB[(SQLite / Postgres<br/>runs · spans · metrics)]
+  DB[(SQLite / Postgres<br/>runs · spans · metrics · assistant_usage)]
   CSV[/California housing CSV<br/>1990 census/]
+  CLAUDE([Claude API<br/>Sonnet 5.5, streamed])
 
   LANDING --> CLIENT -- "POST /runs" --> RUNS --> SERVICE --> PIPE --> CORE
   JOURNEY --> QUERY --> CLIENT --> JOURNEYS --> REF --> CORE
@@ -34,6 +41,12 @@ flowchart LR
   CORE --> CSV
   PIPE -- "run.span(...)" --> TRACER --> DB
   TRACER --> BUS -- "GET /runs/{id}/events" --> HOOK
+  FLOW --> HOOK
+  ASK -- "POST /chat (fetch + SSE parser)" --> CHAT --> GUARD --> AGENT
+  AGENT --> CLAUDE
+  AGENT --> TOOLS --> REF
+  AGENT -- "run.span(...)" --> TRACER
+  GUARD --> DB
 ```
 
 **One set of functions, two callers.** `dataset.py` (load, clean, engineer, split) and `model.py`
@@ -81,6 +94,16 @@ sequenceDiagram
 | 5. Evaluation | `evaluate` | MAE / RMSE / R² vs. a "guess the average" baseline, residuals, predicted vs. actual |
 | 6. Prediction | `predict` | input ranges, example neighbourhoods with explained prices |
 
+## An answer, step by step
+
+`POST /api/v1/chat` checks the guards (switched on, under today's budget, under the visitor's hourly limit,
+fewer than 3 answers running), picks a run id, subscribes to that run's events, and only then starts the
+answer as a background task, so not one event is missed. The answer is a `chat` run: `retrieve_docs` finds
+the three closest passages of station narration, then each `llm_call` streams Claude's text to the browser as
+`answer.delta` events while each `tool: …` span runs a read-only tool on the reference model. When the run
+ends its cost, from the reported token usage, is added to the day's ledger. If the visitor leaves, the answer
+still finishes and is stored. Details and trade-offs: [ADR 0004](adr/0004-assistant-traced-tool-loop.md).
+
 ## Contracts
 
 - **Errors** are RFC 9457 problem details (`application/problem+json`) with a `request_id`.
@@ -99,9 +122,13 @@ sequenceDiagram
 | Points in any station payload | 1,500 | — |
 | Training params | epochs 1–1,000, learning rate 0.0001–1, pause 0–500 ms | — |
 | Prediction inputs | within the range of the cleaned data (else `422`) | — |
+| Assistant spend per UTC day | $0.50, then replay mode (`503` on `/chat`) | `GLASSBOX_ASSISTANT_DAILY_BUDGET_USD` |
+| Questions per visitor | 10 an hour (then `429` with `Retry-After`) | `GLASSBOX_ASSISTANT_QUESTIONS_PER_HOUR` |
+| Answers in progress at once | 3 (then `429`) | `GLASSBOX_ASSISTANT_MAX_ACTIVE` |
+| One answer | ≤ 5 model calls, ≤ 1,500 output tokens each, question ≤ 500 characters, ≤ 6 turns of history | `GLASSBOX_ASSISTANT_MAX_TOKENS` |
 
 ## What changes next
 
-Phase 3 turns the station pages into the full experience: narration, 3D scenes, a live training view
-and deep-dive panels. Redis (live events across instances, rate limits) arrives with the assistant in
-Phase 5.
+Phase 6 adds two journeys (handwritten digits with a small CNN, review sentiment with embeddings), each
+tracing into the same format. Redis (live events and rate limits shared across API instances) arrives with
+the playground in Phase 7; until then the event bus and the per-visitor limit live in one process.

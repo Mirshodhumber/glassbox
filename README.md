@@ -13,9 +13,10 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 
 ![A live training run on census data: every step on a timeline, the loss falling, and the prediction explained](docs/assets/live-run.jpg)
 
-> 🚧 **Under active development.** Phases 1–4 are done: a real model on real data, traced end to end, a
-> six-station journey where every step is explained in words and shown in 3D, and a flow viewer that replays
-> any run step by step. Phase 5 adds an AI assistant whose reasoning shows in the same viewer. Read the
+> 🚧 **Under active development.** Phases 1–5 are done: a real model on real data, traced end to end, a
+> six-station journey where every step is explained in words and shown in 3D, a flow viewer that replays any
+> run step by step, and an AI assistant whose every step shows in that same viewer. Next come two more
+> journeys (images and text). Read the
 > [system design](docs/design/2026-12-15-glassbox-design.md) and the [architecture notes](docs/architecture.md).
 
 ## What works today
@@ -42,6 +43,14 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
   timeline, replay it on its recorded timing (1×, 4×, 10×, or drag to any moment), or watch it live while it
   runs. Click a step for its timing, input, output and measurements; the step stays in the URL so it can be
   shared.
+- **Ask Glassbox** — `/ask` is an assistant that knows the journey. While its answer streams in, every step
+  it takes appears beside the chat: the passages it looked up, each call to Claude with its tokens and cost,
+  and each tool it ran on the real trained model (a station's numbers, a run's results, or a price broken into
+  parts). Every answer is saved as a run, so it can be replayed in the flow viewer
+  ([ADR 0004](docs/adr/0004-assistant-traced-tool-loop.md)).
+- **Cost guards for a public demo** — a daily dollar budget kept in SQL, 10 questions an hour per visitor,
+  3 answers at once, read-only tools with validated inputs. Past the budget, the page switches to replaying
+  answers recorded from the real assistant.
 - **Typed end to end** — the TypeScript client is generated from the API's OpenAPI schema, and CI fails if they
   drift apart.
 - **Built to be public** — RFC 9457 error responses, request IDs, CORS, gzip, input bounds, limits on
@@ -55,7 +64,7 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 
 Training a model, making a prediction, answering a question — all of them produce the same thing: a **run**
 made of nested **spans**, each with timing, inputs, outputs and metrics
-([ADR 0001](docs/adr/0001-everything-is-a-trace.md)). One viewer draws any of them.
+([ADR 0001](docs/adr/0001-everything-is-a-trace.md)). One viewer draws any of them. A training run:
 
 ```text
 Run "Predict house prices · linear regression"           ok   1.1 s
@@ -75,6 +84,17 @@ Run "Predict house prices · linear regression"           ok   1.1 s
 └── predict_example              predict  $193,862, explained
 ```
 
+And an answer from the assistant, in the same format:
+
+```text
+Run "Answer: What would a home near San Francisco cost…"   ok   3.7 s
+├── retrieve_docs                retrieval  3 passages
+├── llm_call 1                   llm        asks for explain_prediction
+├── tool: explain_prediction     tool
+│   └── model.predict            predict    the real model's price, in parts
+└── llm_call 2                   llm        writes the answer · tokens and cost recorded
+```
+
 ## Run it locally
 
 Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), and Node.js 20+.
@@ -92,6 +112,14 @@ npm run dev:web
 
 Or run the API with Postgres in Docker: `docker compose -f infra/docker-compose.yml up --build`.
 
+**Live answers on the Ask page** need Claude API credentials on the API's machine: run `ant auth login`, or
+set `ANTHROPIC_API_KEY`, before starting the API. Without them the assistant reports itself as off and the
+rest of the site works as usual. To record the answers replay mode plays, start the API with credentials and
+run `uv run python scripts/record_showcase.py` from `apps/api` (a few cents in total), then commit
+`src/glassbox_api/assistant/showcase.json`. Settings are environment variables prefixed `GLASSBOX_`, for
+example `GLASSBOX_ASSISTANT_DAILY_BUDGET_USD` (default 0.50) and `GLASSBOX_TRUSTED_PROXY_HOPS` (set it to 1
+behind a single proxy such as Render's, so each visitor is counted by their own address).
+
 ## Checks
 
 ```bash
@@ -105,8 +133,8 @@ npm run api:schema                                                       # regen
 ```text
 glassbox/
 ├── apps/
-│   ├── api/            FastAPI backend: journeys (data, model, stations), tracing, SQL storage, REST + SSE
-│   └── web/            Next.js frontend: live run, flow viewer, journey stations, 3D scenes
+│   ├── api/            FastAPI backend: journeys (data, model, stations), assistant, tracing, SQL, REST + SSE
+│   └── web/            Next.js frontend: live run, flow viewer, journey stations, 3D scenes, Ask page
 ├── packages/
 │   └── api-client/     TypeScript client generated from the API's OpenAPI schema
 ├── content/            the narration for every station (MDX), compiled into the pages at build time
@@ -123,7 +151,7 @@ glassbox/
 | Content | MDX narration, KaTeX for math, Shiki for code | |
 | Backend | FastAPI, Pydantic v2, NumPy, SQLAlchemy 2, Alembic | scikit-learn, PyTorch, pgvector, Redis |
 | Data | SQLite locally, Postgres 16 in CI and production | |
-| AI | — | Claude API with streaming and tool use, every step traced |
+| AI | Claude API (Sonnet 5.5) with streaming and tool use, BM25 retrieval, every step traced | pgvector embeddings |
 | Quality | pytest (on SQLite and Postgres), Vitest, ruff, mypy (strict), GitHub Actions | Playwright end-to-end tests |
 
 ## Roadmap
@@ -132,7 +160,7 @@ glassbox/
 - [x] **Phase 2 — Journey 1 data & training:** census data, SQL traces and metrics, six station endpoints and pages
 - [x] **Phase 3 — Journey 1 experience:** narration, 3D scenes, live training in 3D, deep-dive panels
 - [x] **Phase 4 — Flow viewer:** inspect any trace, live or replayed
-- [ ] **Phase 5 — Ask Glassbox:** AI assistant with its reasoning visible
+- [x] **Phase 5 — Ask Glassbox:** AI assistant with every step visible, cost guards, replay mode
 - [ ] **Phase 6 — Journeys 2 & 3:** handwritten digits (CNN), review sentiment (embeddings)
 - [ ] **Phase 7 — Playground:** train on your own CSV
 - [ ] **Phase 8 — Connected projects:** other apps stream their pipelines in
