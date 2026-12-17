@@ -34,4 +34,13 @@ describe("inlineParts", () => {
     ]);
     expect(inlineParts("no bold **here")).toEqual([{ text: "no bold **here", strong: false }]);
   });
+
+  it("shows a bold span that is still being written as bold, without its asterisks", () => {
+    expect(inlineParts("about **$406,7", true)).toEqual([
+      { text: "about ", strong: false },
+      { text: "$406,7", strong: true },
+    ]);
+    expect(inlineParts("about **", true)).toEqual([{ text: "about ", strong: false }]);
+    expect(inlineParts("about **$406,7")).toEqual([{ text: "about **$406,7", strong: false }]);
+  });
 });

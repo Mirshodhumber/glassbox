@@ -43,6 +43,7 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
   const elapsedRef = useRef<number | null>(autoPlay && !live ? 0 : null);
   const onElapsed = useRef(onElapsedChange);
   const detailsRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const duration = traceDurationMs(run, spans);
 
   const seek = (ms: number | null) => {
@@ -84,8 +85,10 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
     if (id) url.searchParams.set("step", id);
     else url.searchParams.delete("step");
     window.history.replaceState(window.history.state, "", url);
-    // On narrow screens the details sit below the steps: bring them into view.
-    if (id && !window.matchMedia("(min-width: 1024px)").matches) {
+    // When there's no room beside the steps (under 48rem, see `@3xl` below), the details sit
+    // below them: bring them into view.
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    if (id && (rootRef.current?.clientWidth ?? 0) < 48 * remPx) {
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setTimeout(() => detailsRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }), 0);
     }
@@ -104,7 +107,7 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
   const endMs = live ? undefined : Date.parse(run.started_at) + at;
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-zinc-900/60 ring-1 ring-white/10">
+    <div ref={rootRef} className="@container overflow-hidden rounded-2xl bg-zinc-900/60 ring-1 ring-white/10">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-4 py-3 sm:px-5">
         <div role="group" aria-label="View" className="flex gap-1">
           {VIEWS.map(([value, label]) => (
@@ -141,15 +144,16 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
           />
         )}
       </div>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 lg:max-h-[38rem] lg:overflow-y-auto">
+      {/* Laid out by its own width, not the window's: it sits in narrower columns on some pages. */}
+      <div className="grid @3xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 @3xl:max-h-[38rem] @3xl:overflow-y-auto">
           {view === "flow" ? (
             <FlowGraph spans={shown.spans} selectedId={selectedId} onSelect={select} />
           ) : (
             <Waterfall run={shown.run} spans={shown.spans} selectedId={selectedId} onSelect={select} endMs={endMs} />
           )}
         </div>
-        <aside ref={detailsRef} aria-live="polite" aria-label="Selected step" className="border-t border-white/5 bg-black/20 lg:border-l lg:border-t-0">
+        <aside ref={detailsRef} aria-live="polite" aria-label="Selected step" className="border-t border-white/5 bg-black/20 @3xl:border-l @3xl:border-t-0">
           <SpanDetails span={selected} runStartedAt={run.started_at} />
         </aside>
       </div>

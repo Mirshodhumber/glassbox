@@ -52,6 +52,7 @@ export function AskView() {
   const [clock, setClock] = useState<{ id: string; ms: number } | null>(null);
   const [played, setPlayed] = useState<ReadonlySet<string>>(() => new Set());
   const scroller = useRef<HTMLDivElement>(null);
+  const behind = useRef<HTMLElement>(null);
 
   const mode = status.data?.mode;
   const live = mode === "live";
@@ -90,6 +91,14 @@ export function AskView() {
     setInput("");
     void ask(q, historyFor(turns));
   };
+  // On narrow screens the steps sit below the chat: bring them into view when picked.
+  const showSteps = (id: string) => {
+    setSelectedId(id);
+    if (!window.matchMedia("(min-width: 1024px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => behind.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }), 0);
+    }
+  };
   const playRecording = (item: ShowcaseItem) => {
     setSelectedId(null);
     void replay(item.slug, item.question);
@@ -118,7 +127,7 @@ export function AskView() {
 
         <div ref={scroller} className="min-h-[16rem] flex-1 overflow-y-auto px-5 py-5">
           {turns.length ? (
-            <MessageList turns={displayed} selectedId={shown?.id ?? null} onSelect={setSelectedId} />
+            <MessageList turns={displayed} selectedId={shown?.id ?? null} onSelect={showSteps} />
           ) : (
             <div>
               <p className="text-sm leading-relaxed text-zinc-400">
@@ -161,7 +170,7 @@ export function AskView() {
         </div>
       </section>
 
-      <section aria-labelledby="behind-heading" className="min-w-0">
+      <section ref={behind} aria-labelledby="behind-heading" className="min-w-0 scroll-mt-20">
         <h2 id="behind-heading" className="text-sm font-medium text-zinc-300">
           Behind the scenes
         </h2>

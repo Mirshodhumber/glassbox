@@ -37,7 +37,11 @@ export function answerBlocks(text: string): Block[] {
   return blocks;
 }
 
-export function inlineParts(text: string): { text: string; strong: boolean }[] {
+/**
+ * Text split into plain and **bold** parts. While an answer is still being written (`open`), a
+ * `**` whose closing pair hasn't arrived yet starts the bold part instead of showing as asterisks.
+ */
+export function inlineParts(text: string, open = false): { text: string; strong: boolean }[] {
   const parts: { text: string; strong: boolean }[] = [];
   let rest = text;
   for (;;) {
@@ -46,6 +50,13 @@ export function inlineParts(text: string): { text: string; strong: boolean }[] {
     if (match.index > 0) parts.push({ text: rest.slice(0, match.index), strong: false });
     parts.push({ text: match[1], strong: true });
     rest = rest.slice(match.index + match[0].length);
+  }
+  const unclosed = open ? rest.indexOf("**") : -1;
+  if (unclosed !== -1) {
+    if (unclosed > 0) parts.push({ text: rest.slice(0, unclosed), strong: false });
+    const bold = rest.slice(unclosed + 2);
+    if (bold) parts.push({ text: bold, strong: true });
+    return parts;
   }
   if (rest) parts.push({ text: rest, strong: false });
   return parts;
