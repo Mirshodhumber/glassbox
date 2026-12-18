@@ -48,7 +48,7 @@ export function DigitsLearningView({ data, narration }: { data: DigitsTrainStati
     <div className="space-y-3">
       {!isLive && (
         <label className="block text-xs text-zinc-400">
-          <span className="flex justify-between">
+          <span className="flex justify-between gap-3">
             <span>Scrub through the reference run</span>
             <span className="tabular-nums text-zinc-300">{index === 0 ? "start" : `checkpoint ${index} of ${data.checkpoints.length}`}</span>
           </span>
@@ -114,7 +114,7 @@ export function DigitsLearningView({ data, narration }: { data: DigitsTrainStati
     <figure className="rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/10">
       <div className="flex items-baseline justify-between gap-3 px-1 pb-3">
         <p className="text-sm font-medium text-zinc-200">The 8 filters, {when}</p>
-        <p className="text-sm tabular-nums text-violet-200">{shown ? `${percent(shown.accuracy)} right` : "10% (guessing)"}</p>
+        <p className="text-sm tabular-nums text-violet-200">{shown ? `${percent(shown.accuracy)} right` : `${percent(data.initial_accuracy)} right, untrained`}</p>
       </div>
       <Filters filters={filters} scale={scale} />
       <div className="mt-4 px-1">{controls}</div>
@@ -125,7 +125,7 @@ export function DigitsLearningView({ data, narration }: { data: DigitsTrainStati
     </figure>
   );
 
-  const points = isLive ? lossPoints(live.checkpoints) : lossPoints(data.checkpoints).slice(0, Math.max(index, 1));
+  const points = isLive ? lossPoints(live.checkpoints) : lossPoints(data.checkpoints).slice(0, index);
   return (
     <StationLayout scene={scene} narration={narration}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -140,6 +140,7 @@ export function DigitsLearningView({ data, narration }: { data: DigitsTrainStati
             points={points}
             total={total}
             unit="batch"
+            empty="before the first batch"
             caption="Cross-entropy loss: low when the network gives the right digit a high probability. Solid: the batches just seen. Dashed: the unseen test digits."
           />
           <Panel title="Test accuracy at each checkpoint" note="Share of the unseen test digits read correctly. Guessing gets 10%.">

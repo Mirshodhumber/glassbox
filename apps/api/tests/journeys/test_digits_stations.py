@@ -78,6 +78,13 @@ async def test_train_station_shows_the_network_learning(client: httpx.AsyncClien
     assert len(body["initial_filters"]) == 8
 
 
+async def test_train_station_measures_the_untrained_network(client: httpx.AsyncClient) -> None:
+    body = (await client.get(f"{BASE}/digits/stations/train")).json()
+    start = body["initial_accuracy"]
+    assert 0 < start < 0.3, "random weights read digits little better than guessing"
+    assert start < body["checkpoints"][0]["accuracy"]
+
+
 async def test_evaluate_station_counts_every_test_digit(client: httpx.AsyncClient) -> None:
     body = (await client.get(f"{BASE}/digits/stations/evaluate")).json()
     assert sum(map(sum, body["confusion"])) == 1000

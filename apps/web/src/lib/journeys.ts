@@ -8,6 +8,29 @@ export const JOURNEYS: Record<string, readonly string[]> = {
   digits: ["data", "prepare", "network", "train", "evaluate", "predict"],
 };
 
+/** Each station's title, in station order, for tab titles before the API answers. Checked against the API in tests. */
+export const STATION_TITLES: Record<string, Record<string, string>> = {
+  "house-prices": {
+    data: "The data",
+    clean: "Cleaning",
+    features: "Features",
+    train: "Training",
+    evaluate: "Evaluation",
+    predict: "Prediction",
+  },
+  digits: {
+    data: "The digits",
+    prepare: "Pixels",
+    network: "The network",
+    train: "Learning",
+    evaluate: "Testing",
+    predict: "Your digit",
+  },
+};
+
+export const stationTitle = (slug: string, station: string): string =>
+  STATION_TITLES[slug]?.[station] ?? station.charAt(0).toUpperCase() + station.slice(1);
+
 export type JourneyMeta = {
   number: number;
   title: string;

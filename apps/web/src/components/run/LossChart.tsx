@@ -13,6 +13,8 @@ type Props = {
   /** Draw a dot per point: right for a handful of recorded epochs, wrong for hundreds. */
   dots?: boolean;
   caption?: string;
+  /** What the label says when there are no points yet. */
+  empty?: string;
 };
 
 function pathFor(points: { x: number; y: number }[]): string {
@@ -20,7 +22,7 @@ function pathFor(points: { x: number; y: number }[]): string {
 }
 
 /** Training (solid) and validation (dashed) error per epoch, from real run data. */
-export function LossChart({ points, total, unit = "epoch", dots = true, caption }: Props) {
+export function LossChart({ points, total, unit = "epoch", dots = true, caption, empty = "waiting…" }: Props) {
   const maxLoss = Math.max(...points.flatMap((p) => [p.loss, p.val ?? 0]), 1e-9);
   const x = (at: number) => PAD + ((at - 1) / Math.max(total - 1, 1)) * (W - 2 * PAD);
   const y = (loss: number) => H - PAD - (loss / maxLoss) * (H - 2 * PAD);
@@ -33,7 +35,7 @@ export function LossChart({ points, total, unit = "epoch", dots = true, caption 
       <figcaption className="flex items-baseline justify-between gap-4 text-sm">
         <span className="font-medium text-zinc-200">Error during training</span>
         <span className="tabular-nums text-xs text-zinc-400">
-          {last ? `${unit} ${last.at.toLocaleString("en-US")} · ${last.loss.toFixed(3)}` : "waiting…"}
+          {last ? `${unit} ${last.at.toLocaleString("en-US")} · ${last.loss.toFixed(3)}` : empty}
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-32 w-full" role="img" aria-label="Error falling as the model trains">

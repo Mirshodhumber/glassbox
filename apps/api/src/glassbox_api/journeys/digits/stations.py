@@ -167,6 +167,7 @@ def _train() -> DigitsTrainStation:
         batch_size=model.BATCH,
         batches_per_epoch=ref.batches_per_epoch,
         initial_filters=_filters(ref.initial_filters),
+        initial_accuracy=round(ref.initial_accuracy, 4),
         checkpoints=[
             TrainCheckpoint(
                 step=c.step,

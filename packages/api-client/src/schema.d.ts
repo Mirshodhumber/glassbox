@@ -661,6 +661,11 @@ export interface components {
             checkpoints: components["schemas"]["TrainCheckpoint"][];
             /** Epochs */
             epochs: number;
+            /**
+             * Initial Accuracy
+             * @description Share of the test digits read correctly before any training.
+             */
+            initial_accuracy: number;
             /** Initial Filters */
             initial_filters: number[][];
             /**

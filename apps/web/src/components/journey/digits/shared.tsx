@@ -36,5 +36,12 @@ export function DigitBars({ values, format, label, tone = "violet" }: { values: 
   );
 }
 
-export const percent = (p: number, digits = 1) => `${(p * 100).toFixed(digits)}%`;
+/** A share as a percentage. Rounding never turns a doubt into certainty: below 1 is never "100%", above 0 never "0%". */
+export function percent(p: number, digits = 1): string {
+  const shown = (p * 100).toFixed(digits);
+  const step = 10 ** -digits;
+  if (p < 1 && Number(shown) >= 100) return `>${(100 - step).toFixed(digits)}%`;
+  if (p > 0 && Number(shown) <= 0) return `<${step.toFixed(digits)}%`;
+  return `${shown}%`;
+}
 export const count = (n: number) => n.toLocaleString("en-US");

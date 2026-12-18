@@ -74,6 +74,9 @@ class DigitsTrainStation(ResponseModel):
     batch_size: int
     batches_per_epoch: int
     initial_filters: list[list[float]]
+    initial_accuracy: float = Field(
+        description="Share of the test digits read correctly before any training."
+    )
     checkpoints: list[TrainCheckpoint]
 
 

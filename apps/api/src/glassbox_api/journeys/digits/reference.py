@@ -27,6 +27,7 @@ class Checkpoint:
 class Reference:
     params: DigitsParams
     initial_filters: model.Array
+    initial_accuracy: float
     network: model.Network
     checkpoints: tuple[Checkpoint, ...]
     evaluation: model.Evaluation
@@ -47,6 +48,7 @@ def reference() -> Reference:
         params.seed,
     )
     initial = trainer.network.conv_w.copy()
+    initial_accuracy = model.evaluate(trainer.network, x_test, data.y_test).accuracy
     checkpoints = []
     for _ in range(params.epochs):
         for size in checkpoint_sizes(trainer.batches_per_epoch):
@@ -64,5 +66,11 @@ def reference() -> Reference:
     evaluation = model.evaluate(trainer.network, x_test, data.y_test)
     assert np.isfinite(evaluation.loss), "the default settings must train cleanly"
     return Reference(
-        params, initial, trainer.network, tuple(checkpoints), evaluation, trainer.batches_per_epoch
+        params,
+        initial,
+        initial_accuracy,
+        trainer.network,
+        tuple(checkpoints),
+        evaluation,
+        trainer.batches_per_epoch,
     )

@@ -840,6 +840,11 @@
             "title": "Epochs",
             "type": "integer"
           },
+          "initial_accuracy": {
+            "description": "Share of the test digits read correctly before any training.",
+            "title": "Initial Accuracy",
+            "type": "number"
+          },
           "initial_filters": {
             "items": {
               "items": {
@@ -868,6 +873,7 @@
           "batch_size",
           "batches_per_epoch",
           "initial_filters",
+          "initial_accuracy",
           "checkpoints"
         ],
         "title": "DigitsTrainStation",

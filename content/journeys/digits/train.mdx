@@ -1,5 +1,6 @@
-Every one of the 13,610 weights starts as small random noise, so at first the network guesses: right
-about one time in ten. Training fixes that in small steps.
+Every one of the 13,610 weights starts as small random noise, so at first the network is guessing:
+it reads 14% of the test digits right, barely better than picking a digit at random. Training fixes
+that in small steps.
 
 Take a **batch** of 32 training images. Run them through the network and measure the **loss**: how
 little probability it gave the right digits. Then **backpropagation** works backwards through every
