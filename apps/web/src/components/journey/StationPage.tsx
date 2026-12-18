@@ -8,6 +8,12 @@ import type { ReactNode } from "react";
 import { ScenePlaceholder } from "@/components/scene/Scene3D";
 import { fetchJourney, fetchStation } from "@/lib/journeys";
 
+import { DigitsDataView } from "./digits/DigitsDataView";
+import { DigitsDrawView } from "./digits/DigitsDrawView";
+import { DigitsLearningView } from "./digits/DigitsLearningView";
+import { DigitsNetworkView } from "./digits/DigitsNetworkView";
+import { DigitsPixelsView } from "./digits/DigitsPixelsView";
+import { DigitsTestingView } from "./digits/DigitsTestingView";
 import { StationLayout } from "./StationLayout";
 import { CleanView } from "./stations/CleanView";
 import { DataView } from "./stations/DataView";
@@ -30,6 +36,18 @@ function StationBody({ data, narration }: { data: StationData; narration: ReactN
       return <EvaluateView data={data} narration={narration} />;
     case "predict":
       return <PredictView data={data} narration={narration} />;
+    case "digits_data":
+      return <DigitsDataView data={data} narration={narration} />;
+    case "digits_prepare":
+      return <DigitsPixelsView data={data} narration={narration} />;
+    case "digits_network":
+      return <DigitsNetworkView data={data} narration={narration} />;
+    case "digits_train":
+      return <DigitsLearningView data={data} narration={narration} />;
+    case "digits_evaluate":
+      return <DigitsTestingView data={data} narration={narration} />;
+    case "digits_predict":
+      return <DigitsDrawView data={data} narration={narration} />;
   }
 }
 

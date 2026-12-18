@@ -54,7 +54,7 @@ function LiveMessage({ live }: { live: LiveTraining }) {
 }
 
 export function TrainView({ data, narration }: { data: TrainStation; narration: ReactNode }) {
-  const curve = data.loss_curve.map((p) => ({ epoch: p.epoch, loss: p.train_loss, val: p.val_loss }));
+  const curve = data.loss_curve.map((p) => ({ at: p.epoch, loss: p.train_loss, val: p.val_loss }));
   const weights = Object.entries(data.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const maxAbs = Math.max(...weights.map(([, w]) => Math.abs(w)), 1e-9);
   const total = data.history.length;
@@ -178,9 +178,9 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
       description={description}
       fallback={
         isLive ? (
-          <LossChart points={lossCurve(live.spans)} totalEpochs={epochs} caption="Training error at each recorded epoch of the live run." />
+          <LossChart points={lossCurve(live.spans)} total={epochs} caption="Training error at each recorded epoch of the live run." />
         ) : (
-          <LossChart points={curve.slice(0, epoch)} totalEpochs={total} dots={false} caption="Training and validation error up to the chosen epoch." />
+          <LossChart points={curve.slice(0, epoch)} total={total} dots={false} caption="Training and validation error up to the chosen epoch." />
         )
       }
       controls={controls}
@@ -203,7 +203,7 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
         <div className="grid gap-6 lg:grid-cols-2">
           <LossChart
             points={curve}
-            totalEpochs={curve.length}
+            total={curve.length}
             dots={false}
             caption="Every epoch of the reference model's training. The two lines fall together: it is learning patterns, not memorising rows."
           />

@@ -29,10 +29,10 @@ from glassbox_api.journeys.models import (
     PredictStation,
     Scatter,
     Scores,
-    StationData,
     StationSummary,
     TrainStation,
 )
+from glassbox_api.journeys.station_data import StationData
 
 MAX_POINTS = 1_500
 MAX_ROWS = 600  # rows that carry every feature, for the 3D scenes

@@ -3,8 +3,9 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
-from glassbox_api.journeys.models import Journey, JourneySummary, StationData
+from glassbox_api.journeys.models import Journey, JourneySummary
 from glassbox_api.journeys.registry import JOURNEYS, JourneyEntry, summaries
+from glassbox_api.journeys.station_data import StationData
 
 router = APIRouter(prefix="/journeys", tags=["journeys"])
 

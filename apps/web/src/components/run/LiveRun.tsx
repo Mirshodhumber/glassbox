@@ -113,7 +113,7 @@ export function LiveRun() {
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
-        <LossChart points={lossCurve(spans)} totalEpochs={Number(run?.params.epochs ?? epochs)} />
+        <LossChart points={lossCurve(spans)} total={Number(run?.params.epochs ?? epochs)} />
         <PredictionCard insight={predictionInsight(spans)} title={exampleTitle(spans)} />
       </div>
     </div>

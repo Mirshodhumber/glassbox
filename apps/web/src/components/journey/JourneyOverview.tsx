@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { fetchJourney } from "@/lib/journeys";
+import { fetchJourney, JOURNEY_META } from "@/lib/journeys";
 
 export function JourneyOverview({ slug }: { slug: string }) {
   const { data: journey, error } = useQuery({ queryKey: ["journey", slug], queryFn: () => fetchJourney(slug) });
@@ -18,8 +18,8 @@ export function JourneyOverview({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
-      <p className="text-sm font-medium text-violet-300">Journey 1</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight text-zinc-50">{journey?.title ?? "Loading…"}</h1>
+      <p className="text-sm font-medium text-violet-300">Journey {JOURNEY_META[slug]?.number ?? ""}</p>
+      <h1 className="mt-2 text-4xl font-semibold tracking-tight text-zinc-50">{journey?.title ?? JOURNEY_META[slug]?.title ?? "Loading…"}</h1>
       {journey && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-400">{journey.summary}</p>}
 
       {journey && (

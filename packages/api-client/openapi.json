@@ -367,6 +367,518 @@
         "title": "DatasetInfo",
         "type": "object"
       },
+      "DigitImage": {
+        "properties": {
+          "label": {
+            "description": "The digit the writer meant.",
+            "maximum": 9.0,
+            "minimum": 0.0,
+            "title": "Label",
+            "type": "integer"
+          },
+          "pixels": {
+            "description": "28x28 pixels as base64 bytes, row by row: 0 is paper, 255 is ink.",
+            "title": "Pixels",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "pixels"
+        ],
+        "title": "DigitImage",
+        "type": "object"
+      },
+      "DigitInput": {
+        "additionalProperties": false,
+        "description": "A drawing, shrunk to 28x28 greyscale pixels.",
+        "properties": {
+          "pixels": {
+            "description": "28x28 pixels, row by row from the top left: 0 is paper, 255 is full ink.",
+            "items": {
+              "maximum": 255.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 784,
+            "minItems": 784,
+            "title": "Pixels",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pixels"
+        ],
+        "title": "DigitInput",
+        "type": "object"
+      },
+      "DigitPrediction": {
+        "properties": {
+          "blank": {
+            "description": "True when there was almost no ink to read.",
+            "title": "Blank",
+            "type": "boolean"
+          },
+          "confidence": {
+            "description": "The probability of the predicted digit.",
+            "title": "Confidence",
+            "type": "number"
+          },
+          "digit": {
+            "maximum": 9.0,
+            "minimum": 0.0,
+            "title": "Digit",
+            "type": "integer"
+          },
+          "feature_maps": {
+            "description": "What each of the 8 filters found: 26x26 maps after ReLU, base64 bytes.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Feature Maps",
+            "type": "array"
+          },
+          "feature_max": {
+            "description": "The response shown as 255 in every map.",
+            "title": "Feature Max",
+            "type": "number"
+          },
+          "model": {
+            "const": "small-cnn",
+            "default": "small-cnn",
+            "title": "Model",
+            "type": "string"
+          },
+          "pooled_maps": {
+            "description": "The same maps after 2x2 max-pooling: 13x13 each.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Pooled Maps",
+            "type": "array"
+          },
+          "prepared": {
+            "description": "The 28x28 image the network actually read (centred and sized like MNIST), as base64 bytes, 0 to 255.",
+            "title": "Prepared",
+            "type": "string"
+          },
+          "probabilities": {
+            "description": "One probability per digit, 0 to 9.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Probabilities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "digit",
+          "confidence",
+          "probabilities",
+          "blank",
+          "prepared",
+          "feature_maps",
+          "pooled_maps",
+          "feature_max"
+        ],
+        "title": "DigitPrediction",
+        "type": "object"
+      },
+      "DigitsDataStation": {
+        "properties": {
+          "blank_fraction": {
+            "description": "Share of all pixels that are pure paper (0).",
+            "title": "Blank Fraction",
+            "type": "number"
+          },
+          "example": {
+            "$ref": "#/components/schemas/DigitImage",
+            "description": "One digit, to show as the numbers the network reads."
+          },
+          "ink_histogram": {
+            "$ref": "#/components/schemas/Histogram",
+            "description": "How dark the inked (non-zero) pixels are."
+          },
+          "kind": {
+            "const": "digits_data",
+            "default": "digits_data",
+            "title": "Kind",
+            "type": "string"
+          },
+          "per_digit": {
+            "description": "Training images of each digit, 0 to 9.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Per Digit",
+            "type": "array"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/DigitImage"
+            },
+            "title": "Samples",
+            "type": "array"
+          },
+          "test_images": {
+            "title": "Test Images",
+            "type": "integer"
+          },
+          "train_images": {
+            "title": "Train Images",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "train_images",
+          "test_images",
+          "per_digit",
+          "samples",
+          "example",
+          "ink_histogram",
+          "blank_fraction"
+        ],
+        "title": "DigitsDataStation",
+        "type": "object"
+      },
+      "DigitsEvaluateStation": {
+        "properties": {
+          "accuracy": {
+            "title": "Accuracy",
+            "type": "number"
+          },
+          "baseline_accuracy": {
+            "description": "Guessing: one digit in ten.",
+            "title": "Baseline Accuracy",
+            "type": "number"
+          },
+          "confusion": {
+            "description": "Rows: the true digit. Columns: what was read.",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Confusion",
+            "type": "array"
+          },
+          "kind": {
+            "const": "digits_evaluate",
+            "default": "digits_evaluate",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mistakes": {
+            "description": "The mistakes it was most sure about.",
+            "items": {
+              "$ref": "#/components/schemas/Mistake"
+            },
+            "title": "Mistakes",
+            "type": "array"
+          },
+          "per_digit": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Per Digit",
+            "type": "array"
+          },
+          "test_loss": {
+            "title": "Test Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "accuracy",
+          "baseline_accuracy",
+          "test_loss",
+          "confusion",
+          "per_digit",
+          "mistakes"
+        ],
+        "title": "DigitsEvaluateStation",
+        "type": "object"
+      },
+      "DigitsNetworkStation": {
+        "properties": {
+          "example": {
+            "$ref": "#/components/schemas/DigitImage"
+          },
+          "feature_maps": {
+            "description": "What each filter found: 26x26, base64 bytes.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Feature Maps",
+            "type": "array"
+          },
+          "feature_max": {
+            "title": "Feature Max",
+            "type": "number"
+          },
+          "filters": {
+            "description": "The 8 trained 3x3 filters, row by row.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Filters",
+            "type": "array"
+          },
+          "kind": {
+            "const": "digits_network",
+            "default": "digits_network",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/Layer"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "parameters": {
+            "title": "Parameters",
+            "type": "integer"
+          },
+          "pooled_maps": {
+            "description": "After 2x2 max-pooling: 13x13, base64 bytes.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Pooled Maps",
+            "type": "array"
+          },
+          "predicted": {
+            "title": "Predicted",
+            "type": "integer"
+          },
+          "probabilities": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Probabilities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "layers",
+          "parameters",
+          "example",
+          "filters",
+          "feature_maps",
+          "pooled_maps",
+          "feature_max",
+          "probabilities",
+          "predicted"
+        ],
+        "title": "DigitsNetworkStation",
+        "type": "object"
+      },
+      "DigitsParams": {
+        "additionalProperties": false,
+        "properties": {
+          "epochs": {
+            "default": 3,
+            "description": "Passes over the 6,000 training images.",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Epochs",
+            "type": "integer"
+          },
+          "learning_rate": {
+            "default": 0.3,
+            "description": "Step size per batch.",
+            "maximum": 2.0,
+            "minimum": 0.001,
+            "title": "Learning Rate",
+            "type": "number"
+          },
+          "pace_ms": {
+            "default": 0,
+            "description": "Pause after each checkpoint.",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Pace Ms",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "description": "Starting weights and batch order.",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "DigitsParams",
+        "type": "object"
+      },
+      "DigitsPredictStation": {
+        "properties": {
+          "examples": {
+            "description": "One test digit of each kind, to try.",
+            "items": {
+              "$ref": "#/components/schemas/DigitImage"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "kind": {
+            "const": "digits_predict",
+            "default": "digits_predict",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "examples"
+        ],
+        "title": "DigitsPredictStation",
+        "type": "object"
+      },
+      "DigitsPrepareStation": {
+        "properties": {
+          "example": {
+            "$ref": "#/components/schemas/DigitImage"
+          },
+          "kind": {
+            "const": "digits_prepare",
+            "default": "digits_prepare",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mean_digits": {
+            "description": "The average training image of each digit.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Mean Digits",
+            "type": "array"
+          },
+          "pixel_spread": {
+            "description": "How much each pixel varies across the training images (brightest = most).",
+            "title": "Pixel Spread",
+            "type": "string"
+          },
+          "test_per_digit": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Test Per Digit",
+            "type": "array"
+          },
+          "train_per_digit": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Train Per Digit",
+            "type": "array"
+          },
+          "unused_pixels": {
+            "description": "Pixels that are blank in every training image.",
+            "title": "Unused Pixels",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "example",
+          "mean_digits",
+          "pixel_spread",
+          "unused_pixels",
+          "train_per_digit",
+          "test_per_digit"
+        ],
+        "title": "DigitsPrepareStation",
+        "type": "object"
+      },
+      "DigitsRun": {
+        "properties": {
+          "params": {
+            "$ref": "#/components/schemas/DigitsParams"
+          },
+          "pipeline": {
+            "const": "digits",
+            "title": "Pipeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipeline"
+        ],
+        "title": "DigitsRun",
+        "type": "object"
+      },
+      "DigitsTrainStation": {
+        "properties": {
+          "batch_size": {
+            "title": "Batch Size",
+            "type": "integer"
+          },
+          "batches_per_epoch": {
+            "title": "Batches Per Epoch",
+            "type": "integer"
+          },
+          "checkpoints": {
+            "items": {
+              "$ref": "#/components/schemas/TrainCheckpoint"
+            },
+            "title": "Checkpoints",
+            "type": "array"
+          },
+          "epochs": {
+            "title": "Epochs",
+            "type": "integer"
+          },
+          "initial_accuracy": {
+            "description": "Share of the test digits read correctly before any training.",
+            "title": "Initial Accuracy",
+            "type": "number"
+          },
+          "initial_filters": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Initial Filters",
+            "type": "array"
+          },
+          "kind": {
+            "const": "digits_train",
+            "default": "digits_train",
+            "title": "Kind",
+            "type": "string"
+          },
+          "learning_rate": {
+            "title": "Learning Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "epochs",
+          "learning_rate",
+          "batch_size",
+          "batches_per_epoch",
+          "initial_filters",
+          "initial_accuracy",
+          "checkpoints"
+        ],
+        "title": "DigitsTrainStation",
+        "type": "object"
+      },
       "EpochModel": {
         "description": "The model after one epoch, in dollars.\n\n``price = baseline + sum(coefficients[f] * (x[f] - feature_means[f]))``.",
         "properties": {
@@ -801,6 +1313,23 @@
         "title": "HousePricesParams",
         "type": "object"
       },
+      "HousePricesRun": {
+        "properties": {
+          "params": {
+            "$ref": "#/components/schemas/HousePricesParams"
+          },
+          "pipeline": {
+            "const": "house-prices",
+            "title": "Pipeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipeline"
+        ],
+        "title": "HousePricesRun",
+        "type": "object"
+      },
       "Journey": {
         "properties": {
           "dataset": {
@@ -870,6 +1399,37 @@
         "type": "object"
       },
       "JsonValue": {},
+      "Layer": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parameters": {
+            "title": "Parameters",
+            "type": "integer"
+          },
+          "shape": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Shape",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "shape",
+          "parameters",
+          "description"
+        ],
+        "title": "Layer",
+        "type": "object"
+      },
       "LossPoint": {
         "properties": {
           "epoch": {
@@ -915,6 +1475,28 @@
           "value"
         ],
         "title": "Metric",
+        "type": "object"
+      },
+      "Mistake": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "image": {
+            "$ref": "#/components/schemas/DigitImage"
+          },
+          "predicted": {
+            "title": "Predicted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image",
+          "predicted",
+          "confidence"
+        ],
+        "title": "Mistake",
         "type": "object"
       },
       "Point": {
@@ -1351,21 +1933,23 @@
         "type": "string"
       },
       "StartRunRequest": {
-        "properties": {
-          "params": {
-            "$ref": "#/components/schemas/HousePricesParams"
+        "description": "Which pipeline to run, with that pipeline's own settings.",
+        "discriminator": {
+          "mapping": {
+            "digits": "#/components/schemas/DigitsRun",
+            "house-prices": "#/components/schemas/HousePricesRun"
           },
-          "pipeline": {
-            "const": "house-prices",
-            "title": "Pipeline",
-            "type": "string"
-          }
+          "propertyName": "pipeline"
         },
-        "required": [
-          "pipeline"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/HousePricesRun"
+          },
+          {
+            "$ref": "#/components/schemas/DigitsRun"
+          }
         ],
-        "title": "StartRunRequest",
-        "type": "object"
+        "title": "StartRunRequest"
       },
       "StationSummary": {
         "properties": {
@@ -1482,6 +2066,52 @@
           "text"
         ],
         "title": "TraceEvent",
+        "type": "object"
+      },
+      "TrainCheckpoint": {
+        "properties": {
+          "accuracy": {
+            "description": "Share of the 1,000 test digits read correctly.",
+            "title": "Accuracy",
+            "type": "number"
+          },
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "filters": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Filters",
+            "type": "array"
+          },
+          "step": {
+            "description": "Batches seen so far.",
+            "title": "Step",
+            "type": "integer"
+          },
+          "test_loss": {
+            "title": "Test Loss",
+            "type": "number"
+          },
+          "train_loss": {
+            "title": "Train Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "step",
+          "epoch",
+          "train_loss",
+          "test_loss",
+          "accuracy",
+          "filters"
+        ],
+        "title": "TrainCheckpoint",
         "type": "object"
       },
       "TrainStation": {
@@ -1854,6 +2484,12 @@
                     "mapping": {
                       "clean": "#/components/schemas/CleanStation",
                       "data": "#/components/schemas/DataStation",
+                      "digits_data": "#/components/schemas/DigitsDataStation",
+                      "digits_evaluate": "#/components/schemas/DigitsEvaluateStation",
+                      "digits_network": "#/components/schemas/DigitsNetworkStation",
+                      "digits_predict": "#/components/schemas/DigitsPredictStation",
+                      "digits_prepare": "#/components/schemas/DigitsPrepareStation",
+                      "digits_train": "#/components/schemas/DigitsTrainStation",
                       "evaluate": "#/components/schemas/EvaluateStation",
                       "features": "#/components/schemas/FeaturesStation",
                       "predict": "#/components/schemas/PredictStation",
@@ -1879,6 +2515,24 @@
                     },
                     {
                       "$ref": "#/components/schemas/PredictStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DigitsDataStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DigitsPrepareStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DigitsNetworkStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DigitsTrainStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DigitsEvaluateStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DigitsPredictStation"
                     }
                   ],
                   "title": "Response Get Station Api V1 Journeys  Slug  Stations  Station  Get"
@@ -1904,6 +2558,47 @@
         "summary": "The data behind one station's visuals",
         "tags": [
           "journeys"
+        ]
+      }
+    },
+    "/api/v1/predict/digits": {
+      "post": {
+        "operationId": "predict_digit_api_v1_predict_digits_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DigitInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigitPrediction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read a handwritten digit, showing what each layer saw",
+        "tags": [
+          "predict"
         ]
       }
     },

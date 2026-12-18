@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { JourneyCards } from "@/components/journey/JourneyCards";
 import { LiveRun } from "@/components/run/LiveRun";
 import { Footer } from "@/components/site/Footer";
 import { Nav } from "@/components/site/Nav";
@@ -51,12 +52,22 @@ export default function Home() {
                 Train a model live ↓
               </a>
               <Link
-                href="/journeys/house-prices"
+                href="/journeys"
                 className="rounded-xl px-5 py-3 text-sm font-semibold text-zinc-200 ring-1 ring-white/15 hover:bg-white/5"
               >
-                Walk through the journey →
+                Walk through a journey →
               </Link>
             </div>
+          </div>
+        </section>
+
+        <section id="journeys" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-4">
+          <h2 className="text-2xl font-semibold tracking-tight text-zinc-50">Two journeys, two kinds of data</h2>
+          <p className="mt-2 max-w-2xl text-zinc-400">
+            Start with a table of census numbers, then move on to images. Same idea every time: real data, a real model, every step opened up.
+          </p>
+          <div className="mt-8">
+            <JourneyCards />
           </div>
         </section>
 
