@@ -196,6 +196,10 @@ class Writer:
         self._finished = False
         self._ms = _since(clock)
 
+    @property
+    def finished(self) -> bool:
+        return self._finished
+
     def read_prompt(self) -> int:
         """Run every prompt token but the last through the model; returns the multiply-adds."""
         clock = time.perf_counter_ns()

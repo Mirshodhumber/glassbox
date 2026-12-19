@@ -53,6 +53,12 @@ class WordSplit:
     stages: list[list[int]]
 
 
+# Visitors' words are cached too, so the cache is bounded: only words as short as the stories'
+# own (the longest is 23 bytes), only their final tokens, and at most this many words.
+CACHE_WORD_BYTES = 24
+CACHE_WORDS = 20_000
+
+
 class Tokenizer:
     def __init__(self, merges: Sequence[Pair], vocab_size: int = VOCAB_SIZE) -> None:
         if len(merges) > vocab_size - BYTES - 1:
@@ -65,12 +71,9 @@ class Tokenizer:
         for left, right in self.merges:
             self.pieces.append(self.pieces[left] + self.pieces[right])
         self.pieces += [b""] * (vocab_size - len(self.pieces))
-        self._words: dict[str, list[list[int]]] = {}
+        self._words: dict[str, list[int]] = {}
 
     def _stages(self, word: str) -> list[list[int]]:
-        cached = self._words.get(word)
-        if cached is not None:
-            return cached
         symbols = list(word.encode("utf-8"))
         stages = [symbols]
         while len(symbols) > 1:
@@ -80,11 +83,19 @@ class Tokenizer:
                 break
             symbols = _merge(symbols, best, BYTES + self.ranks[best])
             stages.append(symbols)
-        self._words[word] = stages
         return stages
 
+    def _final(self, word: str) -> list[int]:
+        cached = self._words.get(word)
+        if cached is not None:
+            return cached
+        ids = self._stages(word)[-1]
+        if len(word.encode("utf-8")) <= CACHE_WORD_BYTES and len(self._words) < CACHE_WORDS:
+            self._words[word] = ids
+        return ids
+
     def encode(self, text: str) -> list[int]:
-        return [i for word in split_words(text) for i in self._stages(word)[-1]]
+        return [i for word in split_words(text) for i in self._final(word)]
 
     def encode_stories(self, stories: Sequence[str]) -> npt.NDArray[np.uint16]:
         ids: list[int] = []

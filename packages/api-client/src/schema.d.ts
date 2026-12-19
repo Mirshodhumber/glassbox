@@ -157,6 +157,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/predict/next-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continue a text with the tiny transformer, keeping every calculation of every token */
+        post: operations["next_tokens_api_v1_predict_next_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/predict/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Split text into the language model's tokens, merge by merge */
+        post: operations["tokenize_api_v1_predict_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ready": {
         parameters: {
             query?: never;
@@ -264,6 +298,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ArchitecturePart */
+        ArchitecturePart: {
+            /** Key */
+            key: string;
+            /** Shape */
+            shape: string;
+            /** Title */
+            title: string;
+            /** Weights */
+            weights: number;
+        };
         /** AssistantStatus */
         AssistantStatus: {
             /**
@@ -286,6 +331,23 @@ export interface components {
             /** Suggestions */
             suggestions: string[];
         };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Id */
+            id: number;
+            /**
+             * Probability
+             * @description After temperature; at temperature 0, the model's own probability.
+             */
+            probability: number;
+            /**
+             * Score
+             * @description The raw score (logit).
+             */
+            score: number;
+            /** Text */
+            text: string;
+        };
         /** ChatRequest */
         ChatRequest: {
             /**
@@ -305,6 +367,17 @@ export interface components {
              * @enum {string}
              */
             role: "user" | "assistant";
+        };
+        /** CheckpointOut */
+        CheckpointOut: {
+            /** Samples */
+            samples: components["schemas"]["SampleOut"][];
+            /** Step */
+            step: number;
+            /** Train Loss */
+            train_loss: number;
+            /** Validation Loss */
+            validation_loss: number;
         };
         /** CleanPoint */
         CleanPoint: {
@@ -373,6 +446,13 @@ export interface components {
             std: number;
             /** Unit */
             unit: string;
+        };
+        /** CurvePointOut */
+        CurvePointOut: {
+            /** Step */
+            step: number;
+            /** Train Loss */
+            train_loss: number;
         };
         /** DataStation */
         DataStation: {
@@ -676,6 +756,111 @@ export interface components {
             /** Learning Rate */
             learning_rate: number;
         };
+        /** EnginePartOut */
+        EnginePartOut: {
+            /**
+             * Heads
+             * @description Attention only: per head, how much it read each token so far.
+             */
+            heads: number[][] | null;
+            /**
+             * Key
+             * @description Which part, e.g. 'embed', 'l1.attention', 'pick'.
+             */
+            key: string;
+            /**
+             * Ms
+             * @description Time this part took on the server, in milliseconds.
+             */
+            ms: number;
+            /** Multiply Adds */
+            multiply_adds: number;
+            /**
+             * Neurons
+             * @description Feed-forward only: the 256 hidden neurons after GELU.
+             */
+            neurons: number[] | null;
+            /**
+             * Position Row
+             * @description Embed only: the position's row.
+             */
+            position_row: number[] | null;
+            /** Title */
+            title: string;
+            /**
+             * Token Row
+             * @description Embed only: the token's row.
+             */
+            token_row: number[] | null;
+            /**
+             * Vector
+             * @description The token's 64 numbers after this part (none for scores and pick).
+             */
+            vector: number[] | null;
+        };
+        /** EngineRun */
+        EngineRun: {
+            /** Compute Ms */
+            compute_ms: number;
+            /**
+             * Model
+             * @default tiny-transformer
+             * @constant
+             */
+            model: "tiny-transformer";
+            /**
+             * Prefill Multiply Adds
+             * @description Reading the prompt before the first token.
+             */
+            prefill_multiply_adds: number;
+            /** Prompt */
+            prompt: components["schemas"]["TokenPiece"][];
+            /**
+             * Run Id
+             * @description The recorded run, to open in the run viewer.
+             */
+            run_id: string | null;
+            /** Steps */
+            steps: components["schemas"]["EngineStepOut"][];
+            /**
+             * Stopped
+             * @enum {string}
+             */
+            stopped: "length" | "end_of_story";
+            /** Temperature */
+            temperature: number;
+            /**
+             * Text
+             * @description What the model wrote.
+             */
+            text: string;
+            /**
+             * Truncated
+             * @description True when the start of a long text was left out.
+             */
+            truncated: boolean;
+        };
+        /** EngineStepOut */
+        EngineStepOut: {
+            /**
+             * Draw
+             * @description The random number that picked the token; none at temperature 0.
+             */
+            draw: number | null;
+            /** Multiply Adds */
+            multiply_adds: number;
+            /** Parts */
+            parts: components["schemas"]["EnginePartOut"][];
+            picked: components["schemas"]["CandidateOut"];
+            /** Position */
+            position: number;
+            token_in: components["schemas"]["TokenPiece"];
+            /**
+             * Top
+             * @description The 10 most likely next tokens.
+             */
+            top: components["schemas"]["CandidateOut"][];
+        };
         /**
          * EpochModel
          * @description The model after one epoch, in dollars.
@@ -932,6 +1117,101 @@ export interface components {
             /** Shape */
             shape: number[];
         };
+        /** LmEngineStation */
+        LmEngineStation: {
+            config: components["schemas"]["ModelConfigOut"];
+            example: components["schemas"]["EngineRun"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lm_engine";
+            /** Parts */
+            parts: components["schemas"]["ArchitecturePart"][];
+            /** Weights */
+            weights: number;
+        };
+        /** LmLearningStation */
+        LmLearningStation: {
+            /** Checkpoints */
+            checkpoints: components["schemas"]["CheckpointOut"][];
+            /** Curve */
+            curve: components["schemas"]["CurvePointOut"][];
+            /** Final Validation Loss */
+            final_validation_loss: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lm_learning";
+            /** Seconds */
+            seconds: number;
+            settings: components["schemas"]["TrainingSettingsOut"];
+            /** Tokens Seen */
+            tokens_seen: number;
+            /** Training Tokens */
+            training_tokens: number;
+            /**
+             * Uniform Loss
+             * @description The loss of guessing all 1,024 tokens equally.
+             */
+            uniform_loss: number;
+            /** Weights */
+            weights: number;
+        };
+        /** LmStoriesStation */
+        LmStoriesStation: {
+            /** Characters */
+            characters: number;
+            /**
+             * Common Tokens
+             * @description The 30 most frequent tokens.
+             */
+            common_tokens: components["schemas"]["TokenCount"][];
+            /**
+             * Examples
+             * @description Three whole stories from the training set.
+             */
+            examples: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lm_stories";
+            /** Stories */
+            stories: number;
+            /** Tokens */
+            tokens: number;
+            /** Train Stories */
+            train_stories: number;
+            /** Validation Stories */
+            validation_stories: number;
+        };
+        /** LmTokensStation */
+        LmTokensStation: {
+            /**
+             * Bytes Per Token
+             * @description Average bytes of story text per token.
+             */
+            bytes_per_token: number;
+            example: components["schemas"]["TokenizeResult"];
+            /** First Merges */
+            first_merges: components["schemas"]["MergeOut"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lm_tokens";
+            /**
+             * Longest
+             * @description The longest tokens in the vocabulary.
+             */
+            longest: components["schemas"]["TokenPiece"][];
+            /** Merges */
+            merges: number;
+            /** Vocab Size */
+            vocab_size: number;
+        };
         /** LossPoint */
         LossPoint: {
             /** Epoch */
@@ -940,6 +1220,14 @@ export interface components {
             train_loss: number;
             /** Val Loss */
             val_loss: number;
+        };
+        /** MergeOut */
+        MergeOut: {
+            left: components["schemas"]["TokenPiece"];
+            merged: components["schemas"]["TokenPiece"];
+            /** Rank */
+            rank: number;
+            right: components["schemas"]["TokenPiece"];
         };
         /**
          * Metric
@@ -960,6 +1248,45 @@ export interface components {
             image: components["schemas"]["DigitImage"];
             /** Predicted */
             predicted: number;
+        };
+        /** ModelConfigOut */
+        ModelConfigOut: {
+            /** Context */
+            context: number;
+            /** Heads */
+            heads: number;
+            /** Hidden */
+            hidden: number;
+            /** Layers */
+            layers: number;
+            /** Vocab */
+            vocab: number;
+            /** Width */
+            width: number;
+        };
+        /**
+         * NextTokensInput
+         * @description The start of a text, and how the tiny transformer should continue it.
+         */
+        NextTokensInput: {
+            /**
+             * Max New Tokens
+             * @default 16
+             */
+            max_new_tokens?: number;
+            /**
+             * Seed
+             * @description The same seed repeats the same choices.
+             */
+            seed?: number | null;
+            /**
+             * Temperature
+             * @description 0 always takes the top token; higher is more adventurous.
+             * @default 0.8
+             */
+            temperature?: number;
+            /** Text */
+            text: string;
         };
         /** Point */
         Point: {
@@ -1066,6 +1393,13 @@ export interface components {
          * @enum {string}
          */
         RunKind: "train" | "predict" | "chat" | "external";
+        /** SampleOut */
+        SampleOut: {
+            /** Prompt */
+            prompt: string;
+            /** Text */
+            text: string;
+        };
         /** Scatter */
         Scatter: {
             /** Feature */
@@ -1152,6 +1486,41 @@ export interface components {
          * @enum {string}
          */
         Status: "running" | "ok" | "error";
+        /** TokenCount */
+        TokenCount: {
+            /** Count */
+            count: number;
+            token: components["schemas"]["TokenPiece"];
+        };
+        /** TokenPiece */
+        TokenPiece: {
+            /**
+             * Id
+             * @description The token's number in the vocabulary.
+             */
+            id: number;
+            /**
+             * Text
+             * @description Its text; a leading space is part of the token.
+             */
+            text: string;
+        };
+        /** TokenizeInput */
+        TokenizeInput: {
+            /** Text */
+            text: string;
+        };
+        /** TokenizeResult */
+        TokenizeResult: {
+            /** Bytes */
+            bytes: number;
+            /** Characters */
+            characters: number;
+            /** Tokens */
+            tokens: components["schemas"]["TokenPiece"][];
+            /** Words */
+            words: components["schemas"]["WordSplitOut"][];
+        };
         /** Trace */
         Trace: {
             run: components["schemas"]["Run"];
@@ -1249,6 +1618,21 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** TrainingSettingsOut */
+        TrainingSettingsOut: {
+            /** Batch */
+            batch: number;
+            /** Context */
+            context: number;
+            /** Final Lr */
+            final_lr: number;
+            /** Peak Lr */
+            peak_lr: number;
+            /** Steps */
+            steps: number;
+            /** Warmup */
+            warmup: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1261,6 +1645,21 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WordSplitOut */
+        WordSplitOut: {
+            /**
+             * Merges
+             * @description How many merges changed the word.
+             */
+            merges: number;
+            /**
+             * Stages
+             * @description The word as bytes, then after each merge that changed it; the last is final. A word longer than any in the stories lists only its bytes and its final tokens.
+             */
+            stages: components["schemas"]["TokenPiece"][][];
+            /** Text */
+            text: string;
         };
     };
     responses: never;
@@ -1472,7 +1871,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DataStation"] | components["schemas"]["CleanStation"] | components["schemas"]["FeaturesStation"] | components["schemas"]["TrainStation"] | components["schemas"]["EvaluateStation"] | components["schemas"]["PredictStation"] | components["schemas"]["DigitsDataStation"] | components["schemas"]["DigitsPrepareStation"] | components["schemas"]["DigitsNetworkStation"] | components["schemas"]["DigitsTrainStation"] | components["schemas"]["DigitsEvaluateStation"] | components["schemas"]["DigitsPredictStation"];
+                    "application/json": components["schemas"]["DataStation"] | components["schemas"]["CleanStation"] | components["schemas"]["FeaturesStation"] | components["schemas"]["TrainStation"] | components["schemas"]["EvaluateStation"] | components["schemas"]["PredictStation"] | components["schemas"]["DigitsDataStation"] | components["schemas"]["DigitsPrepareStation"] | components["schemas"]["DigitsNetworkStation"] | components["schemas"]["DigitsTrainStation"] | components["schemas"]["DigitsEvaluateStation"] | components["schemas"]["DigitsPredictStation"] | components["schemas"]["LmStoriesStation"] | components["schemas"]["LmTokensStation"] | components["schemas"]["LmLearningStation"] | components["schemas"]["LmEngineStation"];
                 };
             };
             /** @description Journey or station not found (problem details) */
@@ -1546,6 +1945,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Prediction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_tokens_api_v1_predict_next_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NextTokensInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngineRun"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tokenize_api_v1_predict_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenizeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenizeResult"];
                 };
             };
             /** @description Validation Error */

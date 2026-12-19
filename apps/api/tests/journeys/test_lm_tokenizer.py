@@ -1,6 +1,8 @@
 import numpy as np
 
 from glassbox_api.journeys.language_model.tokenizer import (
+    CACHE_WORD_BYTES,
+    CACHE_WORDS,
     END,
     END_TEXT,
     VOCAB_SIZE,
@@ -74,3 +76,15 @@ def test_json_round_trip_keeps_encoding() -> None:
     back = Tokenizer.from_json(tok.to_json())
     assert back.encode("the mat") == tok.encode("the mat")
     assert back.vocab_size == 300
+
+
+def test_cache_holds_only_short_words_and_stops_at_its_limit() -> None:
+    tok = small()
+    long_word = "x" * (CACHE_WORD_BYTES + 1)
+    tok.encode(f"the cat {long_word}")
+    assert set(tok._words) == {"the", " cat"}
+    assert all(isinstance(i, int) for ids in tok._words.values() for i in ids)
+    tok._words.update({f"w{i}": [1] for i in range(CACHE_WORDS - len(tok._words))})
+    tok.encode(" mat")
+    assert len(tok._words) == CACHE_WORDS
+    assert tok.encode(" mat") == tok.explain(" mat")[0].stages[-1]
