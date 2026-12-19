@@ -13,10 +13,11 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 
 ![A live training run on census data: every step on a timeline, the loss falling, and the prediction explained](docs/assets/live-run.jpg)
 
-> 🚧 **Under active development.** Phases 1–5 and the first half of phase 6 are done: two journeys on real
-> data (census tables and handwritten digits), each traced end to end and explained station by station in
-> words and 3D, a flow viewer that replays any run step by step, and an AI assistant whose every step shows in
-> that same viewer. Next comes the third journey (text). Read the
+> 🚧 **Under active development.** Phases 1–6 are done: three journeys on real data (census tables,
+> handwritten digits and children's stories), each traced end to end and explained station by station, a
+> language model opened up so every calculation behind each token is on screen, a flow viewer that replays
+> any run step by step, and an AI assistant whose every step shows in that same viewer. Next comes the
+> playground. Read the
 > [system design](docs/design/2026-12-15-glassbox-design.md) and the [architecture notes](docs/architecture.md).
 
 ## What works today
@@ -40,6 +41,15 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
   from noise into stroke detectors (train it live, or scrub through the reference run), a confusion matrix
   with the mistakes it was surest about, and a pad to draw your own digit and watch it travel through the
   network.
+- **A third journey: how a language model writes** — a tiny transformer written from scratch in NumPy (2
+  layers, 4 attention heads, 168,576 weights, backpropagation by hand) with its own byte-pair tokenizer,
+  trained on 8,000 children's stories from TinyStories. Four stations: the stories; tokens, where any text
+  splits merge by merge; learning, where the writing goes from one repeated word to whole sentences as the
+  held-out loss falls from 6.95 to 2.51; and **the engine**. Type the start of a story and follow each new
+  token through all 16 parts: the embedding, each attention head reading the earlier tokens, 256
+  feed-forward neurons, the score of every one of the 1,024 tokens, and the random draw that picks one. Every
+  number is the model's own, computed on the server and replayed slowly
+  ([ADR 0005](docs/adr/0005-token-engine-ships-trained-weights.md)).
 - **Go deeper** — every station has the math (typeset with KaTeX) and the exact code that runs it, excerpted
   from this repo. A test fails if an excerpt stops matching its file
   ([ADR 0003](docs/adr/0003-narration-in-mdx.md)).
@@ -50,7 +60,7 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
   timeline, replay it on its recorded timing (1×, 4×, 10×, or drag to any moment), or watch it live while it
   runs. Click a step for its timing, input, output and measurements; the step stays in the URL so it can be
   shared.
-- **Ask Glassbox** — `/ask` is an assistant that knows both journeys. While its answer streams in, every step
+- **Ask Glassbox** — `/ask` is an assistant that knows every journey. While its answer streams in, every step
   it takes appears beside the chat: the passages it looked up, each call to Claude with its tokens and cost,
   and each tool it ran on the real trained model (a station's numbers, a run's results, or a price broken into
   parts). Every answer is saved as a run, so it can be replayed in the flow viewer
@@ -66,6 +76,8 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 <img src="docs/assets/journey-train-3d.png" width="490" alt="Station 4 in 3D: training neighbourhoods as dots and the model's predicted surface tilting through them, with an epoch scrubber and live-training controls">
 
 <img src="docs/assets/digits-draw.png" width="300" alt="Station 6 of the digits journey: a 4 drawn on the pad, read by the network as 4, more than 99.9% sure, beside the 28 by 28 image it actually reads">
+
+<img src="docs/assets/token-engine.png" width="700" alt="The token engine: the machine's sixteen parts in four columns beside the selected part, Layer 2 attention, showing how much each of four heads read each earlier token">
 
 <img src="docs/assets/flow-viewer.png" width="490" alt="The flow viewer: a finished run's steps in order, a replay bar, and the evaluate step selected showing its measurements">
 
@@ -102,6 +114,18 @@ Run "Answer: What would a home near San Francisco cost…"   ok   3.7 s
 ├── tool: explain_prediction     tool
 │   └── model.predict            predict    the real model's price, in parts
 └── llm_call 2                   llm        writes the answer · tokens and cost recorded
+```
+
+And the token engine writing eight tokens, each its own span:
+
+```text
+Run "Write: The little dog"                              ok   0.14 s
+├── tokenize                     data     3 tokens
+├── read prompt                  predict  199,552 multiply-adds
+├── token 1                      predict  picked " was" · 14%
+├── token 2                      predict  picked " very" · 23%
+├── …
+└── token 8                      predict  picked " the" · 88%
 ```
 
 ## Run it locally
@@ -170,9 +194,10 @@ glassbox/
 - [x] **Phase 3 — Journey 1 experience:** narration, 3D scenes, live training in 3D, deep-dive panels
 - [x] **Phase 4 — Flow viewer:** inspect any trace, live or replayed
 - [x] **Phase 5 — Ask Glassbox:** AI assistant with every step visible, cost guards, replay mode
-- [ ] **Phase 6 — Journeys 2 & 3**
+- [x] **Phase 6 — Journeys 2 & 3**
   - [x] handwritten digits: a convolutional network in NumPy, six stations, draw your own
-  - [ ] review sentiment (embeddings)
+  - [x] the token engine: a tiny transformer in NumPy, every calculation behind every token (in place of the
+        planned review-sentiment journey)
 - [ ] **Phase 7 — Playground:** train on your own CSV
 - [ ] **Phase 8 — Connected projects:** other apps stream their pipelines in
 - [ ] **Phase 9 — Polish & launch**

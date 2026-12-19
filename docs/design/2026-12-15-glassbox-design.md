@@ -258,6 +258,7 @@ Ask panel (slides in from the right on any page)
 | 1 | Predict house prices | Tabular (open housing dataset) | Linear regression → gradient boosting | Points in 3D with a fitting surface that bends as it trains |
 | 2 | Read handwritten digits | Images (MNIST) | Small CNN (PyTorch) | A digit flowing through layers; feature maps light up |
 | 3 | Is this review positive? | Text (movie reviews) | Embeddings + classifier | Reviews as points in 3D "meaning space", clusters forming |
+| 3 (as built) | How does a language model write? | Text (children's stories) | A tiny transformer and its tokenizer, in NumPy | Every calculation behind each next token, part by part ([design](2026-12-18-token-engine-design.md)) |
 
 **Quality bar for the frontend**
 
@@ -338,7 +339,7 @@ Every day ends with: a merged PR, CI green, preview deployed, and a short note o
 | **3. Journey 1 — the experience** | 12–17 | 6 stations: layout, narration, then 3D scenes one by one, live training view, deep-dive panels |
 | **4. Flow viewer** | 18–20 | Generic trace viewer: live + replay, click a step to inspect it |
 | **5. Ask Glassbox** | 21–26 | Docs indexing + retrieval, tools, streaming chat with live trace, guardrails, replay mode |
-| **6. Journeys 2 & 3** | 27–34 | Digits (CNN) and Reviews (embeddings) journeys |
+| **6. Journeys 2 & 3** | 27–34 | Digits (CNN) and the token engine (a tiny transformer, replacing the planned reviews journey) |
 | **7. Playground** | 35–38 | CSV upload, profiling, training, walkthrough on your own data |
 | **8. Connected projects** | 39–42 | Manifest, `glassbox-trace` SDK, ingest endpoint, first integration |
 | **9. Polish & launch** | 43–47 | Performance, accessibility, end-to-end tests, `/how-it-works`, README + demo video, portfolio site, launch post |
@@ -354,7 +355,8 @@ demo; running cost ≤ $20/month.
 
 1. Name **Glassbox**.
 2. Assistant defaults to **Claude Sonnet 5.5** for cost; Opus 5.5 available as a switch.
-3. The three journeys: house prices, handwritten digits, review sentiment.
+3. The three journeys: house prices, handwritten digits, review sentiment. (Changed 2026-12-18: the
+   third journey is the token engine instead, at the owner's request.)
 4. Hosting: Vercel + Render/Fly.io + Neon + Upstash + R2 (mostly free tiers).
 5. No login in v1.
 6. Retrieval uses a free open-source embedding model instead of a paid embedding service.
