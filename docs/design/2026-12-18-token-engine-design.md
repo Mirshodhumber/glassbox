@@ -72,8 +72,9 @@ the large ones.
 ## The model
 
 **Tokenizer: byte-level byte-pair encoding (BPE), 1,024 tokens.** The base is the 256 possible bytes,
-so any text a visitor types can be encoded, including emoji. 768 merges are learned from the stories:
-the most frequent pair of neighbouring tokens is merged into a new token, again and again. Words are
+so any text a visitor types can be encoded, including emoji. 767 merges are learned from the stories:
+the most frequent pair of neighbouring tokens is merged into a new token, again and again. One more
+token marks the end of a story. Words are
 split off with their leading space (as GPT-2 does), so `" happy"` and `"happy"` can be different
 tokens. The station shows the merges each word went through.
 
@@ -123,9 +124,9 @@ two give identical probabilities.
 
 **Endpoint:** `POST /api/v1/predict/next-tokens` with `text` (1–200 characters), `max_new_tokens`
 (1–40), `temperature` (0 to 1.5; 0 always takes the top token) and an optional `seed`. It returns
-every step. Each request is recorded as a run with a span for tokenizing and one per new token, each
-with child spans for embedding, each layer's attention and feed-forward, the output and the pick, so
-it also appears in the run viewer. Numbers are rounded to 4 decimals to keep the response small.
+every step. Each request is recorded as a run with a span for tokenizing and one per new token, carrying
+each part's time and multiply-adds, so it also appears in the run viewer. (One span per part would
+mean hundreds of database writes per request.) Numbers are rounded to 4 decimals to keep the response small.
 
 ## Journey 3: "How a language model writes"
 
