@@ -33,7 +33,7 @@ export function LmEngineView({
     data.example.prompt.map((t) => t.text).join(""),
   );
   const [temperature, setTemperature] = useState(data.example.temperature);
-  const [count, setCount] = useState(12);
+  const [count, setCount] = useState(Math.max(1, data.example.steps.length));
   const [speed, setSpeed] = useState<Speed>("normal");
   const playback = useEnginePlayback(run, SPEEDS[speed]);
 

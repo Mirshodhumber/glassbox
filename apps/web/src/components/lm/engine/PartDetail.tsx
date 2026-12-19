@@ -132,7 +132,7 @@ export function PartDetail({ run, step: stepIndex, part: partIndex }: Props) {
   } else if (kind === "attention" && part.vector) {
     body = (
       <>
-        <p className="text-[11px] text-zinc-400">How much each head read each token so far (percent; each row adds up to 100):</p>
+        <p className="text-[11px] text-zinc-400">How much each head read each token so far, in percent. Each row adds up to 100; shares under 10 are left blank (hover a cell for its exact share).</p>
         {part.heads && <Heads heads={part.heads} tokens={tokens} />}
         <Strip label="Out: what attention adds to the stream" values={part.vector} />
       </>
