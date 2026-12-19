@@ -192,9 +192,9 @@ TOOLS: dict[str, Tool] = {
     for t in (
         Tool(
             "search_docs",
-            "Search Glassbox's own explanations of both journeys, house prices and handwritten "
-            "digits (every station, its math and code). Use it when the passages given with the "
-            "question don't cover it.",
+            "Search Glassbox's own explanations of its three journeys: house prices, handwritten "
+            "digits and the tiny language model (every station, its math and code). Use it when "
+            "the passages given with the question don't cover it.",
             SearchDocsInput,
             _search_docs,
         ),

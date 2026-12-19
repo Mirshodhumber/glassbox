@@ -376,5 +376,131 @@
     "station": "predict",
     "title": "Prediction · The code",
     "text": "def explain(self, row: dict[str, float]) -> Explanation:\n        values = np.array([row[f] for f in self.features], dtype=np.float64)\n        scaled = (values - self.scaler.mean) / self.scaler.std\n        parts = self.weights * scaled * self.y_std\n        contributions = {f: float(p) for f, p in zip(self.features, parts, strict=True)}\n        return Explanation(\n            price=self.baseline + float(parts.sum()),\n            baseline=self.baseline,\n            contributions=contributions,\n        )"
+  },
+  {
+    "id": "language-model/stories#overview",
+    "journey": "language-model",
+    "station": "stories",
+    "title": "The stories",
+    "text": "A language model learns one thing: given the text so far, what comes next? Everything it knows\nabout words, grammar and stories comes from the text it practises on.\n\nThis model practises on 8,000 short stories from TinyStories, a collection written by GPT-4 using\nonly words a young child would know. Simple language is the point: a model this small, with 168,576\nweights where chatbots have billions, can still learn to write a sentence that holds together.\n\nBefore training starts, every 20th story is set aside: 400 held-out stories the model never\nlearns from. Testing on them later shows whether it learned the language or just memorised the\nstories it saw."
+  },
+  {
+    "id": "language-model/stories#look-for",
+    "journey": "language-model",
+    "station": "stories",
+    "title": "The stories · What to look for",
+    "text": "- The stories repeat the same few names, words and shapes: \"Once upon a time\", Lily, a park, a lesson.\n- The most common tokens are tiny: a full stop, \"the\", \"and\", \"was\". A model learns those first.\n- The stories hold about 6.4 million characters, but only about 2 million tokens: the next station shows why."
+  },
+  {
+    "id": "language-model/stories#held-out-by-position",
+    "journey": "language-model",
+    "station": "stories",
+    "title": "The stories · Held out by position",
+    "text": "Story $$i$$ goes to the held-out set when $$i \\bmod 20 = 19$$, so exactly one story in twenty is kept\nback, spread evenly through the collection, and the split never changes between runs."
+  },
+  {
+    "id": "language-model/stories#the-code",
+    "journey": "language-model",
+    "station": "stories",
+    "title": "The stories · The code",
+    "text": "How the stories are loaded and split, exactly as the model and this page use them:\n\ndef load_stories() -> Stories:\n    text = gzip.decompress(DATA_FILE.read_bytes()).decode(\"utf-8\")\n    stories = [s.strip() for s in text.split(SEPARATOR) if s.strip()]\n    held_out = {i for i in range(len(stories)) if i % VALIDATION_EVERY == VALIDATION_EVERY - 1}\n    return Stories(\n        train=tuple(s for i, s in enumerate(stories) if i not in held_out),\n        validation=tuple(s for i, s in enumerate(stories) if i in held_out),\n    )"
+  },
+  {
+    "id": "language-model/tokens#overview",
+    "journey": "language-model",
+    "station": "tokens",
+    "title": "Tokens",
+    "text": "A model can't read letters. It reads numbers, so text has to become a list of numbers first. Each\nnumber stands for a token: a piece of text the model knows.\n\nThe pieces aren't chosen by hand. The tokenizer starts with the 256 possible bytes, so any text\ncan be written down, even emoji. Then it reads the stories and finds the pair of neighbouring\npieces that appears most often, say \"t\" followed by \"he\", and makes that pair a new piece. It does\nthis 767 times. Common words end up as one token each; rare words are spelled from smaller\npieces. A space belongs to the word after it, so \" upon\" (with its space) is one token.\n\nThat's why the stories' 6.4 million characters become only about 2 million tokens: on average a\ntoken holds about three letters. Type anything above and watch it split."
+  },
+  {
+    "id": "language-model/tokens#look-for",
+    "journey": "language-model",
+    "station": "tokens",
+    "title": "Tokens · What to look for",
+    "text": "- Common words are one token: \" named\", \" found\", \" shiny\". Names it rarely saw, like \"Zib\", fall apart into letters.\n- The first merges are tiny and frequent: \" t\", \"he\", \" a\", \" s\", \" w\", then \" the\". Whole words come later.\n- Each word's merges run in the order they were learned, not left to right."
+  },
+  {
+    "id": "language-model/tokens#byte-pair-encoding",
+    "journey": "language-model",
+    "station": "tokens",
+    "title": "Tokens · Byte-pair encoding",
+    "text": "Write a word as bytes $$s_1 s_2 \\dots s_n$$. Every learned merge has a rank $$r$$: its place in the\norder it was learned. Encoding repeats one step: among the neighbouring pairs in the word, find the\none with the lowest rank and replace it with its merged token,\n\n$$\n(s_i, s_{i+1}) \\;\\to\\; 256 + r(s_i, s_{i+1}),\n$$\n\nuntil no pair in the word has a rank. Training chose those ranks by frequency: merge number $$r$$\nwas the most common pair in the stories after the first $$r$$ merges were made."
+  },
+  {
+    "id": "language-model/tokens#the-code",
+    "journey": "language-model",
+    "station": "tokens",
+    "title": "Tokens · The code",
+    "text": "How one word is split, keeping every stage this page shows:\n\n        symbols = list(word.encode(\"utf-8\"))\n        stages = [symbols]\n        while len(symbols) > 1:\n            pairs = set(itertools.pairwise(symbols))\n            best = min(pairs, key=lambda p: self.ranks.get(p, len(self.ranks)))\n            if best not in self.ranks:\n                break\n            symbols = _merge(symbols, best, BYTES + self.ranks[best])\n            stages.append(symbols)"
+  },
+  {
+    "id": "language-model/learning#overview",
+    "journey": "language-model",
+    "station": "learning",
+    "title": "Learning",
+    "text": "At first all 168,576 weights are small random numbers, so the model knows nothing: it gives every\none of the 1,024 tokens about the same chance. Its loss, how surprised it is by the real\nnext token, starts at about 6.95, close to the 6.93 that guessing evenly scores.\n\nTraining is one step repeated. Take 32 random windows of 65 tokens from the stories. At every\nposition the model predicts the next token, 2,048 guesses at once. The loss measures how wrong they\nwere, backpropagation works out how each weight should move to make them less wrong, and the\nAdam optimiser moves every weight a little that way. Then the next batch.\n\nAfter 6,000 steps the model has made about 12 million guesses, reading every story about six times.\nScrub through it: first it learns that stories are full of \"the\" and full stops, then words, then\n\"Once upon a time, there was a little girl named Lily.\""
+  },
+  {
+    "id": "language-model/learning#look-for",
+    "journey": "language-model",
+    "station": "learning",
+    "title": "Learning · What to look for",
+    "text": "- The loss falls steeply in the first few hundred steps, then slowly: the easy patterns come first.\n- The two losses stay close. If the held-out loss rose while training loss fell, it would be memorising.\n- Before training it repeats the last word. The odds are nearly even, but with random weights each token's numbers sit closest to its own row in the token table, so that row wins by a hair.\n- By the end it writes whole sentences, though not always sensible ones."
+  },
+  {
+    "id": "language-model/learning#the-loss",
+    "journey": "language-model",
+    "station": "learning",
+    "title": "Learning · The loss",
+    "text": "For a window of $$T$$ tokens, the model gives a probability $$p_\\theta(x_{t+1} \\mid x_{\\le t})$$ to the\nreal next token at every position. The cross-entropy loss is the average surprise:\n\n$$\nL = -\\frac{1}{T} \\sum_{t=1}^{T} \\log p_\\theta(x_{t+1} \\mid x_{\\le t})\n$$\n\nGuessing all 1,024 tokens evenly gives $$\\log 1024 \\approx 6.93$$."
+  },
+  {
+    "id": "language-model/learning#the-step",
+    "journey": "language-model",
+    "station": "learning",
+    "title": "Learning · The step",
+    "text": "Adam keeps a running average of each weight's gradient, $$m$$, and of its square, $$v$$, and moves\nthe weight by their ratio, so noisy weights take smaller steps. The learning rate $$\\eta$$ warms up\nfor 100 steps, then falls along a cosine curve:\n\n$$\nw \\leftarrow w - \\eta \\, \\frac{\\hat m}{\\sqrt{\\hat v} + \\epsilon}\n$$"
+  },
+  {
+    "id": "language-model/learning#the-code",
+    "journey": "language-model",
+    "station": "learning",
+    "title": "Learning · The code",
+    "text": "One training step, exactly as it ran:\n\n    for step in range(1, s.steps + 1):\n        starts = rng.integers(0, len(train_tokens) - cfg.context - 1, s.batch)\n        loss, grads = loss_and_grads(params, cfg, _windows(train_tokens, cfg, starts))\n        opt.step(grads, learning_rate(step - 1, s))\n        recent.append(loss)"
+  },
+  {
+    "id": "language-model/engine#overview",
+    "journey": "language-model",
+    "station": "engine",
+    "title": "The engine",
+    "text": "This is the engine with its cover off. Type the start of a story, press Run, and follow one token\nat a time through every part, until the next token comes out.\n\nEach token travels as a list of 64 numbers, drawn as a strip of colour: violet for positive,\ncyan for negative. Its journey has sixteen parts:\n\n1. Embed: look up the token's row in the token table and add the row for its position.\n2. Two layers, each with the same four steps. Normalise the numbers. Attention: four\n   heads look back at every earlier token and decide which matter now. Add what they found.\n   Normalise again. Feed-forward: 256 neurons work on what attention gathered. Add that too.\n3. Score every one of the 1,024 tokens against the final numbers, turn the scores into\n   probabilities, and pick one.\n\nThe picked token joins the text, and the whole journey runs again for the next one. On the server a\ntoken takes about a millisecond; here it's slowed down so you can follow it.\n\nTemperature decides how the pick is made. At 0 the engine always takes the most likely token.\nHigher values flatten the odds, so less likely tokens get picked more often: more surprising, and\nmore often wrong."
+  },
+  {
+    "id": "language-model/engine#look-for",
+    "journey": "language-model",
+    "station": "engine",
+    "title": "The engine · What to look for",
+    "text": "- In attention, watch which earlier tokens each head reads. Some heads stay on the token itself; others look back at names or the start.\n- Each \"add\" step outlines the numbers that changed most: the stream keeps everything and builds on it.\n- Run the same prompt at temperature 0 and at 1.2. At 0 it writes the same story every time."
+  },
+  {
+    "id": "language-model/engine#attention",
+    "journey": "language-model",
+    "station": "engine",
+    "title": "The engine · Attention",
+    "text": "For the current token, each head $$h$$ makes a query $$q_h$$, and every token so far (this one\nincluded) has a key $$k_{h,i}$$ and a value $$v_{h,i}$$, each 16 numbers. The head's weights are a\nsoftmax over the scaled dot products, and its output mixes the values by those weights:\n\n$$\nw_{h,i} = \\operatorname{softmax}_i\\!\\left(\\frac{q_h \\cdot k_{h,i}}{\\sqrt{16}}\\right), \\qquad\no_h = \\sum_i w_{h,i}\\, v_{h,i}\n$$\n\nThe four heads' outputs join into 64 numbers and pass through one more weight matrix, $$W_O$$.\nKeys and values are kept for every earlier token, so each new token only computes its own."
+  },
+  {
+    "id": "language-model/engine#picking",
+    "journey": "language-model",
+    "station": "engine",
+    "title": "The engine · Picking",
+    "text": "Scores become probabilities by a softmax, after dividing by the temperature $$T$$:\n\n$$\np_t = \\frac{e^{\\,z_t / T}}{\\sum_j e^{\\,z_j / T}}\n$$"
+  },
+  {
+    "id": "language-model/engine#the-code",
+    "journey": "language-model",
+    "station": "engine",
+    "title": "The engine · The code",
+    "text": "One head-by-head attention step, exactly as the engine runs it:\n\n        q = (h1 @ params[p + \"wq\"]).reshape(cfg.heads, cfg.head_size)\n        k = (h1 @ params[p + \"wk\"]).reshape(cfg.heads, 1, cfg.head_size)\n        v = (h1 @ params[p + \"wv\"]).reshape(cfg.heads, 1, cfg.head_size)\n        memory.keys[i] = np.concatenate([memory.keys[i], k], axis=1)\n        memory.values[i] = np.concatenate([memory.values[i], v], axis=1)\n        scores = np.einsum(\"hs,hns->hn\", q, memory.keys[i]) * scale\n        weights = np.exp(scores - scores.max(-1, keepdims=True))\n        weights /= weights.sum(-1, keepdims=True)\n        mixed = np.einsum(\"hn,hns->hs\", weights, memory.values[i]).reshape(cfg.width)\n        attended = mixed @ params[p + \"wo\"]"
   }
 ]
