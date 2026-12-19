@@ -39,6 +39,12 @@ export function stepSummary(span: Span): string | null {
   if (isNumber(a.chunks)) return `${count(a.chunks)} passage${a.chunks === 1 ? "" : "s"}`;
   if (isNumber(a.input_tokens) && isNumber(a.output_tokens)) return `${count(a.input_tokens)} → ${count(a.output_tokens)} tokens`;
   if (isNumber(a.price)) return formatMoney(a.price);
+  // A language model writing: which token it picked, and the chance it gave that token.
+  if (typeof a.picked === "string" && isNumber(a.probability)) {
+    const chance = a.probability < 0.01 ? "<1%" : `${Math.round(a.probability * 100)}%`;
+    return `picked ${JSON.stringify(a.picked)} · ${chance}`;
+  }
+  if (isNumber(a.multiply_adds)) return `${count(a.multiply_adds)} multiply-adds`;
   const first = Object.entries(a).find(([, v]) => isNumber(v));
   return first ? `${first[0]} ${formatNumber(first[1] as number)}` : null;
 }
@@ -69,6 +75,11 @@ export function resultSummary(result: Run["result"] | undefined): string | null 
     const parts = [`${calls} model call${calls === 1 ? "" : "s"}`, tools ? `${tools} tool${tools === 1 ? "" : "s"}` : "no tools"];
     if (isNumber(result.cost_usd)) parts.push(formatCost(result.cost_usd));
     return parts.join(" · ");
+  }
+  // A language model's writing: how many tokens, how long it took, and whether it chose to stop.
+  if (typeof result.text === "string" && isNumber(result.tokens) && isNumber(result.compute_ms)) {
+    const wrote = `Wrote ${count(result.tokens)} token${result.tokens === 1 ? "" : "s"} in ${Math.round(result.compute_ms)} ms`;
+    return result.stopped === "end_of_story" ? `${wrote} · ended the story` : wrote;
   }
   if (result.diverged === true) {
     return isNumber(result.epochs_completed) ? `Diverged at epoch ${result.epochs_completed}` : "Diverged";

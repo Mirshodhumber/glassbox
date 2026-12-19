@@ -98,3 +98,16 @@ describe("digits runs", () => {
     expect(resultSummary({ accuracy: 0.1, stuck: true })).toBe("Stuck at guessing · accuracy 10.0%");
   });
 });
+
+describe("language-model runs", () => {
+  it("says which token each step picked and how likely it was", () => {
+    expect(stepSummary(withAttrs({ token_in: " dog", picked: " was", probability: 0.2142, multiply_adds: 168448 }))).toBe('picked " was" · 21%');
+    expect(stepSummary(withAttrs({ token_in: ".", picked: "\n", probability: 0.004, multiply_adds: 168448 }))).toBe('picked "\\n" · <1%');
+    expect(stepSummary(withAttrs({ multiply_adds: 199552 }))).toBe("199,552 multiply-adds");
+  });
+
+  it("summarises what a run wrote", () => {
+    expect(resultSummary({ text: " was very happy.", tokens: 8, stopped: "length", compute_ms: 21.4 })).toBe("Wrote 8 tokens in 21 ms");
+    expect(resultSummary({ text: " The end.", tokens: 3, stopped: "end_of_story", compute_ms: 9 })).toBe("Wrote 3 tokens in 9 ms · ended the story");
+  });
+});

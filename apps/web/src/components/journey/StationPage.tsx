@@ -14,6 +14,10 @@ import { DigitsLearningView } from "./digits/DigitsLearningView";
 import { DigitsNetworkView } from "./digits/DigitsNetworkView";
 import { DigitsPixelsView } from "./digits/DigitsPixelsView";
 import { DigitsTestingView } from "./digits/DigitsTestingView";
+import { LmEngineView } from "./lm/LmEngineView";
+import { LmLearningView } from "./lm/LmLearningView";
+import { LmStoriesView } from "./lm/LmStoriesView";
+import { LmTokensView } from "./lm/LmTokensView";
 import { StationLayout } from "./StationLayout";
 import { CleanView } from "./stations/CleanView";
 import { DataView } from "./stations/DataView";
@@ -48,6 +52,14 @@ function StationBody({ data, narration }: { data: StationData; narration: ReactN
       return <DigitsTestingView data={data} narration={narration} />;
     case "digits_predict":
       return <DigitsDrawView data={data} narration={narration} />;
+    case "lm_stories":
+      return <LmStoriesView data={data} narration={narration} />;
+    case "lm_tokens":
+      return <LmTokensView data={data} narration={narration} />;
+    case "lm_learning":
+      return <LmLearningView data={data} narration={narration} />;
+    case "lm_engine":
+      return <LmEngineView data={data} narration={narration} />;
   }
 }
 

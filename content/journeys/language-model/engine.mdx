@@ -1,0 +1,70 @@
+This is the engine with its cover off. Type the start of a story, press **Run**, and follow one token
+at a time through every part, until the next token comes out.
+
+Each token travels as a list of **64 numbers**, drawn as a strip of colour: violet for positive,
+cyan for negative. Its journey has sixteen parts:
+
+1. **Embed**: look up the token's row in the token table and add the row for its position.
+2. **Two layers**, each with the same four steps. **Normalise** the numbers. **Attention**: four
+   heads look back at every earlier token and decide which matter now. Add what they found.
+   Normalise again. **Feed-forward**: 256 neurons work on what attention gathered. Add that too.
+3. **Score** every one of the 1,024 tokens against the final numbers, turn the scores into
+   probabilities, and **pick** one.
+
+The picked token joins the text, and the whole journey runs again for the next one. On the server a
+token takes about a millisecond; here it's slowed down so you can follow it.
+
+**Temperature** decides how the pick is made. At 0 the engine always takes the most likely token.
+Higher values flatten the odds, so less likely tokens get picked more often: more surprising, and
+more often wrong.
+
+<LookFor>
+
+- In attention, watch which earlier tokens each head reads. Some heads stay on the token itself; others look back at names or the start.
+- Each "add" step outlines the numbers that changed most: the stream keeps everything and builds on it.
+- Run the same prompt at temperature 0 and at 1.2. At 0 it writes the same story every time.
+
+</LookFor>
+
+<GoDeeper>
+
+### Attention
+
+For the current token, each head $$h$$ makes a query $$q_h$$, and every token so far (this one
+included) has a key $$k_{h,i}$$ and a value $$v_{h,i}$$, each 16 numbers. The head's weights are a
+softmax over the scaled dot products, and its output mixes the values by those weights:
+
+$$
+w_{h,i} = \operatorname{softmax}_i\!\left(\frac{q_h \cdot k_{h,i}}{\sqrt{16}}\right), \qquad
+o_h = \sum_i w_{h,i}\, v_{h,i}
+$$
+
+The four heads' outputs join into 64 numbers and pass through one more weight matrix, $$W_O$$.
+Keys and values are kept for every earlier token, so each new token only computes its own.
+
+### Picking
+
+Scores become probabilities by a softmax, after dividing by the temperature $$T$$:
+
+$$
+p_t = \frac{e^{\,z_t / T}}{\sum_j e^{\,z_j / T}}
+$$
+
+### The code
+
+One head-by-head attention step, exactly as the engine runs it:
+
+```python title="apps/api/src/glassbox_api/journeys/language_model/engine.py"
+        q = (h1 @ params[p + "wq"]).reshape(cfg.heads, cfg.head_size)
+        k = (h1 @ params[p + "wk"]).reshape(cfg.heads, 1, cfg.head_size)
+        v = (h1 @ params[p + "wv"]).reshape(cfg.heads, 1, cfg.head_size)
+        memory.keys[i] = np.concatenate([memory.keys[i], k], axis=1)
+        memory.values[i] = np.concatenate([memory.values[i], v], axis=1)
+        scores = np.einsum("hs,hns->hn", q, memory.keys[i]) * scale
+        weights = np.exp(scores - scores.max(-1, keepdims=True))
+        weights /= weights.sum(-1, keepdims=True)
+        mixed = np.einsum("hn,hns->hs", weights, memory.values[i]).reshape(cfg.width)
+        attended = mixed @ params[p + "wo"]
+```
+
+</GoDeeper>

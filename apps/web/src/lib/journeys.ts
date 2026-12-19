@@ -6,6 +6,7 @@ import { api } from "./api";
 export const JOURNEYS: Record<string, readonly string[]> = {
   "house-prices": ["data", "clean", "features", "train", "evaluate", "predict"],
   digits: ["data", "prepare", "network", "train", "evaluate", "predict"],
+  "language-model": ["stories", "tokens", "learning", "engine"],
 };
 
 /** Each station's title, in station order, for tab titles before the API answers. Checked against the API in tests. */
@@ -25,6 +26,12 @@ export const STATION_TITLES: Record<string, Record<string, string>> = {
     train: "Learning",
     evaluate: "Testing",
     predict: "Your digit",
+  },
+  "language-model": {
+    stories: "The stories",
+    tokens: "Tokens",
+    learning: "Learning",
+    engine: "The engine",
   },
 };
 
@@ -53,6 +60,12 @@ export const JOURNEY_META: Record<string, JourneyMeta> = {
     title: "Read handwritten digits",
     blurb: "Watch a small convolutional network learn to read handwriting, then draw a digit and follow it through every layer.",
     kind: "Images · convolutional network",
+  },
+  "language-model": {
+    number: 3,
+    title: "How a language model writes",
+    blurb: "Open up a tiny transformer trained on children's stories and follow every calculation that picks the next word.",
+    kind: "Text · tiny transformer",
   },
 };
 
