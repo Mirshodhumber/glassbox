@@ -159,6 +159,114 @@ def _since(clock: int) -> float:
     return (time.perf_counter_ns() - clock) / 1e6
 
 
+class Writer:
+    """Writes one token per call to ``next_step``, so a caller can record each token as it goes.
+
+    ``Writer(...)`` tokenizes the text; ``read_prompt()`` runs the prompt through the model to fill
+    its memory; each ``next_step()`` writes one token and returns its ``Step``, or ``None`` when the
+    writing is finished. ``result()`` gathers everything into a ``Generation``.
+    """
+
+    def __init__(
+        self,
+        params: Params,
+        cfg: Config,
+        tok: Tokenizer,
+        text: str,
+        max_new_tokens: int,
+        temperature: float,
+        seed: int | None,
+    ) -> None:
+        clock = time.perf_counter_ns()
+        if not 1 <= max_new_tokens < cfg.context:
+            raise ValueError(f"max_new_tokens must be between 1 and {cfg.context - 1}")
+        encoded = tok.encode(text)
+        if not encoded:
+            raise ValueError("the text has no tokens")
+        self.params, self.cfg, self.tok = params, cfg, tok
+        self.max_new_tokens, self.temperature = max_new_tokens, temperature
+        self.prompt = encoded[-(cfg.context - max_new_tokens) :]
+        self.truncated = len(self.prompt) < len(encoded)
+        self.steps: list[Step] = []
+        self.stopped: Literal["length", "end_of_story"] = "length"
+        self.prefill_multiply_adds = 0
+        self._rng = np.random.default_rng(seed)
+        self._memory = _Memory(cfg)
+        self._token, self._position = self.prompt[-1], len(self.prompt) - 1
+        self._finished = False
+        self._ms = _since(clock)
+
+    def read_prompt(self) -> int:
+        """Run every prompt token but the last through the model; returns the multiply-adds."""
+        clock = time.perf_counter_ns()
+        layer_keys = part_keys(self.cfg)[:-3]  # embed and the layers; no final norm, scores, pick
+        for position, token in enumerate(self.prompt[:-1]):
+            _run_token(self.params, self.cfg, token, position, self._memory, record=False)
+            self.prefill_multiply_adds += sum(
+                multiply_adds(self.cfg, key, position + 1) for key in layer_keys
+            )
+        self._ms += _since(clock)
+        return self.prefill_multiply_adds
+
+    def next_step(self) -> Step | None:
+        if self._finished:
+            return None
+        started = time.perf_counter_ns()
+        params, cfg = self.params, self.cfg
+        position, token = self._position, self._token
+        n = position + 1
+        x, parts = _run_token(params, cfg, token, position, self._memory, record=True)
+        clock = time.perf_counter_ns()
+        xf = layer_norm(x, params["lnf_g"], params["lnf_b"])
+        parts.append(Part("final_norm", xf, multiply_adds(cfg, "final_norm", n), _since(clock)))
+        clock = time.perf_counter_ns()
+        logits = (params["tok_emb"] @ xf).astype(np.float64)
+        parts.append(Part("scores", None, multiply_adds(cfg, "scores", n), _since(clock)))
+
+        clock = time.perf_counter_ns()
+        scaled = logits / self.temperature if self.temperature > 0 else logits
+        probs = np.exp(scaled - scaled.max())
+        probs /= probs.sum()
+        order = np.argsort(-probs, kind="stable")
+        draw: float | None = None
+        if self.temperature > 0:
+            draw = float(self._rng.random())
+            index = int(np.searchsorted(np.cumsum(probs[order]), draw, side="right"))
+            choice = int(order[min(index, len(order) - 1)])
+        else:
+            choice = int(order[0])
+        parts.append(Part("pick", None, multiply_adds(cfg, "pick", n), _since(clock)))
+
+        step = Step(
+            position=position,
+            token_in=token,
+            parts=parts,
+            top=[Candidate(int(i), float(logits[i]), float(probs[i])) for i in order[:TOP]],
+            picked=Candidate(choice, float(logits[choice]), float(probs[choice])),
+            draw=draw,
+            multiply_adds=sum(p.multiply_adds for p in parts),
+        )
+        self.steps.append(step)
+        if choice == self.tok.end_id:
+            self.stopped = "end_of_story"
+            self._finished = True
+        elif len(self.steps) == self.max_new_tokens:
+            self._finished = True
+        self._token, self._position = choice, position + 1
+        self._ms += _since(started)
+        return step
+
+    def result(self) -> Generation:
+        return Generation(
+            prompt=self.prompt,
+            truncated=self.truncated,
+            steps=self.steps,
+            stopped=self.stopped,
+            prefill_multiply_adds=self.prefill_multiply_adds,
+            compute_ms=self._ms,
+        )
+
+
 def generate(
     params: Params,
     cfg: Config,
@@ -168,71 +276,8 @@ def generate(
     temperature: float,
     seed: int | None,
 ) -> Generation:
-    started = time.perf_counter_ns()
-    encoded = tok.encode(text)
-    if not encoded:
-        raise ValueError("the text has no tokens")
-    if not 1 <= max_new_tokens < cfg.context:
-        raise ValueError(f"max_new_tokens must be between 1 and {cfg.context - 1}")
-    keep = cfg.context - max_new_tokens
-    prompt = encoded[-keep:]
-    rng = np.random.default_rng(seed)
-    memory = _Memory(cfg)
-
-    prefill = 0
-    for position, token in enumerate(prompt[:-1]):
-        _run_token(params, cfg, token, position, memory, record=False)
-        layer_keys = part_keys(cfg)[:-3]  # embed and the layers; no final norm, scores or pick
-        prefill += sum(multiply_adds(cfg, key, position + 1) for key in layer_keys)
-
-    steps: list[Step] = []
-    stopped: Literal["length", "end_of_story"] = "length"
-    token, position = prompt[-1], len(prompt) - 1
-    for _ in range(max_new_tokens):
-        x, parts = _run_token(params, cfg, token, position, memory, record=True)
-        n = position + 1
-        clock = time.perf_counter_ns()
-        xf = layer_norm(x, params["lnf_g"], params["lnf_b"])
-        parts.append(Part("final_norm", xf, multiply_adds(cfg, "final_norm", n), _since(clock)))
-        clock = time.perf_counter_ns()
-        logits = (params["tok_emb"] @ xf).astype(np.float64)
-        parts.append(Part("scores", None, multiply_adds(cfg, "scores", n), _since(clock)))
-
-        clock = time.perf_counter_ns()
-        scaled = logits / temperature if temperature > 0 else logits
-        probs = np.exp(scaled - scaled.max())
-        probs /= probs.sum()
-        order = np.argsort(-probs, kind="stable")
-        draw: float | None = None
-        if temperature > 0:
-            draw = float(rng.random())
-            index = int(np.searchsorted(np.cumsum(probs[order]), draw, side="right"))
-            choice = int(order[min(index, len(order) - 1)])
-        else:
-            choice = int(order[0])
-        parts.append(Part("pick", None, multiply_adds(cfg, "pick", n), _since(clock)))
-        top = [Candidate(int(i), float(logits[i]), float(probs[i])) for i in order[:TOP]]
-        steps.append(
-            Step(
-                position=position,
-                token_in=token,
-                parts=parts,
-                top=top,
-                picked=Candidate(choice, float(logits[choice]), float(probs[choice])),
-                draw=draw,
-                multiply_adds=sum(p.multiply_adds for p in parts),
-            )
-        )
-        if choice == tok.end_id:
-            stopped = "end_of_story"
-            break
-        token, position = choice, position + 1
-
-    return Generation(
-        prompt=prompt,
-        truncated=len(prompt) < len(encoded),
-        steps=steps,
-        stopped=stopped,
-        prefill_multiply_adds=prefill,
-        compute_ms=_since(started),
-    )
+    writer = Writer(params, cfg, tok, text, max_new_tokens, temperature, seed)
+    writer.read_prompt()
+    while writer.next_step() is not None:
+        pass
+    return writer.result()

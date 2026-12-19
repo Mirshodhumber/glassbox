@@ -4,7 +4,12 @@ from typing import NamedTuple
 import numpy as np
 import pytest
 
-from glassbox_api.journeys.language_model.engine import PART_KEYS, generate, multiply_adds
+from glassbox_api.journeys.language_model.engine import (
+    PART_KEYS,
+    Writer,
+    generate,
+    multiply_adds,
+)
 from glassbox_api.journeys.language_model.model import (
     Adam,
     Config,
@@ -125,3 +130,13 @@ def test_prefill_counts_the_prompt_tokens_before_the_last() -> None:
         for pos in range(len(g.prompt) - 1)
     ]
     assert len(g.prompt) > 1 and g.prefill_multiply_adds == sum(per_token)
+
+
+def test_writer_hands_out_one_step_at_a_time() -> None:
+    m = lm()
+    w = Writer(*m, "the cat", 3, 0, seed=0)
+    assert w.read_prompt() == w.prefill_multiply_adds > 0
+    steps = [w.next_step(), w.next_step(), w.next_step()]
+    assert all(s is not None for s in steps) and w.next_step() is None
+    assert [s.picked.id for s in w.result().steps] == [s.picked.id for s in steps if s]
+    assert w.result().compute_ms > 0
