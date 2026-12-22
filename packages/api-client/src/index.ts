@@ -42,6 +42,15 @@ export type DigitsEvaluateStation = Schemas["DigitsEvaluateStation"];
 export type Mistake = Schemas["Mistake"];
 export type DigitsPredictStation = Schemas["DigitsPredictStation"];
 export type Layer = Schemas["Layer"];
+export type TokenPiece = Schemas["TokenPiece"];
+export type TokenizeResult = Schemas["TokenizeResult"];
+export type EnginePartOut = Schemas["EnginePartOut"];
+export type EngineStepOut = Schemas["EngineStepOut"];
+export type EngineRun = Schemas["EngineRun"];
+export type LmStoriesStation = Schemas["LmStoriesStation"];
+export type LmTokensStation = Schemas["LmTokensStation"];
+export type LmLearningStation = Schemas["LmLearningStation"];
+export type LmEngineStation = Schemas["LmEngineStation"];
 export type StationData =
   | DataStation
   | CleanStation
@@ -54,11 +63,17 @@ export type StationData =
   | DigitsNetworkStation
   | DigitsTrainStation
   | DigitsEvaluateStation
-  | DigitsPredictStation;
+  | DigitsPredictStation
+  | LmStoriesStation
+  | LmTokensStation
+  | LmLearningStation
+  | LmEngineStation;
 export type HousePriceInput = Schemas["HousePriceInput"];
 export type Prediction = Schemas["Prediction"];
 export type DigitInput = Schemas["DigitInput"];
 export type DigitPrediction = Schemas["DigitPrediction"];
+export type NextTokensInput = Schemas["NextTokensInput"];
+export type TokenizeInput = Schemas["TokenizeInput"];
 export type AssistantStatus = Schemas["AssistantStatus"];
 export type AssistantMode = AssistantStatus["mode"];
 export type ShowcaseItem = Schemas["ShowcaseItem"];

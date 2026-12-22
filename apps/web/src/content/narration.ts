@@ -23,6 +23,12 @@ const NARRATION: Record<string, Record<string, Loader>> = {
     evaluate: () => import("../../../../content/journeys/digits/evaluate.mdx"),
     predict: () => import("../../../../content/journeys/digits/predict.mdx"),
   },
+  "language-model": {
+    stories: () => import("../../../../content/journeys/language-model/stories.mdx"),
+    tokens: () => import("../../../../content/journeys/language-model/tokens.mdx"),
+    learning: () => import("../../../../content/journeys/language-model/learning.mdx"),
+    engine: () => import("../../../../content/journeys/language-model/engine.mdx"),
+  },
 };
 
 export function hasNarration(slug: string, station: string): boolean {

@@ -1,6 +1,34 @@
 {
   "components": {
     "schemas": {
+      "ArchitecturePart": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "shape": {
+            "title": "Shape",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "weights": {
+            "title": "Weights",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "shape",
+          "weights"
+        ],
+        "title": "ArchitecturePart",
+        "type": "object"
+      },
       "AssistantStatus": {
         "properties": {
           "max_question_chars": {
@@ -59,6 +87,36 @@
         "title": "AssistantStatus",
         "type": "object"
       },
+      "CandidateOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "probability": {
+            "description": "After temperature; at temperature 0, the model's own probability.",
+            "title": "Probability",
+            "type": "number"
+          },
+          "score": {
+            "description": "The raw score (logit).",
+            "title": "Score",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "score",
+          "probability"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
       "ChatRequest": {
         "additionalProperties": false,
         "properties": {
@@ -107,6 +165,37 @@
           "content"
         ],
         "title": "ChatTurn",
+        "type": "object"
+      },
+      "CheckpointOut": {
+        "properties": {
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleOut"
+            },
+            "title": "Samples",
+            "type": "array"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "train_loss": {
+            "title": "Train Loss",
+            "type": "number"
+          },
+          "validation_loss": {
+            "title": "Validation Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "step",
+          "train_loss",
+          "validation_loss",
+          "samples"
+        ],
+        "title": "CheckpointOut",
         "type": "object"
       },
       "CleanPoint": {
@@ -278,6 +367,24 @@
           "histogram"
         ],
         "title": "ColumnProfile",
+        "type": "object"
+      },
+      "CurvePointOut": {
+        "properties": {
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "train_loss": {
+            "title": "Train Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "step",
+          "train_loss"
+        ],
+        "title": "CurvePointOut",
         "type": "object"
       },
       "DataStation": {
@@ -879,6 +986,256 @@
         "title": "DigitsTrainStation",
         "type": "object"
       },
+      "EnginePartOut": {
+        "properties": {
+          "heads": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Attention only: per head, how much it read each token so far.",
+            "title": "Heads"
+          },
+          "key": {
+            "description": "Which part, e.g. 'embed', 'l1.attention', 'pick'.",
+            "title": "Key",
+            "type": "string"
+          },
+          "ms": {
+            "description": "Time this part took on the server, in milliseconds.",
+            "title": "Ms",
+            "type": "number"
+          },
+          "multiply_adds": {
+            "title": "Multiply Adds",
+            "type": "integer"
+          },
+          "neurons": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Feed-forward only: the 256 hidden neurons after GELU.",
+            "title": "Neurons"
+          },
+          "position_row": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Embed only: the position's row.",
+            "title": "Position Row"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "token_row": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Embed only: the token's row.",
+            "title": "Token Row"
+          },
+          "vector": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The token's 64 numbers after this part (none for scores and pick).",
+            "title": "Vector"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "vector",
+          "token_row",
+          "position_row",
+          "heads",
+          "neurons",
+          "multiply_adds",
+          "ms"
+        ],
+        "title": "EnginePartOut",
+        "type": "object"
+      },
+      "EngineRun": {
+        "properties": {
+          "compute_ms": {
+            "title": "Compute Ms",
+            "type": "number"
+          },
+          "model": {
+            "const": "tiny-transformer",
+            "default": "tiny-transformer",
+            "title": "Model",
+            "type": "string"
+          },
+          "prefill_multiply_adds": {
+            "description": "Reading the prompt before the first token.",
+            "title": "Prefill Multiply Adds",
+            "type": "integer"
+          },
+          "prompt": {
+            "items": {
+              "$ref": "#/components/schemas/TokenPiece"
+            },
+            "title": "Prompt",
+            "type": "array"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recorded run, to open in the run viewer.",
+            "title": "Run Id"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/EngineStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "stopped": {
+            "enum": [
+              "length",
+              "end_of_story"
+            ],
+            "title": "Stopped",
+            "type": "string"
+          },
+          "temperature": {
+            "title": "Temperature",
+            "type": "number"
+          },
+          "text": {
+            "description": "What the model wrote.",
+            "title": "Text",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "True when the start of a long text was left out.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "run_id",
+          "prompt",
+          "truncated",
+          "steps",
+          "stopped",
+          "text",
+          "prefill_multiply_adds",
+          "compute_ms",
+          "temperature"
+        ],
+        "title": "EngineRun",
+        "type": "object"
+      },
+      "EngineStepOut": {
+        "properties": {
+          "draw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The random number that picked the token; none at temperature 0.",
+            "title": "Draw"
+          },
+          "multiply_adds": {
+            "title": "Multiply Adds",
+            "type": "integer"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/EnginePartOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "picked": {
+            "$ref": "#/components/schemas/CandidateOut"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "token_in": {
+            "$ref": "#/components/schemas/TokenPiece"
+          },
+          "top": {
+            "description": "The 10 most likely next tokens.",
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Top",
+            "type": "array"
+          }
+        },
+        "required": [
+          "position",
+          "token_in",
+          "parts",
+          "top",
+          "picked",
+          "draw",
+          "multiply_adds"
+        ],
+        "title": "EngineStepOut",
+        "type": "object"
+      },
       "EpochModel": {
         "description": "The model after one epoch, in dollars.\n\n``price = baseline + sum(coefficients[f] * (x[f] - feature_means[f]))``.",
         "properties": {
@@ -1430,6 +1787,218 @@
         "title": "Layer",
         "type": "object"
       },
+      "LmEngineStation": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/ModelConfigOut"
+          },
+          "example": {
+            "$ref": "#/components/schemas/EngineRun"
+          },
+          "kind": {
+            "const": "lm_engine",
+            "default": "lm_engine",
+            "title": "Kind",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/ArchitecturePart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "weights": {
+            "title": "Weights",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "weights",
+          "config",
+          "parts",
+          "example"
+        ],
+        "title": "LmEngineStation",
+        "type": "object"
+      },
+      "LmLearningStation": {
+        "properties": {
+          "checkpoints": {
+            "items": {
+              "$ref": "#/components/schemas/CheckpointOut"
+            },
+            "title": "Checkpoints",
+            "type": "array"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePointOut"
+            },
+            "title": "Curve",
+            "type": "array"
+          },
+          "final_validation_loss": {
+            "title": "Final Validation Loss",
+            "type": "number"
+          },
+          "kind": {
+            "const": "lm_learning",
+            "default": "lm_learning",
+            "title": "Kind",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/TrainingSettingsOut"
+          },
+          "tokens_seen": {
+            "title": "Tokens Seen",
+            "type": "integer"
+          },
+          "training_tokens": {
+            "title": "Training Tokens",
+            "type": "integer"
+          },
+          "uniform_loss": {
+            "description": "The loss of guessing all 1,024 tokens equally.",
+            "title": "Uniform Loss",
+            "type": "number"
+          },
+          "weights": {
+            "title": "Weights",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "weights",
+          "settings",
+          "curve",
+          "checkpoints",
+          "seconds",
+          "tokens_seen",
+          "training_tokens",
+          "uniform_loss",
+          "final_validation_loss"
+        ],
+        "title": "LmLearningStation",
+        "type": "object"
+      },
+      "LmStoriesStation": {
+        "properties": {
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "common_tokens": {
+            "description": "The 30 most frequent tokens.",
+            "items": {
+              "$ref": "#/components/schemas/TokenCount"
+            },
+            "title": "Common Tokens",
+            "type": "array"
+          },
+          "examples": {
+            "description": "Three whole stories from the training set.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "kind": {
+            "const": "lm_stories",
+            "default": "lm_stories",
+            "title": "Kind",
+            "type": "string"
+          },
+          "stories": {
+            "title": "Stories",
+            "type": "integer"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "train_stories": {
+            "title": "Train Stories",
+            "type": "integer"
+          },
+          "validation_stories": {
+            "title": "Validation Stories",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "stories",
+          "train_stories",
+          "validation_stories",
+          "characters",
+          "tokens",
+          "examples",
+          "common_tokens"
+        ],
+        "title": "LmStoriesStation",
+        "type": "object"
+      },
+      "LmTokensStation": {
+        "properties": {
+          "bytes_per_token": {
+            "description": "Average bytes of story text per token.",
+            "title": "Bytes Per Token",
+            "type": "number"
+          },
+          "example": {
+            "$ref": "#/components/schemas/TokenizeResult"
+          },
+          "first_merges": {
+            "items": {
+              "$ref": "#/components/schemas/MergeOut"
+            },
+            "title": "First Merges",
+            "type": "array"
+          },
+          "kind": {
+            "const": "lm_tokens",
+            "default": "lm_tokens",
+            "title": "Kind",
+            "type": "string"
+          },
+          "longest": {
+            "description": "The longest tokens in the vocabulary.",
+            "items": {
+              "$ref": "#/components/schemas/TokenPiece"
+            },
+            "title": "Longest",
+            "type": "array"
+          },
+          "merges": {
+            "title": "Merges",
+            "type": "integer"
+          },
+          "vocab_size": {
+            "title": "Vocab Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "vocab_size",
+          "merges",
+          "bytes_per_token",
+          "first_merges",
+          "longest",
+          "example"
+        ],
+        "title": "LmTokensStation",
+        "type": "object"
+      },
       "LossPoint": {
         "properties": {
           "epoch": {
@@ -1451,6 +2020,31 @@
           "val_loss"
         ],
         "title": "LossPoint",
+        "type": "object"
+      },
+      "MergeOut": {
+        "properties": {
+          "left": {
+            "$ref": "#/components/schemas/TokenPiece"
+          },
+          "merged": {
+            "$ref": "#/components/schemas/TokenPiece"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "right": {
+            "$ref": "#/components/schemas/TokenPiece"
+          }
+        },
+        "required": [
+          "rank",
+          "left",
+          "right",
+          "merged"
+        ],
+        "title": "MergeOut",
         "type": "object"
       },
       "Metric": {
@@ -1497,6 +2091,90 @@
           "confidence"
         ],
         "title": "Mistake",
+        "type": "object"
+      },
+      "ModelConfigOut": {
+        "properties": {
+          "context": {
+            "title": "Context",
+            "type": "integer"
+          },
+          "heads": {
+            "title": "Heads",
+            "type": "integer"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "layers": {
+            "title": "Layers",
+            "type": "integer"
+          },
+          "vocab": {
+            "title": "Vocab",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "vocab",
+          "context",
+          "width",
+          "layers",
+          "heads",
+          "hidden"
+        ],
+        "title": "ModelConfigOut",
+        "type": "object"
+      },
+      "NextTokensInput": {
+        "additionalProperties": false,
+        "description": "The start of a text, and how the tiny transformer should continue it.",
+        "properties": {
+          "max_new_tokens": {
+            "default": 16,
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "Max New Tokens",
+            "type": "integer"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same seed repeats the same choices.",
+            "title": "Seed"
+          },
+          "temperature": {
+            "default": 0.8,
+            "description": "0 always takes the top token; higher is more adventurous.",
+            "maximum": 1.5,
+            "minimum": 0.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "text": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "NextTokensInput",
         "type": "object"
       },
       "Point": {
@@ -1732,6 +2410,24 @@
         ],
         "title": "RunKind",
         "type": "string"
+      },
+      "SampleOut": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "text"
+        ],
+        "title": "SampleOut",
+        "type": "object"
       },
       "Scatter": {
         "properties": {
@@ -1988,6 +2684,94 @@
         "title": "Status",
         "type": "string"
       },
+      "TokenCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "token": {
+            "$ref": "#/components/schemas/TokenPiece"
+          }
+        },
+        "required": [
+          "token",
+          "count"
+        ],
+        "title": "TokenCount",
+        "type": "object"
+      },
+      "TokenPiece": {
+        "properties": {
+          "id": {
+            "description": "The token's number in the vocabulary.",
+            "minimum": 0.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Its text; a leading space is part of the token.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "TokenPiece",
+        "type": "object"
+      },
+      "TokenizeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TokenizeInput",
+        "type": "object"
+      },
+      "TokenizeResult": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "tokens": {
+            "items": {
+              "$ref": "#/components/schemas/TokenPiece"
+            },
+            "title": "Tokens",
+            "type": "array"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/WordSplitOut"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tokens",
+          "words",
+          "characters",
+          "bytes"
+        ],
+        "title": "TokenizeResult",
+        "type": "object"
+      },
       "Trace": {
         "properties": {
           "run": {
@@ -2203,6 +2987,44 @@
         "title": "TrainStation",
         "type": "object"
       },
+      "TrainingSettingsOut": {
+        "properties": {
+          "batch": {
+            "title": "Batch",
+            "type": "integer"
+          },
+          "context": {
+            "title": "Context",
+            "type": "integer"
+          },
+          "final_lr": {
+            "title": "Final Lr",
+            "type": "number"
+          },
+          "peak_lr": {
+            "title": "Peak Lr",
+            "type": "number"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "warmup": {
+            "title": "Warmup",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "steps",
+          "batch",
+          "context",
+          "peak_lr",
+          "final_lr",
+          "warmup"
+        ],
+        "title": "TrainingSettingsOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2241,6 +3063,38 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WordSplitOut": {
+        "properties": {
+          "merges": {
+            "description": "How many merges changed the word.",
+            "minimum": 0.0,
+            "title": "Merges",
+            "type": "integer"
+          },
+          "stages": {
+            "description": "The word as bytes, then after each merge that changed it; the last is final. A word longer than any in the stories lists only its bytes and its final tokens.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/TokenPiece"
+              },
+              "type": "array"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "stages",
+          "merges"
+        ],
+        "title": "WordSplitOut",
         "type": "object"
       }
     }
@@ -2492,6 +3346,10 @@
                       "digits_train": "#/components/schemas/DigitsTrainStation",
                       "evaluate": "#/components/schemas/EvaluateStation",
                       "features": "#/components/schemas/FeaturesStation",
+                      "lm_engine": "#/components/schemas/LmEngineStation",
+                      "lm_learning": "#/components/schemas/LmLearningStation",
+                      "lm_stories": "#/components/schemas/LmStoriesStation",
+                      "lm_tokens": "#/components/schemas/LmTokensStation",
                       "predict": "#/components/schemas/PredictStation",
                       "train": "#/components/schemas/TrainStation"
                     },
@@ -2533,6 +3391,18 @@
                     },
                     {
                       "$ref": "#/components/schemas/DigitsPredictStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LmStoriesStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LmTokensStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LmLearningStation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LmEngineStation"
                     }
                   ],
                   "title": "Response Get Station Api V1 Journeys  Slug  Stations  Station  Get"
@@ -2638,6 +3508,88 @@
           }
         },
         "summary": "Predict a neighbourhood's median house value, explained",
+        "tags": [
+          "predict"
+        ]
+      }
+    },
+    "/api/v1/predict/next-tokens": {
+      "post": {
+        "operationId": "next_tokens_api_v1_predict_next_tokens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NextTokensInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Continue a text with the tiny transformer, keeping every calculation of every token",
+        "tags": [
+          "predict"
+        ]
+      }
+    },
+    "/api/v1/predict/tokens": {
+      "post": {
+        "operationId": "tokenize_api_v1_predict_tokens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenizeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenizeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Split text into the language model's tokens, merge by merge",
         "tags": [
           "predict"
         ]

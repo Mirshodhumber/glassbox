@@ -1,0 +1,58 @@
+At first all 168,576 weights are small random numbers, so the model knows nothing: it gives every
+one of the 1,024 tokens about the same chance. Its **loss**, how surprised it is by the real
+next token, starts at about 6.95, close to the 6.93 that guessing evenly scores.
+
+Training is one step repeated. Take 32 random windows of 65 tokens from the stories. At every
+position the model predicts the next token, 2,048 guesses at once. The loss measures how wrong they
+were, **backpropagation** works out how each weight should move to make them less wrong, and the
+**Adam** optimiser moves every weight a little that way. Then the next batch.
+
+After 6,000 steps the model has made about 12 million guesses, reading every story about six times.
+Scrub through it: first it learns that stories are full of "the" and full stops, then words, then
+"Once upon a time, there was a little girl named Lily."
+
+<LookFor>
+
+- The loss falls steeply in the first few hundred steps, then slowly: the easy patterns come first.
+- The two losses stay close. If the held-out loss rose while training loss fell, it would be memorising.
+- Before training it repeats the last word. The odds are nearly even, but with random weights each token's numbers sit closest to its own row in the token table, so that row wins by a hair.
+- By the end it writes whole sentences, though not always sensible ones.
+
+</LookFor>
+
+<GoDeeper>
+
+### The loss
+
+For a window of $$T$$ tokens, the model gives a probability $$p_\theta(x_{t+1} \mid x_{\le t})$$ to the
+real next token at every position. The cross-entropy loss is the average surprise:
+
+$$
+L = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_{t+1} \mid x_{\le t})
+$$
+
+Guessing all 1,024 tokens evenly gives $$\log 1024 \approx 6.93$$.
+
+### The step
+
+Adam keeps a running average of each weight's gradient, $$m$$, and of its square, $$v$$, and moves
+the weight by their ratio, so noisy weights take smaller steps. The learning rate $$\eta$$ warms up
+for 100 steps, then falls along a cosine curve:
+
+$$
+w \leftarrow w - \eta \, \frac{\hat m}{\sqrt{\hat v} + \epsilon}
+$$
+
+### The code
+
+One training step, exactly as it ran:
+
+```python title="apps/api/src/glassbox_api/journeys/language_model/train.py"
+    for step in range(1, s.steps + 1):
+        starts = rng.integers(0, len(train_tokens) - cfg.context - 1, s.batch)
+        loss, grads = loss_and_grads(params, cfg, _windows(train_tokens, cfg, starts))
+        opt.step(grads, learning_rate(step - 1, s))
+        recent.append(loss)
+```
+
+</GoDeeper>

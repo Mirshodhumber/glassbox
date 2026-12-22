@@ -1,0 +1,52 @@
+A model can't read letters. It reads numbers, so text has to become a list of numbers first. Each
+number stands for a **token**: a piece of text the model knows.
+
+The pieces aren't chosen by hand. The **tokenizer** starts with the 256 possible bytes, so any text
+can be written down, even emoji. Then it reads the stories and finds the pair of neighbouring
+pieces that appears most often, say "t" followed by "he", and makes that pair a new piece. It does
+this **767 times**. Common words end up as one token each; rare words are spelled from smaller
+pieces. A space belongs to the word after it, so " upon" (with its space) is one token.
+
+That's why the stories' 6.4 million characters become only about 2 million tokens: on average a
+token holds about three letters. Type anything above and watch it split.
+
+<LookFor>
+
+- Common words are one token: " named", " found", " shiny". Names it rarely saw, like "Zib", fall apart into letters.
+- The first merges are tiny and frequent: " t", "he", " a", " s", " w", then " the". Whole words come later.
+- Each word's merges run in the order they were learned, not left to right.
+
+</LookFor>
+
+<GoDeeper>
+
+### Byte-pair encoding
+
+Write a word as bytes $$s_1 s_2 \dots s_n$$. Every learned merge has a rank $$r$$: its place in the
+order it was learned. Encoding repeats one step: among the neighbouring pairs in the word, find the
+one with the lowest rank and replace it with its merged token,
+
+$$
+(s_i, s_{i+1}) \;\to\; 256 + r(s_i, s_{i+1}),
+$$
+
+until no pair in the word has a rank. Training chose those ranks by frequency: merge number $$r$$
+was the most common pair in the stories after the first $$r$$ merges were made.
+
+### The code
+
+How one word is split, keeping every stage this page shows:
+
+```python title="apps/api/src/glassbox_api/journeys/language_model/tokenizer.py"
+        symbols = list(word.encode("utf-8"))
+        stages = [symbols]
+        while len(symbols) > 1:
+            pairs = set(itertools.pairwise(symbols))
+            best = min(pairs, key=lambda p: self.ranks.get(p, len(self.ranks)))
+            if best not in self.ranks:
+                break
+            symbols = _merge(symbols, best, BYTES + self.ranks[best])
+            stages.append(symbols)
+```
+
+</GoDeeper>

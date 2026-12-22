@@ -12,6 +12,12 @@ from glassbox_api.journeys.digit_models import (
     DigitsPrepareStation,
     DigitsTrainStation,
 )
+from glassbox_api.journeys.lm_models import (
+    LmEngineStation,
+    LmLearningStation,
+    LmStoriesStation,
+    LmTokensStation,
+)
 from glassbox_api.journeys.models import (
     CleanStation,
     DataStation,
@@ -33,6 +39,10 @@ StationData = Annotated[
     | DigitsNetworkStation
     | DigitsTrainStation
     | DigitsEvaluateStation
-    | DigitsPredictStation,
+    | DigitsPredictStation
+    | LmStoriesStation
+    | LmTokensStation
+    | LmLearningStation
+    | LmEngineStation,
     Field(discriminator="kind"),
 ]

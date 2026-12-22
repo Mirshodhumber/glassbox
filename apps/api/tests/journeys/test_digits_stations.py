@@ -13,7 +13,7 @@ def _bytes(encoded: str) -> bytes:
 
 async def test_digits_is_listed_beside_house_prices(client: httpx.AsyncClient) -> None:
     journeys = {j["slug"]: j for j in (await client.get(BASE)).json()}
-    assert set(journeys) == {"house-prices", "digits"}
+    assert {"house-prices", "digits"} <= set(journeys)
     assert journeys["digits"]["station_count"] == 6
 
 
