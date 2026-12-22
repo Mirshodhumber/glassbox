@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { ScenePlaceholder } from "@/components/scene/Scene3D";
 import { fetchJourney, fetchStation } from "@/lib/journeys";
+import { ASK_ON } from "@/lib/site";
 
 import { DigitsDataView } from "./digits/DigitsDataView";
 import { DigitsDrawView } from "./digits/DigitsDrawView";
@@ -108,7 +109,7 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-50">{current?.title ?? " "}</h1>
         {current && <p className="mt-2 max-w-2xl text-zinc-400">{current.summary}</p>}
-        {current && (
+        {ASK_ON && current && (
           <Link
             href={`/ask?q=${encodeURIComponent(`What happens in the ${current.title} step, and why does it matter?`)}`}
             className="mt-3 inline-flex items-center gap-1.5 text-sm text-violet-300 hover:underline"

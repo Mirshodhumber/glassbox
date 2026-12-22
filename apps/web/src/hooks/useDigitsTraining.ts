@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { api } from "@/lib/api";
 import { checkpointsFromSpans, digitRunOutcome, type Outcome } from "@/lib/digits";
+import { UNREACHABLE } from "@/lib/journeys";
 
 import { useRunStream } from "./useRunStream";
 
@@ -36,14 +37,13 @@ export function useDigitsTraining(epochs: number): DigitsTraining {
     setRunId(null);
     setLearningRate(rate);
     try {
-      const { data, error, response } = await api.POST("/api/v1/runs", {
+      const { data, error } = await api.POST("/api/v1/runs", {
         body: { pipeline: "digits", params: { epochs, learning_rate: rate, pace_ms: 120 } },
       });
       if (data) setRunId(data.run_id);
-      else if (response.status === 429) setStartError("A few runs are already going. Try again in a moment.");
       else setStartError((error as { detail?: string } | undefined)?.detail ?? "The run could not start.");
     } catch {
-      setStartError("Can't reach the Glassbox API right now, so a live run can't start.");
+      setStartError(UNREACHABLE);
     } finally {
       setStarting(false);
     }

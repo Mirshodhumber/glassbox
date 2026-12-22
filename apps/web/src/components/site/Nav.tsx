@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { GITHUB_URL } from "@/lib/site";
+import { ASK_ON, GITHUB_URL } from "@/lib/site";
 
 export function Nav() {
   return (
@@ -12,7 +12,7 @@ export function Nav() {
         </Link>
         <div className="flex items-center gap-3.5 whitespace-nowrap text-sm text-zinc-400 sm:gap-6">
           <Link href="/journeys" className="hover:text-zinc-100">Journeys</Link>
-          <Link href="/ask" className="hover:text-zinc-100">Ask</Link>
+          {ASK_ON && <Link href="/ask" className="hover:text-zinc-100">Ask</Link>}
           <Link href="/runs" className="hover:text-zinc-100">Runs</Link>
           <Link href="/#live" className="hidden hover:text-zinc-100 sm:inline">Live demo</Link>
           <Link href="/#how" className="hidden hover:text-zinc-100 md:inline">How it works</Link>

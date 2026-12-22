@@ -2,7 +2,7 @@ import type { EngineRun } from "@glassbox/api-client";
 
 const n = (v: number) => v.toLocaleString("en-US");
 
-/** How much work the part, the token and the whole run took, measured on the server. */
+/** How much work the part, the token and the whole run took, as measured when it ran. */
 export function Gauges({ run, step, part }: { run: EngineRun; step: number; part: number }) {
   const current = run.steps[step];
   const p = current.parts[part];
@@ -21,7 +21,7 @@ export function Gauges({ run, step, part }: { run: EngineRun; step: number; part
         </dd>
       </div>
       <div className="rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-white/5">
-        <dt className="text-zinc-500">Server time, this part</dt>
+        <dt className="text-zinc-500">Time, this part</dt>
         <dd className="mt-0.5 tabular-nums text-zinc-100">{p.ms < 0.01 ? "< 0.01" : p.ms.toFixed(2)} ms</dd>
       </div>
       <div className="rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-white/5">
@@ -31,7 +31,7 @@ export function Gauges({ run, step, part }: { run: EngineRun; step: number; part
         </dd>
       </div>
       <p className="col-span-2 text-zinc-500">
-        Computed in {run.compute_ms.toFixed(0)} ms on the server, replayed slowly here so you can follow it.
+        {run.run_id ? "Computed on the server" : "This example was computed"} in {run.compute_ms.toFixed(0)} ms. It is replayed slowly here so you can follow it.
       </p>
     </dl>
   );
