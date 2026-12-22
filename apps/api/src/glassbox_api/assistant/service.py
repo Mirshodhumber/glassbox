@@ -14,10 +14,11 @@ from glassbox_api.assistant.llm import LLM, AnthropicLLM
 from glassbox_api.assistant.pricing import Usage
 from glassbox_api.assistant.showcase import ShowcaseItem, showcase_items
 from glassbox_api.assistant.tools import TOOLS
-from glassbox_api.assistant.usage import RateLimiter, UsageLedger
+from glassbox_api.assistant.usage import UsageLedger
 from glassbox_api.config import Settings
 from glassbox_api.tracing import RunKind, Tracer
 from glassbox_api.tracing.models import ResponseModel, TraceEvent
+from glassbox_api.visitors import RateLimiter
 
 logger = logging.getLogger(__name__)
 

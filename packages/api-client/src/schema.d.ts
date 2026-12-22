@@ -1989,6 +1989,13 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description Too many live runs from this visitor (problem details) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     tokenize_api_v1_predict_tokens_post: {
@@ -2122,7 +2129,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Too many runs in progress (problem details) */
+            /** @description Too many runs, in progress or from this visitor (problem details) */
             429: {
                 headers: {
                     [name: string]: unknown;

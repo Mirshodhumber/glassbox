@@ -18,6 +18,7 @@ from glassbox_api.middleware import REQUEST_ID_HEADER, RequestIdMiddleware
 from glassbox_api.routes import chat, health, journeys, predict, runs
 from glassbox_api.runs_service import HousePricesRun, RunsService, StartRunRequest
 from glassbox_api.tracing import EventBus, SqlTraceStore, Tracer
+from glassbox_api.visitors import RateLimiter
 
 API_PREFIX = "/api/v1"
 
@@ -26,7 +27,7 @@ API_PREFIX = "/api/v1"
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if app.state.settings.auto_migrate:
         await migrate(app.state.engine)
-    # Train the reference models now, so the first visitor to a station doesn't wait.
+    # Load the reference models now, so the first visitor to a station doesn't wait.
     for entry in JOURNEYS.values():
         await asyncio.to_thread(entry.warm_up)
     store = app.state.tracer.store
@@ -54,12 +55,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     store = SqlTraceStore(app.state.engine, settings.max_stored_runs)
     app.state.tracer = Tracer(store, EventBus())
     app.state.runs = RunsService(app.state.tracer, settings.max_active_runs)
+    per_hour = settings.live_runs_per_hour
+    app.state.live_runs = RateLimiter(per_hour, window_s=3600) if per_hour > 0 else None
     app.state.assistant = AssistantService(
         app.state.tracer, settings, UsageLedger(app.state.engine), make_llm(settings)
     )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_origin_regex=settings.cors_origin_regex,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", REQUEST_ID_HEADER],
         expose_headers=[REQUEST_ID_HEADER],

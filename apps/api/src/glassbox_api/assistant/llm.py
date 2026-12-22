@@ -2,11 +2,12 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
-
-from anthropic import AsyncAnthropic
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 from glassbox_api.assistant.pricing import Usage
+
+if TYPE_CHECKING:
+    from anthropic import AsyncAnthropic
 
 Effort = Literal["low", "medium", "high"]
 
@@ -55,8 +56,12 @@ class AnthropicLLM:
         model: str,
         effort: Effort,
         max_tokens: int,
-        client: AsyncAnthropic | None = None,
+        client: "AsyncAnthropic | None" = None,
     ) -> None:
+        # Imported here: loading it is most of the API's start, and a server without a key never
+        # needs it.
+        from anthropic import AsyncAnthropic
+
         self.model = model
         self._effort: Effort = effort
         self._max_tokens = max_tokens

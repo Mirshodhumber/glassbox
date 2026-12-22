@@ -13,7 +13,14 @@ class Settings(BaseSettings):
     environment: str = "local"
     # Comma-separated ("https://a.com,https://b.com") or a JSON list.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    # Also allow origins matching this pattern in full, for hosts that give each deploy an address.
+    cors_origin_regex: str | None = None
     max_active_runs: int = 3
+    # Live runs (training, or the token engine writing) one visitor may start in an hour. 0: any.
+    live_runs_per_hour: int = 0
+    # False on a public server: runs that contain what a visitor typed are left off the runs list.
+    # They still open for anyone with their link.
+    list_visitor_text: bool = True
     max_stored_runs: int = 200
     # SQLite file locally; in production e.g. postgresql+asyncpg://user:pass@host/glassbox
     database_url: str = "sqlite+aiosqlite:///./glassbox.db"
@@ -31,7 +38,10 @@ class Settings(BaseSettings):
     assistant_daily_budget_usd: float = 0.50  # past it, the assistant switches to replays
     assistant_questions_per_hour: int = 10  # per visitor
     assistant_max_active: int = 3  # answers in progress at once
-    # How many proxies in front of the API append to X-Forwarded-For (Render: 1). 0 trusts none and
+    # The header in which the host puts the visitor's address, overwriting anything the visitor sent
+    # (Render, behind Cloudflare: CF-Connecting-IP). Only set it where the host does that.
+    visitor_header: str | None = None
+    # Otherwise: how many proxies in front of the API append to X-Forwarded-For. 0 trusts none and
     # counts visitors by the connecting address.
     trusted_proxy_hops: int = 0
 

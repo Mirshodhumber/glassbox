@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from glassbox_api.db import metrics, runs, spans
-from glassbox_api.tracing.models import Metric, Run, Span, Status
+from glassbox_api.tracing.models import Metric, Run, RunKind, Span, Status
 
 INTERRUPTED = "Interrupted: the server restarted before this run finished."
 
@@ -18,7 +18,9 @@ INTERRUPTED = "Interrupted: the server restarted before this run finished."
 class TraceStore(Protocol):
     async def save_run(self, run: Run) -> None: ...
     async def get_run(self, run_id: str) -> Run | None: ...
-    async def list_runs(self, limit: int, before: str | None = None) -> list[Run]: ...
+    async def list_runs(
+        self, limit: int, before: str | None = None, kind: RunKind | None = None
+    ) -> list[Run]: ...
     async def fail_interrupted(self) -> int: ...
     async def save_span(self, span: Span) -> None: ...
     async def get_spans(self, run_id: str) -> list[Span]: ...
@@ -90,12 +92,16 @@ class SqlTraceStore:
             row = (await conn.execute(sa.select(runs).where(runs.c.id == run_id))).first()
         return None if row is None else Run.model_validate(_row_dict(row))
 
-    async def list_runs(self, limit: int, before: str | None = None) -> list[Run]:
+    async def list_runs(
+        self, limit: int, before: str | None = None, kind: RunKind | None = None
+    ) -> list[Run]:
         """Newest first; with ``before``, only runs created before that run."""
         query = sa.select(runs).order_by(runs.c.seq.desc()).limit(limit)
         if before is not None:
             cursor = sa.select(runs.c.seq).where(runs.c.id == before).scalar_subquery()
             query = query.where(runs.c.seq < cursor)
+        if kind is not None:
+            query = query.where(runs.c.kind == kind)
         async with self._engine.connect() as conn:
             rows = (await conn.execute(query)).all()
         return [Run.model_validate(_row_dict(r)) for r in rows]

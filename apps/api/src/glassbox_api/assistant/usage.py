@@ -1,7 +1,5 @@
-"""Guards on what the assistant may spend: a daily dollar ledger in SQL and a per-visitor limit."""
+"""The guard on what the assistant may spend: a daily dollar ledger in SQL."""
 
-import math
-from collections import deque
 from datetime import UTC, date, datetime
 
 import sqlalchemy as sa
@@ -54,40 +52,3 @@ class UsageLedger:
 
     async def questions(self, day: date | None = None) -> int:
         return int(await self._value("questions", day))
-
-
-class RateLimiter:
-    """At most ``limit`` events per ``window_s`` seconds for each key (a visitor's address).
-
-    In memory: one API instance. Several instances would share it through Redis.
-    """
-
-    def __init__(self, limit: int, window_s: float, max_keys: int = 10_000) -> None:
-        self._limit = limit
-        self._window = window_s
-        self._max_keys = max_keys
-        self._events: dict[str, deque[float]] = {}
-
-    def _recent(self, key: str, now: float) -> deque[float]:
-        events = self._events.setdefault(key, deque())
-        while events and events[0] <= now - self._window:
-            events.popleft()
-        return events
-
-    def allow(self, key: str, now: float) -> bool:
-        if len(self._events) > self._max_keys:
-            self._events = {
-                k: v for k, v in self._events.items() if v and v[-1] > now - self._window
-            }
-        events = self._recent(key, now)
-        if len(events) >= self._limit:
-            return False
-        events.append(now)
-        return True
-
-    def retry_after(self, key: str, now: float) -> int:
-        """Seconds until ``key`` may ask again (0 if it may now)."""
-        events = self._recent(key, now)
-        if len(events) < self._limit:
-            return 0
-        return max(1, math.ceil(events[0] + self._window - now))

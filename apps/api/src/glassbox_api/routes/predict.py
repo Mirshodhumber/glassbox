@@ -2,7 +2,7 @@ import asyncio
 from typing import Annotated, Literal
 
 import numpy as np
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from glassbox_api.journeys.digits import predict as digits_predict
@@ -14,6 +14,7 @@ from glassbox_api.journeys.language_model.stations import to_engine_run, tokeniz
 from glassbox_api.journeys.lm_models import EngineRun, TokenizeResult
 from glassbox_api.routes.runs import TracerDep
 from glassbox_api.tracing.models import ResponseModel, RunKind, SpanType
+from glassbox_api.visitors import limit_live_runs
 
 router = APIRouter(prefix="/predict", tags=["predict"])
 
@@ -119,6 +120,8 @@ class NextTokensInput(BaseModel):
 @router.post(
     "/next-tokens",
     summary="Continue a text with the tiny transformer, keeping every calculation of every token",
+    responses={429: {"description": "Too many live runs from this visitor (problem details)"}},
+    dependencies=[Depends(limit_live_runs)],
 )
 async def next_tokens(body: NextTokensInput, tracer: TracerDep) -> EngineRun:
     ref = await asyncio.to_thread(lm_reference)
