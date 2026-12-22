@@ -43,7 +43,7 @@ def test_build_chunks_splits_sections_and_strips_mdx(tmp_path: Path) -> None:
     station_dir.mkdir()
     (station_dir / "train.mdx").write_text(MDX, encoding="utf-8")
 
-    chunks = build_chunks(tmp_path, {"train": "Training"})
+    chunks = build_chunks(tmp_path, {"house-prices": {"train": "Training"}})
 
     assert [c.title for c in chunks] == [
         "Training",
@@ -75,6 +75,23 @@ def test_search_finds_cleaning_rules() -> None:
     assert hits[0].chunk.station == "clean"
 
 
+def test_each_journey_labels_its_own_stations(tmp_path: Path) -> None:
+    for journey in ("house-prices", "digits"):
+        (tmp_path / journey).mkdir()
+        (tmp_path / journey / "train.mdx").write_text("How it learns.", encoding="utf-8")
+    titles = {"house-prices": {"train": "Training"}, "digits": {"train": "Learning"}}
+    chunks = {c.id: c.title for c in build_chunks(tmp_path, titles)}
+    assert chunks == {
+        "digits/train#overview": "Learning",
+        "house-prices/train#overview": "Training",
+    }
+
+
+def test_search_finds_the_digits_journey() -> None:
+    hits = search("how do the convolution filters slide over the handwritten digit?")
+    assert hits[0].chunk.journey == "digits"
+
+
 def test_empty_or_stop_word_queries_find_nothing() -> None:
     assert search("") == []
     assert search("the of and is it") == []
@@ -88,8 +105,7 @@ def test_search_returns_at_most_k_hits_best_first() -> None:
 
 def test_corpus_file_matches_the_narration() -> None:
     """Fails when the station narration changes without `python scripts/build_corpus.py`."""
-    from glassbox_api.journeys.house_prices.stations import STATIONS
+    from glassbox_api.journeys.registry import station_titles
 
-    titles = {s.slug: s.title for s in STATIONS}
-    expected = [c.model_dump() for c in build_chunks(CONTENT, titles)]
+    expected = [c.model_dump() for c in build_chunks(CONTENT, station_titles())]
     assert json.loads(CORPUS_PATH.read_text(encoding="utf-8")) == expected

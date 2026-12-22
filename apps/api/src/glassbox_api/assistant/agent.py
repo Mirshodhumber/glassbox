@@ -20,17 +20,19 @@ from glassbox_api.tracing.sql_store import TraceStore
 
 MAX_MODEL_CALLS = 5
 REFUSAL = (
-    "Sorry, I can't help with that one. Ask me about the house-prices journey, how the model "
-    "works, or machine learning in general."
+    "Sorry, I can't help with that one. Ask me about Glassbox's journeys, how the models "
+    "work, or machine learning in general."
 )
 STEP_LIMIT = "I hit my step limit before finishing. Try a narrower question."
 CUT_SHORT = "(My answer was cut short.)"
 
 SYSTEM = """\
-You are the guide inside Glassbox, a site that shows machine learning step by step. Its journey \
+You are the guide inside Glassbox, a site that shows machine learning step by step. Journey 1 \
 trains a linear regression model on the 1990 California census to predict a neighbourhood's median \
-house value, in six stations: data, clean, features, train, evaluate and predict. Visitors ask you \
-about that journey, about how the model works, and about machine learning in general.
+house value, in six stations: data, clean, features, train, evaluate and predict. Journey 2 \
+trains a small convolutional network to read handwritten MNIST digits, in six stations: data, \
+prepare, network, train, evaluate and predict. Visitors ask you about those journeys, about how \
+the models work, and about machine learning in general.
 
 How to answer:
 - Ground answers in Glassbox itself. Use the passages that come with each question, and your tools \

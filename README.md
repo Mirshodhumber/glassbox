@@ -13,10 +13,10 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 
 ![A live training run on census data: every step on a timeline, the loss falling, and the prediction explained](docs/assets/live-run.jpg)
 
-> 🚧 **Under active development.** Phases 1–5 are done: a real model on real data, traced end to end, a
-> six-station journey where every step is explained in words and shown in 3D, a flow viewer that replays any
-> run step by step, and an AI assistant whose every step shows in that same viewer. Next come two more
-> journeys (images and text). Read the
+> 🚧 **Under active development.** Phases 1–5 and the first half of phase 6 are done: two journeys on real
+> data (census tables and handwritten digits), each traced end to end and explained station by station in
+> words and 3D, a flow viewer that replays any run step by step, and an AI assistant whose every step shows in
+> that same viewer. Next comes the third journey (text). Read the
 > [system design](docs/design/2026-12-15-glassbox-design.md) and the [architecture notes](docs/architecture.md).
 
 ## What works today
@@ -33,6 +33,13 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
   misses on unseen neighbourhoods, and a prediction built block by block as you move the sliders.
 - **Train it live, in 3D** — pick a learning rate and the surface follows the real run as it streams in. Pick
   one that's too big and you watch it diverge, then read why.
+- **A second journey: handwritten digits** — 7,000 MNIST digits and a small convolutional network written from
+  scratch in NumPy (8 filters, ReLU, max-pooling, 13,610 weights). Untrained it reads 14% of 1,000 unseen test
+  digits; after three passes over the training images, 96.5%. Six stations: a digit as the 784 numbers the
+  network sees, the average of every digit, one digit traced through every layer in 3D, the filters turning
+  from noise into stroke detectors (train it live, or scrub through the reference run), a confusion matrix
+  with the mistakes it was surest about, and a pad to draw your own digit and watch it travel through the
+  network.
 - **Go deeper** — every station has the math (typeset with KaTeX) and the exact code that runs it, excerpted
   from this repo. A test fails if an excerpt stops matching its file
   ([ADR 0003](docs/adr/0003-narration-in-mdx.md)).
@@ -43,7 +50,7 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
   timeline, replay it on its recorded timing (1×, 4×, 10×, or drag to any moment), or watch it live while it
   runs. Click a step for its timing, input, output and measurements; the step stays in the URL so it can be
   shared.
-- **Ask Glassbox** — `/ask` is an assistant that knows the journey. While its answer streams in, every step
+- **Ask Glassbox** — `/ask` is an assistant that knows both journeys. While its answer streams in, every step
   it takes appears beside the chat: the passages it looked up, each call to Claude with its tokens and cost,
   and each tool it ran on the real trained model (a station's numbers, a run's results, or a price broken into
   parts). Every answer is saved as a run, so it can be replayed in the flow viewer
@@ -57,6 +64,8 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
   concurrent and stored runs.
 
 <img src="docs/assets/journey-train-3d.png" width="490" alt="Station 4 in 3D: training neighbourhoods as dots and the model's predicted surface tilting through them, with an epoch scrubber and live-training controls">
+
+<img src="docs/assets/digits-draw.png" width="300" alt="Station 6 of the digits journey: a 4 drawn on the pad, read by the network as 4, more than 99.9% sure, beside the 28 by 28 image it actually reads">
 
 <img src="docs/assets/flow-viewer.png" width="490" alt="The flow viewer: a finished run's steps in order, a replay bar, and the evaluate step selected showing its measurements">
 
@@ -161,7 +170,9 @@ glassbox/
 - [x] **Phase 3 — Journey 1 experience:** narration, 3D scenes, live training in 3D, deep-dive panels
 - [x] **Phase 4 — Flow viewer:** inspect any trace, live or replayed
 - [x] **Phase 5 — Ask Glassbox:** AI assistant with every step visible, cost guards, replay mode
-- [ ] **Phase 6 — Journeys 2 & 3:** handwritten digits (CNN), review sentiment (embeddings)
+- [ ] **Phase 6 — Journeys 2 & 3**
+  - [x] handwritten digits: a convolutional network in NumPy, six stations, draw your own
+  - [ ] review sentiment (embeddings)
 - [ ] **Phase 7 — Playground:** train on your own CSV
 - [ ] **Phase 8 — Connected projects:** other apps stream their pipelines in
 - [ ] **Phase 9 — Polish & launch**

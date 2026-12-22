@@ -123,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/predict/digits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read a handwritten digit, showing what each layer saw */
+        post: operations["predict_digit_api_v1_predict_digits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/predict/house-prices": {
         parameters: {
             query?: never;
@@ -396,6 +413,269 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** DigitImage */
+        DigitImage: {
+            /**
+             * Label
+             * @description The digit the writer meant.
+             */
+            label: number;
+            /**
+             * Pixels
+             * @description 28x28 pixels as base64 bytes, row by row: 0 is paper, 255 is ink.
+             */
+            pixels: string;
+        };
+        /**
+         * DigitInput
+         * @description A drawing, shrunk to 28x28 greyscale pixels.
+         */
+        DigitInput: {
+            /**
+             * Pixels
+             * @description 28x28 pixels, row by row from the top left: 0 is paper, 255 is full ink.
+             */
+            pixels: number[];
+        };
+        /** DigitPrediction */
+        DigitPrediction: {
+            /**
+             * Blank
+             * @description True when there was almost no ink to read.
+             */
+            blank: boolean;
+            /**
+             * Confidence
+             * @description The probability of the predicted digit.
+             */
+            confidence: number;
+            /** Digit */
+            digit: number;
+            /**
+             * Feature Maps
+             * @description What each of the 8 filters found: 26x26 maps after ReLU, base64 bytes.
+             */
+            feature_maps: string[];
+            /**
+             * Feature Max
+             * @description The response shown as 255 in every map.
+             */
+            feature_max: number;
+            /**
+             * Model
+             * @default small-cnn
+             * @constant
+             */
+            model: "small-cnn";
+            /**
+             * Pooled Maps
+             * @description The same maps after 2x2 max-pooling: 13x13 each.
+             */
+            pooled_maps: string[];
+            /**
+             * Prepared
+             * @description The 28x28 image the network actually read (centred and sized like MNIST), as base64 bytes, 0 to 255.
+             */
+            prepared: string;
+            /**
+             * Probabilities
+             * @description One probability per digit, 0 to 9.
+             */
+            probabilities: number[];
+        };
+        /** DigitsDataStation */
+        DigitsDataStation: {
+            /**
+             * Blank Fraction
+             * @description Share of all pixels that are pure paper (0).
+             */
+            blank_fraction: number;
+            /** @description One digit, to show as the numbers the network reads. */
+            example: components["schemas"]["DigitImage"];
+            /** @description How dark the inked (non-zero) pixels are. */
+            ink_histogram: components["schemas"]["Histogram"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "digits_data";
+            /**
+             * Per Digit
+             * @description Training images of each digit, 0 to 9.
+             */
+            per_digit: number[];
+            /** Samples */
+            samples: components["schemas"]["DigitImage"][];
+            /** Test Images */
+            test_images: number;
+            /** Train Images */
+            train_images: number;
+        };
+        /** DigitsEvaluateStation */
+        DigitsEvaluateStation: {
+            /** Accuracy */
+            accuracy: number;
+            /**
+             * Baseline Accuracy
+             * @description Guessing: one digit in ten.
+             */
+            baseline_accuracy: number;
+            /**
+             * Confusion
+             * @description Rows: the true digit. Columns: what was read.
+             */
+            confusion: number[][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "digits_evaluate";
+            /**
+             * Mistakes
+             * @description The mistakes it was most sure about.
+             */
+            mistakes: components["schemas"]["Mistake"][];
+            /** Per Digit */
+            per_digit: number[];
+            /** Test Loss */
+            test_loss: number;
+        };
+        /** DigitsNetworkStation */
+        DigitsNetworkStation: {
+            example: components["schemas"]["DigitImage"];
+            /**
+             * Feature Maps
+             * @description What each filter found: 26x26, base64 bytes.
+             */
+            feature_maps: string[];
+            /** Feature Max */
+            feature_max: number;
+            /**
+             * Filters
+             * @description The 8 trained 3x3 filters, row by row.
+             */
+            filters: number[][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "digits_network";
+            /** Layers */
+            layers: components["schemas"]["Layer"][];
+            /** Parameters */
+            parameters: number;
+            /**
+             * Pooled Maps
+             * @description After 2x2 max-pooling: 13x13, base64 bytes.
+             */
+            pooled_maps: string[];
+            /** Predicted */
+            predicted: number;
+            /** Probabilities */
+            probabilities: number[];
+        };
+        /** DigitsParams */
+        DigitsParams: {
+            /**
+             * Epochs
+             * @description Passes over the 6,000 training images.
+             * @default 3
+             */
+            epochs?: number;
+            /**
+             * Learning Rate
+             * @description Step size per batch.
+             * @default 0.3
+             */
+            learning_rate?: number;
+            /**
+             * Pace Ms
+             * @description Pause after each checkpoint.
+             * @default 0
+             */
+            pace_ms?: number;
+            /**
+             * Seed
+             * @description Starting weights and batch order.
+             * @default 42
+             */
+            seed?: number;
+        };
+        /** DigitsPredictStation */
+        DigitsPredictStation: {
+            /**
+             * Examples
+             * @description One test digit of each kind, to try.
+             */
+            examples: components["schemas"]["DigitImage"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "digits_predict";
+        };
+        /** DigitsPrepareStation */
+        DigitsPrepareStation: {
+            example: components["schemas"]["DigitImage"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "digits_prepare";
+            /**
+             * Mean Digits
+             * @description The average training image of each digit.
+             */
+            mean_digits: string[];
+            /**
+             * Pixel Spread
+             * @description How much each pixel varies across the training images (brightest = most).
+             */
+            pixel_spread: string;
+            /** Test Per Digit */
+            test_per_digit: number[];
+            /** Train Per Digit */
+            train_per_digit: number[];
+            /**
+             * Unused Pixels
+             * @description Pixels that are blank in every training image.
+             */
+            unused_pixels: number;
+        };
+        /** DigitsRun */
+        DigitsRun: {
+            params?: components["schemas"]["DigitsParams"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            pipeline: "digits";
+        };
+        /** DigitsTrainStation */
+        DigitsTrainStation: {
+            /** Batch Size */
+            batch_size: number;
+            /** Batches Per Epoch */
+            batches_per_epoch: number;
+            /** Checkpoints */
+            checkpoints: components["schemas"]["TrainCheckpoint"][];
+            /** Epochs */
+            epochs: number;
+            /**
+             * Initial Accuracy
+             * @description Share of the test digits read correctly before any training.
+             */
+            initial_accuracy: number;
+            /** Initial Filters */
+            initial_filters: number[][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "digits_train";
+            /** Learning Rate */
+            learning_rate: number;
+        };
         /**
          * EpochModel
          * @description The model after one epoch, in dollars.
@@ -606,6 +886,15 @@ export interface components {
              */
             seed?: number;
         };
+        /** HousePricesRun */
+        HousePricesRun: {
+            params?: components["schemas"]["HousePricesParams"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            pipeline: "house-prices";
+        };
         /** Journey */
         Journey: {
             dataset: components["schemas"]["DatasetInfo"];
@@ -632,6 +921,17 @@ export interface components {
             title: string;
         };
         JsonValue: unknown;
+        /** Layer */
+        Layer: {
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /** Parameters */
+            parameters: number;
+            /** Shape */
+            shape: number[];
+        };
         /** LossPoint */
         LossPoint: {
             /** Epoch */
@@ -652,6 +952,14 @@ export interface components {
             step: number;
             /** Value */
             value: number;
+        };
+        /** Mistake */
+        Mistake: {
+            /** Confidence */
+            confidence: number;
+            image: components["schemas"]["DigitImage"];
+            /** Predicted */
+            predicted: number;
         };
         /** Point */
         Point: {
@@ -823,15 +1131,11 @@ export interface components {
          * @enum {string}
          */
         SpanType: "data" | "train" | "eval" | "predict" | "retrieval" | "llm" | "tool";
-        /** StartRunRequest */
-        StartRunRequest: {
-            params?: components["schemas"]["HousePricesParams"];
-            /**
-             * Pipeline
-             * @constant
-             */
-            pipeline: "house-prices";
-        };
+        /**
+         * StartRunRequest
+         * @description Which pipeline to run, with that pipeline's own settings.
+         */
+        StartRunRequest: components["schemas"]["HousePricesRun"] | components["schemas"]["DigitsRun"];
         /** StationSummary */
         StationSummary: {
             /** Order */
@@ -872,6 +1176,27 @@ export interface components {
              * @enum {string}
              */
             type: "run.started" | "span.started" | "span.ended" | "run.ended" | "answer.delta";
+        };
+        /** TrainCheckpoint */
+        TrainCheckpoint: {
+            /**
+             * Accuracy
+             * @description Share of the 1,000 test digits read correctly.
+             */
+            accuracy: number;
+            /** Epoch */
+            epoch: number;
+            /** Filters */
+            filters: number[][];
+            /**
+             * Step
+             * @description Batches seen so far.
+             */
+            step: number;
+            /** Test Loss */
+            test_loss: number;
+            /** Train Loss */
+            train_loss: number;
         };
         /** TrainStation */
         TrainStation: {
@@ -1147,7 +1472,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DataStation"] | components["schemas"]["CleanStation"] | components["schemas"]["FeaturesStation"] | components["schemas"]["TrainStation"] | components["schemas"]["EvaluateStation"] | components["schemas"]["PredictStation"];
+                    "application/json": components["schemas"]["DataStation"] | components["schemas"]["CleanStation"] | components["schemas"]["FeaturesStation"] | components["schemas"]["TrainStation"] | components["schemas"]["EvaluateStation"] | components["schemas"]["PredictStation"] | components["schemas"]["DigitsDataStation"] | components["schemas"]["DigitsPrepareStation"] | components["schemas"]["DigitsNetworkStation"] | components["schemas"]["DigitsTrainStation"] | components["schemas"]["DigitsEvaluateStation"] | components["schemas"]["DigitsPredictStation"];
                 };
             };
             /** @description Journey or station not found (problem details) */
@@ -1156,6 +1481,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    predict_digit_api_v1_predict_digits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DigitInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigitPrediction"];
+                };
             };
             /** @description Validation Error */
             422: {

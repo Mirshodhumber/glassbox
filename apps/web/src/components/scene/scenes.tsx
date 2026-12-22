@@ -15,3 +15,4 @@ export const FeaturesScene = dynamic(() => import("./FeaturesScene"), { ssr: fal
 export const TrainScene = dynamic(() => import("./TrainScene"), { ssr: false, loading });
 export const EvaluateScene = dynamic(() => import("./EvaluateScene"), { ssr: false, loading });
 export const PredictScene = dynamic(() => import("./PredictScene"), { ssr: false, loading });
+export const NetworkScene = dynamic(() => import("./NetworkScene"), { ssr: false, loading });

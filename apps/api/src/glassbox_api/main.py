@@ -16,7 +16,7 @@ from glassbox_api.journeys.house_prices.pipeline import HousePricesParams
 from glassbox_api.journeys.registry import JOURNEYS
 from glassbox_api.middleware import REQUEST_ID_HEADER, RequestIdMiddleware
 from glassbox_api.routes import chat, health, journeys, predict, runs
-from glassbox_api.runs_service import RunsService, StartRunRequest
+from glassbox_api.runs_service import HousePricesRun, RunsService, StartRunRequest
 from glassbox_api.tracing import EventBus, SqlTraceStore, Tracer
 
 API_PREFIX = "/api/v1"
@@ -33,7 +33,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await store.fail_interrupted()
     if app.state.settings.seed_run and not await store.list_runs(1):
         params = HousePricesParams(pace_ms=0)
-        await app.state.runs.start(StartRunRequest(pipeline="house-prices", params=params))
+        request = StartRunRequest(HousePricesRun(pipeline="house-prices", params=params))
+        await app.state.runs.start(request)
     yield
     await app.state.assistant.shutdown()
     await app.state.runs.shutdown()

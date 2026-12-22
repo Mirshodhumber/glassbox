@@ -15,6 +15,14 @@ const NARRATION: Record<string, Record<string, Loader>> = {
     evaluate: () => import("../../../../content/journeys/house-prices/evaluate.mdx"),
     predict: () => import("../../../../content/journeys/house-prices/predict.mdx"),
   },
+  digits: {
+    data: () => import("../../../../content/journeys/digits/data.mdx"),
+    prepare: () => import("../../../../content/journeys/digits/prepare.mdx"),
+    network: () => import("../../../../content/journeys/digits/network.mdx"),
+    train: () => import("../../../../content/journeys/digits/train.mdx"),
+    evaluate: () => import("../../../../content/journeys/digits/evaluate.mdx"),
+    predict: () => import("../../../../content/journeys/digits/predict.mdx"),
+  },
 };
 
 export function hasNarration(slug: string, station: string): boolean {

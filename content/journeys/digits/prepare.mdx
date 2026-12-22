@@ -1,0 +1,52 @@
+Raw ink levels run from 0 to 255. The first step is to divide every one by 255, so each pixel becomes
+a number between 0 and 1. Nothing about the picture changes, but the network's starting weights are
+sized for small inputs: feed it values in the hundreds and its first steps are wildly too big.
+
+Next, look at what the data says before training anything. Averaging all 600 training images of a
+digit gives a blurry **ghost** of it: bright where that digit usually has ink. The ghosts already
+differ, which is a hint that the pixels carry what we need.
+
+The last picture shows how much each pixel **varies** across every image. The border is dark: 117
+pixels are blank in every single training image, so they can never help tell digits apart. The
+bright ring in the middle is where digits differ, and that is where a model has to look.
+
+<LookFor>
+
+- The ghost 1 is a narrow stroke; the ghost 0 is a ring; the 8 and the 3 share most of their ink.
+- The spread map: a bright ring around a dimmer centre, and a dark frame where nothing is ever drawn.
+- The scaled row: the same pattern of numbers, just squeezed into 0 to 1.
+
+</LookFor>
+
+<GoDeeper>
+
+### Scaling
+
+Every pixel is divided by the largest possible value:
+
+$$
+x' = \frac{x}{255} \in [0, 1]
+$$
+
+### Averages and spread
+
+The ghost of digit $$k$$ is the mean of its $$n_k$$ training images, pixel by pixel, and the spread
+map is each pixel's standard deviation over all $$n$$ images:
+
+$$
+\mu_k = \frac{1}{n_k} \sum_{i:\, y_i = k} x'_i, \qquad \sigma = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( x'_i - \bar{x}' \right)^2}
+$$
+
+A pixel with $$\sigma = 0$$ is the same in every image, so it carries no information at all.
+
+### The code
+
+The scaling the network and every station use:
+
+```python title="apps/api/src/glassbox_api/journeys/digits/dataset.py"
+def scale(pixels: npt.NDArray[np.uint8]) -> Floats:
+    """0-255 ink levels to 0-1, the range the network's starting weights are sized for."""
+    return (pixels.astype(np.float32) / np.float32(255)).astype(np.float32)
+```
+
+</GoDeeper>

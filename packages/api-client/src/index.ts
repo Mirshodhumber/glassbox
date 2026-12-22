@@ -14,6 +14,7 @@ export type SpanType = Schemas["SpanType"];
 export type RunStatus = Schemas["Status"];
 export type StartRunRequest = Schemas["StartRunRequest"];
 export type HousePricesParams = Schemas["HousePricesParams"];
+export type DigitsParams = Schemas["DigitsParams"];
 export type Metric = Schemas["Metric"];
 
 export type JourneySummary = Schemas["JourneySummary"];
@@ -31,15 +32,33 @@ export type TrainStation = Schemas["TrainStation"];
 export type EpochModel = Schemas["EpochModel"];
 export type EvaluateStation = Schemas["EvaluateStation"];
 export type PredictStation = Schemas["PredictStation"];
+export type DigitImage = Schemas["DigitImage"];
+export type DigitsDataStation = Schemas["DigitsDataStation"];
+export type DigitsPrepareStation = Schemas["DigitsPrepareStation"];
+export type DigitsNetworkStation = Schemas["DigitsNetworkStation"];
+export type DigitsTrainStation = Schemas["DigitsTrainStation"];
+export type TrainCheckpoint = Schemas["TrainCheckpoint"];
+export type DigitsEvaluateStation = Schemas["DigitsEvaluateStation"];
+export type Mistake = Schemas["Mistake"];
+export type DigitsPredictStation = Schemas["DigitsPredictStation"];
+export type Layer = Schemas["Layer"];
 export type StationData =
   | DataStation
   | CleanStation
   | FeaturesStation
   | TrainStation
   | EvaluateStation
-  | PredictStation;
+  | PredictStation
+  | DigitsDataStation
+  | DigitsPrepareStation
+  | DigitsNetworkStation
+  | DigitsTrainStation
+  | DigitsEvaluateStation
+  | DigitsPredictStation;
 export type HousePriceInput = Schemas["HousePriceInput"];
 export type Prediction = Schemas["Prediction"];
+export type DigitInput = Schemas["DigitInput"];
+export type DigitPrediction = Schemas["DigitPrediction"];
 export type AssistantStatus = Schemas["AssistantStatus"];
 export type AssistantMode = AssistantStatus["mode"];
 export type ShowcaseItem = Schemas["ShowcaseItem"];

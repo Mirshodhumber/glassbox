@@ -30,13 +30,24 @@ describe("lossCurve", () => {
       span("epoch 1", { epoch: 1, train_loss: 0.9, val_loss: 0.95 }, { parent_id: "train" }),
     ];
     expect(lossCurve(spans)).toEqual([
-      { epoch: 1, loss: 0.9, val: 0.95 },
-      { epoch: 6, loss: 0.2, val: 0.25 },
+      { at: 1, loss: 0.9, val: 0.95 },
+      { at: 6, loss: 0.2, val: 0.25 },
     ]);
   });
 
   it("leaves validation loss out when a span has none", () => {
-    expect(lossCurve([span("epoch 1", { epoch: 1, train_loss: 0.5 })])).toEqual([{ epoch: 1, loss: 0.5 }]);
+    expect(lossCurve([span("epoch 1", { epoch: 1, train_loss: 0.5 })])).toEqual([{ at: 1, loss: 0.5 }]);
+  });
+
+  it("places a checkpoint taken inside an epoch at its batch", () => {
+    const spans = [
+      span("step 94", { epoch: 1, step: 94, train_loss: 0.4, val_loss: 0.35 }, { parent_id: "train" }),
+      span("step 47", { epoch: 1, step: 47, train_loss: 0.8, val_loss: 0.6 }, { parent_id: "train" }),
+    ];
+    expect(lossCurve(spans)).toEqual([
+      { at: 47, loss: 0.8, val: 0.6 },
+      { at: 94, loss: 0.4, val: 0.35 },
+    ]);
   });
 
   it("ignores spans without numeric epoch and training loss", () => {

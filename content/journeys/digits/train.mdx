@@ -1,0 +1,64 @@
+Every one of the 13,610 weights starts as small random noise, so at first the network is guessing:
+it reads 14% of the test digits right, barely better than picking a digit at random. Training fixes
+that in small steps.
+
+Take a **batch** of 32 training images. Run them through the network and measure the **loss**: how
+little probability it gave the right digits. Then **backpropagation** works backwards through every
+layer, through the vote, the pooling and the filters, to find how each weight should move to lower
+that loss. Every weight takes a small step that way. Then the next batch.
+
+188 batches make one pass over the training images, an **epoch**. After just 47 batches the network
+already reads 88.5% of the test digits; after three epochs, 564 steps in all, it reads 96.5%.
+
+How big is a step? That's the **learning rate**. Too big and something worse than overshooting
+happens here: a filter can be pushed so far that it never responds to anything again. ReLU passes
+nothing back from a filter that is always off, so it can never recover. Lose all eight and the
+network is stuck guessing. Try it live.
+
+<LookFor>
+
+- Scrub from the start: the filters begin as noise and settle into clear patterns of violet and cyan.
+- Accuracy climbs fast in the first checkpoints, then creeps: the easy digits first, the hard ones last.
+- Train live with "Too big" and watch the run end stuck at 10%.
+
+</LookFor>
+
+<GoDeeper>
+
+### The loss
+
+For a batch of $$n$$ images with true labels $$y_i$$, the cross-entropy loss is the average of how
+surprised the network was by the right answer:
+
+$$
+L = -\frac{1}{n} \sum_{i=1}^{n} \log \hat{y}_{i,\, y_i}
+$$
+
+### Backpropagation
+
+The chain rule carries the error back from the output. At the softmax it is simply the predicted
+probabilities minus the truth, $$\partial L / \partial z = \hat{y} - \mathbb{1}_{y}$$. Through
+max-pooling, only the strongest position in each square receives it; through ReLU, only positions
+that were on. Each weight then steps against its gradient, scaled by the learning rate $$\eta$$:
+
+$$
+W \leftarrow W - \eta \, \frac{\partial L}{\partial W}
+$$
+
+### The code
+
+One batch, exactly as the live run and the reference network execute it:
+
+```python title="apps/api/src/glassbox_api/journeys/digits/model.py"
+            loss, accuracy, grads = loss_and_grads(self.network, x, y)
+            self.step += 1
+            if not math.isfinite(loss) or loss > DIVERGED_LOSS:
+                self.diverged = True
+                break
+            losses.append(loss)
+            accuracies.append(accuracy)
+            for name, grad in vars(grads).items():
+                getattr(self.network, name)[...] -= self.learning_rate * grad
+```
+
+</GoDeeper>

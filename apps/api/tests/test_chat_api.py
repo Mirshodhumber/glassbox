@@ -88,6 +88,7 @@ async def test_chat_streams_the_trace_and_the_answer(
 async def test_spend_is_recorded(app: FastAPI, client: httpx.AsyncClient) -> None:
     live(app, text_reply("Hi.", input_tokens=10_000, output_tokens=1_000))
     await client.post("/api/v1/chat", json=QUESTION)
+    await app.state.assistant.wait_idle()  # the spend is written just after the answer ends
     ledger = app.state.assistant.ledger
     assert await ledger.spent() == pytest.approx(0.03)
     assert await ledger.questions() == 1
@@ -181,6 +182,7 @@ async def test_spend_is_recorded_even_when_the_answer_fails(
     events = parse_sse((await client.post("/api/v1/chat", json=QUESTION)).text)
     final = events[-1]["run"]
     assert isinstance(final, dict) and final["status"] == "error"
+    await app.state.assistant.wait_idle()  # the spend is written just after the answer ends
     ledger = app.state.assistant.ledger
     assert await ledger.spent() == pytest.approx(0.003)  # 1,200 in and 60 out on Sonnet 5.5
     assert await ledger.questions() == 1

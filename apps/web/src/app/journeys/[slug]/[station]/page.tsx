@@ -8,7 +8,7 @@ import { StationPage } from "@/components/journey/StationPage";
 import { Footer } from "@/components/site/Footer";
 import { Nav } from "@/components/site/Nav";
 import { loadNarration } from "@/content/narration";
-import { JOURNEYS } from "@/lib/journeys";
+import { JOURNEY_META, JOURNEYS, stationTitle } from "@/lib/journeys";
 
 type Params = PageProps<"/journeys/[slug]/[station]">["params"];
 
@@ -17,9 +17,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { station } = await params;
-  const name = station.charAt(0).toUpperCase() + station.slice(1);
-  return { title: `${name} · Predict house prices — Glassbox` };
+  const { slug, station } = await params;
+  const name = stationTitle(slug, station);
+  const journey = JOURNEY_META[slug]?.title;
+  return { title: journey ? `${name} · ${journey} — Glassbox` : "Glassbox" };
 }
 
 async function Station({ params }: { params: Params }) {

@@ -78,3 +78,23 @@ describe("resultSummary for answers", () => {
     expect(resultSummary({ answer: "x", model_calls: 1, tool_calls: [], cost_usd: 0.012 })).toBe("1 model call · no tools · $0.012");
   });
 });
+
+describe("digits runs", () => {
+  it("summarises each step of a digits run", () => {
+    expect(stepSummary(withAttrs({ train_images: 6000, test_images: 1000, image_size: [28, 28] }))).toBe(
+      "6,000 train · 1,000 test images",
+    );
+    expect(stepSummary(withAttrs({ layers: [], parameters: 13610 }))).toBe("13,610 weights");
+    expect(stepSummary(withAttrs({ epoch: 1, step: 47, train_loss: 0.5123, accuracy: 0.9312 }))).toBe(
+      "loss 0.512 · 93% right",
+    );
+    expect(stepSummary(withAttrs({ diverged: false, epochs_completed: 3, stuck: true }))).toBe("stuck at guessing");
+    expect(stepSummary(withAttrs({ accuracy: 0.965, baseline_accuracy: 0.1 }))).toBe("96.5% right");
+    expect(stepSummary(withAttrs({ predicted: 7, confidence: 0.9934 }))).toBe("reads 7 (99%)");
+  });
+
+  it("summarises a digits result", () => {
+    expect(resultSummary({ accuracy: 0.965, stuck: false, baseline_accuracy: 0.1 })).toBe("Accuracy 96.5%");
+    expect(resultSummary({ accuracy: 0.1, stuck: true })).toBe("Stuck at guessing · accuracy 10.0%");
+  });
+});

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 import uuid
 from datetime import UTC, datetime
 
@@ -83,7 +84,7 @@ async def test_bad_param_names_the_field(client: httpx.AsyncClient) -> None:
     )
     assert r.status_code == 422
     locs = [err["loc"] for err in r.json()["errors"]]
-    assert ["body", "params", "epochs"] in locs
+    assert ["body", "house-prices", "params", "epochs"] in locs
 
 
 @pytest.mark.parametrize("suffix", ["", "/trace", "/events", "/metrics"])
@@ -190,3 +191,41 @@ async def test_startup_closes_interrupted_runs(app: FastAPI) -> None:
         run = await store.get_run("stuck")
     assert run is not None
     assert run.status == Status.ERROR
+
+
+async def test_a_digits_run_trains_and_finishes(client: httpx.AsyncClient) -> None:
+    r = await client.post(
+        "/api/v1/runs", json={"pipeline": "digits", "params": {"epochs": 1, "pace_ms": 0}}
+    )
+    assert r.status_code == 202, r.text
+    run_id = r.json()["run_id"]
+    for _ in range(300):
+        body = (await client.get(f"/api/v1/runs/{run_id}")).json()
+        if body["status"] != "running":
+            break
+        await asyncio.sleep(0.05)
+    assert body["status"] == "ok", body
+    assert body["name"] == "Read handwritten digits · small CNN"
+    assert body["result"]["accuracy"] >= 0.85
+
+
+async def test_digits_params_belong_to_digits(client: httpx.AsyncClient) -> None:
+    r = await client.post("/api/v1/runs", json={"pipeline": "digits", "params": {"epochs": 150}})
+    assert r.status_code == 422
+
+
+async def test_the_server_keeps_answering_while_digits_train(client: httpx.AsyncClient) -> None:
+    r = await client.post(
+        "/api/v1/runs", json={"pipeline": "digits", "params": {"epochs": 1, "pace_ms": 0}}
+    )
+    run_id = r.json()["run_id"]
+    # If training ran on the event loop, a short timer would fire late by a whole training stretch.
+    worst_lag = 0.0
+    status = "running"
+    while status == "running":
+        started = time.perf_counter()
+        await asyncio.sleep(0.02)
+        worst_lag = max(worst_lag, time.perf_counter() - started - 0.02)
+        status = (await client.get(f"/api/v1/runs/{run_id}")).json()["status"]
+    assert status == "ok"
+    assert worst_lag < 0.15, f"the event loop stalled for {worst_lag:.2f}s behind training"

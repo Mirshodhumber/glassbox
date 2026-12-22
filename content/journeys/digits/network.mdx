@@ -1,0 +1,59 @@
+A linear model would give every pixel one fixed weight per digit. That breaks the moment a digit
+moves a little to the left. A **convolutional network** looks for small patterns wherever they are.
+
+It starts with **8 filters**, each a 3 by 3 grid of weights. A filter slides over the image, one
+position at a time, and at each position multiplies the 9 pixels under it by its 9 weights and adds
+them up. Where the strokes match its pattern (an edge, a corner, a slope), the total is high. The
+result is a **feature map**: 26 by 26 numbers saying where that pattern was found.
+
+Then two fixed rules. **ReLU** turns negative responses into zero: the pattern was there, or it
+wasn't. **Max-pooling** keeps only the strongest response in each 2 by 2 square, halving each map to
+13 by 13 while keeping what was found.
+
+Finally, all 8 × 13 × 13 = 1,352 numbers **vote**. Each has its own weight for each digit, and
+**softmax** turns the ten totals into probabilities that add up to 1. In all, 13,610 weights, and the
+network learns every one of them.
+
+<LookFor>
+
+- Turn the scene: the digit on the left, eight glowing maps, eight smaller pooled maps, ten bars.
+- Each map glows in different places on the same 7: every filter found a different pattern in it.
+- The tallest bar is the network's answer. For this 7 it is nearly certain.
+
+</LookFor>
+
+<GoDeeper>
+
+### Convolution
+
+Filter $$k$$ has weights $$W_k \in \mathbb{R}^{3 \times 3}$$ and a bias $$b_k$$. Its response at row
+$$i$$, column $$j$$ is the weighted sum of the 3 by 3 patch there, passed through ReLU:
+
+$$
+A_k[i, j] = \max\!\left(0,\; b_k + \sum_{u=0}^{2} \sum_{v=0}^{2} W_k[u, v] \, x[i + u, j + v]\right)
+$$
+
+### Pooling and the vote
+
+Pooling keeps the largest of each 2 by 2 square, $$P_k[i, j] = \max A_k[2i{:}2i{+}2,\, 2j{:}2j{+}2]$$.
+The 1,352 pooled values $$p$$ then become ten scores, and softmax makes them probabilities:
+
+$$
+z = p \, W_{\text{dense}} + b, \qquad \hat{y}_c = \frac{e^{z_c}}{\sum_{c'=0}^{9} e^{z_{c'}}}
+$$
+
+### The code
+
+The whole forward pass, as the live runs, the stations and your drawings use it. Every 3 by 3 patch
+is gathered at once, so one matrix product applies all 8 filters everywhere:
+
+```python title="apps/api/src/glassbox_api/journeys/digits/model.py"
+    patches = sliding_window_view(x, (KERNEL, KERNEL), axis=(1, 2)).reshape(n, CONV, CONV, -1)
+    pre = patches @ net.conv_w.reshape(FILTERS, -1).T + net.conv_b
+    conv = np.maximum(pre, 0)
+    pooled = conv.reshape(n, POOLED, POOL, POOLED, POOL, FILTERS).max(axis=(2, 4))
+    logits = pooled.reshape(n, -1) @ net.dense_w + net.dense_b
+    shifted = np.exp(logits - logits.max(axis=1, keepdims=True))
+```
+
+</GoDeeper>

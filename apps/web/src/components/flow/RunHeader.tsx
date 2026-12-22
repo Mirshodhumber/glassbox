@@ -18,6 +18,7 @@ export function runState(run: Run, live: boolean): { label: string; tone: keyof 
   if (live || run.status === "running") return { label: "Live", tone: "live" };
   if (run.status === "error") return { label: run.error?.startsWith("Interrupted") ? "Interrupted" : "Failed", tone: "error" };
   if (run.result?.diverged === true) return { label: "Diverged", tone: "warn" };
+  if (run.result?.stuck === true) return { label: "Stuck", tone: "warn" };
   return { label: "Finished", tone: "ok" };
 }
 
