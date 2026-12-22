@@ -71,7 +71,8 @@ what came out, and what it measured. Nothing on screen is a pre-made animation.
 - **Typed end to end** — the TypeScript client is generated from the API's OpenAPI schema, and CI fails if they
   drift apart.
 - **Built to be public** — RFC 9457 error responses, request IDs, CORS, gzip, input bounds, limits on
-  concurrent and stored runs.
+  concurrent, stored and per-visitor runs. Lessons ship with the site, so they open even while a free API
+  server is asleep ([ADR 0006](docs/adr/0006-lessons-ship-with-the-site.md)).
 
 <img src="docs/assets/journey-train-3d.png" width="490" alt="Station 4 in 3D: training neighbourhoods as dots and the model's predicted surface tilting through them, with an epoch scrubber and live-training controls">
 
@@ -150,8 +151,9 @@ set `ANTHROPIC_API_KEY`, before starting the API. Without them the assistant rep
 rest of the site works as usual. To record the answers replay mode plays, start the API with credentials and
 run `uv run python scripts/record_showcase.py` from `apps/api` (a few cents in total), then commit
 `src/glassbox_api/assistant/showcase.json`. Settings are environment variables prefixed `GLASSBOX_`, for
-example `GLASSBOX_ASSISTANT_DAILY_BUDGET_USD` (default 0.50) and `GLASSBOX_TRUSTED_PROXY_HOPS` (set it to 1
-behind a single proxy such as Render's, so each visitor is counted by their own address).
+example `GLASSBOX_ASSISTANT_DAILY_BUDGET_USD` (default 0.50).
+
+**Hosting it** on Vercel and Render, step by step: [docs/deploy.md](docs/deploy.md).
 
 ## Checks
 
@@ -159,6 +161,10 @@ behind a single proxy such as Render's, so each visitor is counted by their own 
 cd apps/api && uv run pytest && uv run ruff check . && uv run mypy src   # API
 npm test -w @glassbox/web && npm run typecheck -w @glassbox/web          # Web
 npm run api:schema                                                       # regenerate the typed client
+
+# After changing the digits model, then after changing what any station shows (from apps/api):
+uv run python scripts/train_digits_reference.py
+uv run python scripts/export_lessons.py ../web/public/lessons
 ```
 
 ## Project structure
@@ -183,7 +189,7 @@ glassbox/
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, TanStack Query, React Three Fiber (three.js) | |
 | Content | MDX narration, KaTeX for math, Shiki for code | |
 | Backend | FastAPI, Pydantic v2, NumPy, SQLAlchemy 2, Alembic | scikit-learn, PyTorch, pgvector, Redis |
-| Data | SQLite locally, Postgres 16 in CI and production | |
+| Data | SQLite by default; the same tests also run on Postgres 16 in CI | |
 | AI | Claude API (Sonnet 5.5) with streaming and tool use, BM25 retrieval, every step traced | pgvector embeddings |
 | Quality | pytest (on SQLite and Postgres), Vitest, ruff, mypy (strict), GitHub Actions | Playwright end-to-end tests |
 

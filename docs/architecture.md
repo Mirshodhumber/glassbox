@@ -1,4 +1,4 @@
-# Architecture (Phase 5)
+# Architecture
 
 The full target architecture is in the [system design](design/2026-12-15-glassbox-design.md). This page
 describes what exists today.
@@ -13,6 +13,7 @@ flowchart LR
     HOOK[useRunStream<br/>EventSource]
     QUERY[TanStack Query]
     CLIENT["@glassbox/api-client<br/>generated from OpenAPI"]
+    LESSONS[/public/lessons<br/>station data as files/]
   end
 
   subgraph API["apps/api — FastAPI"]
@@ -25,7 +26,7 @@ flowchart LR
     GUARD[cost guards<br/>daily budget · per-visitor limit]
     SERVICE[RunsService<br/>caps active runs]
     PIPE[house_prices.pipeline<br/>traced run]
-    REF[reference model<br/>built once per process]
+    REF[reference models<br/>shipped trained, or built at start]
     CORE[dataset + model<br/>NumPy]
     TRACER[Tracer]
     BUS[EventBus]
@@ -36,7 +37,10 @@ flowchart LR
   CLAUDE([Claude API<br/>Sonnet 5.5, streamed])
 
   LANDING --> CLIENT -- "POST /runs" --> RUNS --> SERVICE --> PIPE --> CORE
-  JOURNEY --> QUERY --> CLIENT --> JOURNEYS --> REF --> CORE
+  JOURNEY --> LESSONS
+  JOURNEYS -. "export_lessons.py" .-> LESSONS
+  JOURNEYS --> REF --> CORE
+  QUERY --> CLIENT
   CLIENT --> PREDICT --> REF
   CORE --> CSV
   PIPE -- "run.span(...)" --> TRACER --> DB
@@ -53,6 +57,10 @@ flowchart LR
 (gradient descent, evaluation, explanations) are pure NumPy. The live run calls them while recording
 spans; the reference model calls them once with the default settings and feeds the station pages and
 predictions. So a station page always shows exactly what a default live run computes.
+
+**Station pages read files, not the API.** The website carries every station's data as JSON exported from
+the API, so lessons open while a free API server is asleep; tests fail if the files fall behind
+([ADR 0006](adr/0006-lessons-ship-with-the-site.md)). Hosting is described in [deploy.md](deploy.md).
 
 ## A live run, step by step
 
@@ -117,6 +125,7 @@ still finishes and is stored. Details and trade-offs: [ADR 0004](adr/0004-assist
 | Limit | Default | Setting |
 |---|---|---|
 | Runs in progress at once | 3 (then `429`) | `GLASSBOX_MAX_ACTIVE_RUNS` |
+| Live runs per visitor | no limit locally, 30 an hour online (then `429` with `Retry-After`) | `GLASSBOX_LIVE_RUNS_PER_HOUR` |
 | Runs kept in the database | 200 (oldest finished deleted with their spans and metrics) | `GLASSBOX_MAX_STORED_RUNS` |
 | Input/output preview size | 500 characters | — |
 | Points in any station payload | 1,500 | — |
@@ -129,6 +138,5 @@ still finishes and is stored. Details and trade-offs: [ADR 0004](adr/0004-assist
 
 ## What changes next
 
-Phase 6 adds two journeys (handwritten digits with a small CNN, review sentiment with embeddings), each
-tracing into the same format. Redis (live events and rate limits shared across API instances) arrives with
-the playground in Phase 7; until then the event bus and the per-visitor limit live in one process.
+The planned playground (train on your own CSV) would add uploads. Live events and per-visitor limits live in
+one process, which is enough for one API instance; Redis would share them across several.

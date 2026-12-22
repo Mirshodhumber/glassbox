@@ -304,7 +304,8 @@ First integration: a road-condition ML project, subject to its owners' agreement
 - Training runs have time and memory limits; one active playground run per visitor.
 - Connected-project keys stored hashed; ingest endpoint rate-limited.
 - Health checks, structured logs with request IDs, error tracking (Sentry), uptime check.
-- Free backend hosting can "fall asleep" when idle. The landing page and journey content are served
+- *(Built differently: see [ADR 0006](../adr/0006-lessons-ship-with-the-site.md) and [deploy.md](../deploy.md).)*
+  Free backend hosting can "fall asleep" when idle. The landing page and journey content are served
   from Vercel (always fast); the API is kept warm by the uptime check, and journeys use pre-trained
   models plus short live "watch it train" runs, so nothing a recruiter clicks waits on a long job.
 

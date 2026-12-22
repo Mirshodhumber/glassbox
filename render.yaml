@@ -1,0 +1,33 @@
+# Render Blueprint: the Glassbox API as a free web service. The website runs on Vercel (docs/deploy.md).
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: glassbox-ml-api
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      paths:
+        - apps/api/**
+        - render.yaml
+    envVars:
+      - key: GLASSBOX_ENVIRONMENT
+        value: production
+      # The site's own Vercel addresses: production and previews.
+      - key: GLASSBOX_CORS_ORIGIN_REGEX
+        value: https://glassbox[a-z0-9-]*\.vercel\.app
+      - key: GLASSBOX_MAX_ACTIVE_RUNS
+        value: "2"
+      - key: GLASSBOX_LIVE_RUNS_PER_HOUR
+        value: "30"
+      - key: GLASSBOX_LIST_VISITOR_TEXT
+        value: "false"
+      # Set by Cloudflare, which sits in front of every onrender.com address.
+      - key: GLASSBOX_VISITOR_HEADER
+        value: CF-Connecting-IP
+      # A tenth of a processor: more math threads would only compete with each other.
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
