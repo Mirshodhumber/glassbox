@@ -7,6 +7,11 @@
 
 **Watch machine learning happen — step by step.**
 
+### [▶ Open the live site](https://glassbox-ml.vercel.app)
+
+The lessons open straight away. Live training runs on a free server that sleeps when nobody is using it, so the
+first run can take about a minute to start. The assistant is switched off there; it needs a model key.
+
 Glassbox is the opposite of a black box. It records every step of a real model — loading data, training,
 evaluating, predicting — and streams it to the browser as it runs. Click any step to see what went in,
 what came out, and what it measured. Nothing on screen is a pre-made animation.

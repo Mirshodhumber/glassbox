@@ -1,5 +1,7 @@
 # Putting Glassbox online
 
+Live since 2026-12-22: the website at <https://glassbox-ml.vercel.app>, the API at <https://glassbox-ml-api.onrender.com>.
+
 | Part | Where | Set up by |
 |---|---|---|
 | Website (`apps/web`) | Vercel, Hobby plan | importing the repository, Root Directory `apps/web` |
