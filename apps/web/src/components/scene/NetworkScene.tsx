@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { Label } from "./Frame";
 import { type Instance, Instances } from "./Instances";
+import { NETWORK_CAMERA } from "./network-view";
 import type { SceneView } from "./Scene3D";
 import { SceneCanvas } from "./SceneCanvas";
 
@@ -86,7 +87,7 @@ export default function NetworkScene({ input, maps, pooled, probabilities, predi
   const labelY = 0.18;
 
   return (
-    <SceneCanvas view={view} camera={[1.6, 2.2, 7.2]} target={[0.2, 1.2, -0.6]}>
+    <SceneCanvas view={view} camera={NETWORK_CAMERA.position} target={NETWORK_CAMERA.target}>
       <Instances items={items} shape="box" reducedMotion={view.reducedMotion} />
       {links.map((points, i) => (
         <Line key={i} points={points} color="#3f3f46" lineWidth={1} />
