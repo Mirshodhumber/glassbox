@@ -39,29 +39,25 @@ STATIONS = (
         slug="prepare",
         order=2,
         title="A first look",
-        summary="Lay hundreds of the same digit on top of each other and see where the "
-        "clues are.",
+        summary="Lay hundreds of the same digit on top of each other and see where the clues are.",
     ),
     StationSummary(
         slug="network",
         order=3,
         title="How it sees",
-        summary="It looks for eight small patterns, marks where it finds them, then "
-        "takes a vote.",
+        summary="It looks for eight small patterns, marks where it finds them, then takes a vote.",
     ),
     StationSummary(
         slug="train",
         order=4,
         title="How it learned",
-        summary="It starts out guessing. Watch it correct itself, 32 pictures at a "
-        "time.",
+        summary="It starts out guessing. Watch it correct itself, 32 pictures at a time.",
     ),
     StationSummary(
         slug="evaluate",
         order=5,
         title="How often it's wrong",
-        summary="1,000 digits it was never shown: what it gets right, and what it mixes "
-        "up.",
+        summary="1,000 digits it was never shown: what it gets right, and what it mixes up.",
     ),
     StationSummary(
         slug="predict",

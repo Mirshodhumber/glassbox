@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { EXTENT, NETWORK_CAMERA } from "./network-view";
 import { FOV } from "./stage";
 
-/** Every scene is drawn in a 4:3 frame. */
-const ASPECT = 4 / 3;
+/** This scene is drawn in a low, 16:9 frame. */
+const ASPECT = 16 / 9;
 
 function reach(angle: number): { x: number; y: number } {
   const target = new Vector3(...NETWORK_CAMERA.target);

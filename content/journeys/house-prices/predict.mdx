@@ -1,19 +1,16 @@
-Now the model is trained, it can price a neighbourhood it has never seen. Pick an example or move
+Your turn. The machine can price a neighbourhood it has never seen. Pick an example or move
 the sliders, and the price updates as you go.
 
-Because the model is a sum, every prediction comes with its own explanation. It starts from the
-**baseline**, the price of a neighbourhood where every feature is exactly average. Each feature then
-adds or takes away an amount that depends on how far it is from average.
+Because the recipe only adds and takes away, every guess explains itself. It starts from the price of
+a neighbourhood where every clue is exactly average. Each clue then adds or takes away an amount that
+depends on how far it is from average.
 
 That is why the parts always add up to the total. There is no hidden step: you can check the
 arithmetic yourself.
 
-Explaining a prediction as contributions that add up to the answer is the same idea that tools
-like SHAP apply to far more complex models.
-
 <LookFor>
 
-- The tower starts at the baseline. Each block is one feature pushing the price up or down.
+- The tower starts at the average. Each block is one clue pushing the price up or down.
 - Raise the income: its block grows and the tower gets taller.
 - Move north (raise the latitude) and its block pulls the price down.
 

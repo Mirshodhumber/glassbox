@@ -23,7 +23,8 @@ export function DigitsNetworkView({ data, narration }: { data: DigitsNetworkStat
 
   const scene = (
     <Scene3D
-      label={"One test digit on its way through"}
+      low
+      label="One test digit on its way through"
       description={`${description} Every little box is one number it worked out.`}
       fallback={
         <LayerStrip input={example.pixels} maps={maps} pooled={pooled} probabilities={data.probabilities} predicted={data.predicted} label={example.label} />

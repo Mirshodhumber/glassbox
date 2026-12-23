@@ -23,6 +23,7 @@ function Trip({ result }: { result: DigitPrediction }) {
   const pooled = useMemo(() => result.pooled_maps.map(decodePixels), [result.pooled_maps]);
   return (
     <Scene3D
+      low
       label="Your digit on its way through"
       description={`${describeNetwork({ subject: "Your drawing", predicted: result.digit, probabilities: result.probabilities, maps })} Every little box is one number it worked out.`}
       fallback={<LayerStrip input={input} maps={maps} pooled={pooled} probabilities={result.probabilities} predicted={result.digit} />}

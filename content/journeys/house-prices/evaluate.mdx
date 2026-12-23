@@ -1,23 +1,23 @@
-A model that only did well on the data it trained on would be useless. So before training, one
-neighbourhood in five was set aside as a **test set**, and the model never saw it.
+Doing well on examples you've already seen proves nothing. So before any learning, one neighbourhood
+in five was set aside, and the machine never saw it.
 
-Now it predicts prices for those test neighbourhoods, and we compare with the truth. Three scores
-sum up how close it got:
+Now it guesses the prices of those, and we compare with the truth. Three scores sum up how close it
+got:
 
 - **The typical miss**, in dollars. Engineers call it MAE, the mean absolute error.
 - **The same, with big misses counted extra.** That is RMSE.
 - **How much of the differences in price it explains**, from 0 (no better than guessing the average)
   to 1 (perfect). That is R².
 
-A score means little without a comparison, so we also score a "model" that always guesses the
-average training price. Beating it by a wide margin shows the weights learned something real.
+A score means little on its own, so we also score a "machine" that always guesses the average price.
+Beating it by a wide margin shows that something real was learned.
 
-The model isn't perfect. It is a straight-line recipe, so some neighbourhoods are badly missed. The
-scene shows which ones.
+It's far from perfect. The recipe can only add and take away fixed amounts, so some neighbourhoods
+are badly missed. The scene shows which ones.
 
 <LookFor>
 
-- Each stick is one test neighbourhood. The dot is its real price; the other end is the model's
+- Each stick is one test neighbourhood. The dot is its real price; the other end is the machine's
   guess.
 - Long pink sticks are the big misses. Look at where they gather.
 - Short green sticks are near misses. The strongest pink marks the worst tenth of guesses in this sample.

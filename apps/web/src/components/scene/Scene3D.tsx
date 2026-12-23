@@ -18,10 +18,13 @@ type Props = {
   controls?: ReactNode;
   /** Renders the 3D scene. Scenes are lazy-loaded, so three.js is only fetched when this runs. */
   scene: (view: SceneView) => ReactNode;
+  /** For a scene much wider than it is tall. */
+  low?: boolean;
 };
 
 /** Decides between the 3D scene and its 2D fallback, and frames either with controls and a description. */
-export function Scene3D({ label, description, fallback, controls, scene }: Props) {
+export function Scene3D({ label, description, fallback, controls, scene, low = false }: Props) {
+  const shape = low ? "aspect-video" : "aspect-[4/3]";
   const webgl = useWebGL();
   const wide = useMediaQuery("(min-width: 768px)");
   const reducedMotion = useReducedMotion();
@@ -57,9 +60,9 @@ export function Scene3D({ label, description, fallback, controls, scene }: Props
       </div>
 
       {!known ? (
-        <div aria-hidden className="aspect-[4/3] bg-shut" />
+        <div aria-hidden className={`${shape} bg-shut`} />
       ) : show3D ? (
-        <div key={resetKey} className="relative aspect-[4/3] overflow-hidden bg-shut">
+        <div key={resetKey} className={`relative ${shape} overflow-hidden bg-shut`}>
           {scene({ autoRotate: rotating && !reducedMotion, reducedMotion })}
           <p aria-hidden className="pointer-events-none absolute bottom-2 left-3 text-xs text-soft">
             Drag to turn, scroll to zoom

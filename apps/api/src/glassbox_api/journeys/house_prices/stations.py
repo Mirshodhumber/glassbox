@@ -119,8 +119,7 @@ STATIONS = (
         slug="predict",
         order=6,
         title="Your turn",
-        summary="Set the clues yourself and see what each one adds to the price or "
-        "takes away.",
+        summary="Set the clues yourself and see what each one adds to the price or takes away.",
     ),
 )
 

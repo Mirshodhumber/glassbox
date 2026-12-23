@@ -63,7 +63,7 @@ export function strongestMap(maps: Uint8Array[]): number {
   return best;
 }
 
-const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
+const percent = (p: number) => (p >= 0.9995 ? "over 99.9%" : `${(p * 100).toFixed(1)}%`);
 
 /** The network scene in words, from the same numbers it draws: what a screen reader announces. */
 export function describeNetwork({
@@ -78,7 +78,7 @@ export function describeNetwork({
   maps: Uint8Array[];
 }): string {
   const [first, second] = topGuesses(probabilities, 2);
-  const runnerUp = second ? `, then ${percent(second.p)} for ${second.digit}` : "";
+  const runnerUp = second && second.p >= 0.001 ? `, then ${percent(second.p)} for ${second.digit}` : "";
   return (
     `${subject} goes in as 784 numbers. Pattern ${strongestMap(maps) + 1} finds the most. ` +
     `Then 1,352 spots vote: ${percent(first?.p ?? 0)} for ${predicted}${runnerUp}.`

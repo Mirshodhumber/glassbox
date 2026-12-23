@@ -1,26 +1,27 @@
-The model is a simple recipe: start from an average price, then add or subtract a fixed amount for
-each clue. Those amounts are the **weights**. Training means finding the weights that bring the
-predictions as close to the real prices as possible.
+The machine is a simple recipe: start from the average price, then add or take away a fixed amount
+for each of the seven clues. Learning means finding the right amounts.
 
-It starts knowing nothing. Every weight is zero, so it predicts the average for everyone. Then it
-repeats one move, called **gradient descent**:
+It starts knowing nothing. Every amount is zero, so it guesses the average for everyone. Then it
+repeats one move:
 
-1. Predict a price for every training neighbourhood.
-2. Measure how wrong that was, on average: the **loss**.
-3. Work out which way each weight should move to shrink the loss, and nudge it a little that way.
+1. Guess a price for every neighbourhood it learns from.
+2. Measure how wrong the guesses were, on average.
+3. Work out which way to nudge each amount so that they would be a little less wrong. Nudge it.
 
-One pass over the data is an **epoch**. After 150 epochs the loss has stopped falling, and the model
-is about as good as this recipe gets.
+After 150 rounds of this, the error has stopped shrinking. That's as good as this recipe gets.
 
-How big is a nudge? That's the **learning rate**. Too small and training crawls. Too big and every
-step overshoots: the errors grow instead of shrinking, and training blows up. Try it live.
+How big should a nudge be? Too small, and learning crawls. Too big, and every step overshoots: the
+error grows instead of shrinking, and the run breaks. Try it live.
+
+Engineers call the amounts **weights**, the error the **loss**, a round an **epoch**, and the size of
+a nudge the **learning rate**. The whole method is **gradient descent**.
 
 <LookFor>
 
-- Scrub through the epochs. The flat surface is the model, tilting into the cloud of real
-  neighbourhoods.
-- It tilts fast at first, then settles: the same shape as the loss curve.
-- Train it live with a learning rate of 0.5 and watch it overshoot.
+- Move through the rounds. The flat sheet is every price the machine would guess, tilting into the
+  cloud of real neighbourhoods.
+- It tilts fast at first, then settles.
+- Train it live with a step size of 0.5 and watch it overshoot.
 
 </LookFor>
 

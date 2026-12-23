@@ -193,7 +193,7 @@
     "journey": "house-prices",
     "station": "data",
     "title": "What it learned from",
-    "text": "Every row in this dataset is one neighbourhood in California, as counted by the 1990 US Census:\na block group of roughly 600 to 3,000 people. For each one, the census recorded where it is, how old\nits homes are, how many rooms, bedrooms, people and households it has, the median household income,\nand the median value of its homes.\n\nThat last column is what we want to predict. Everything else is a clue.\n\nNotice what a row is _not_: it isn't one house. Prices are neighbourhood medians, so the model will\nlearn what typical homes in an area are worth, not what one particular house sells for.\n\nBefore any machine learning happens, the first job is to look. What does each column mean, what\nrange does it cover, and does anything look strange? The charts below answer that for every column."
+    "text": "Every row in this dataset is one neighbourhood in California, as counted by the 1990 US Census:\na block group of roughly 600 to 3,000 people. For each one, the census recorded where it is, how old\nits homes are, how many rooms, bedrooms, people and households it has, the median household income,\nand the median value of its homes.\n\nThat last column is what we want to predict. Everything else is a clue.\n\nNotice what a row is _not_: it isn't one house. Prices are neighbourhood medians, so the machine will\nlearn what typical homes in an area are worth, not what one particular house sells for.\n\nBefore any learning happens, the first job is to look. What does each column mean, what\nrange does it cover, and does anything look strange? The charts below answer that for every column."
   },
   {
     "id": "house-prices/data#look-for",
@@ -221,7 +221,7 @@
     "journey": "house-prices",
     "station": "clean",
     "title": "Bad rows out",
-    "text": "Real data is messy, and a model believes everything you show it. Cleaning means removing rows that\nwould teach it something untrue, and writing down why, so anyone can check.\n\nThree rules run here, in order:\n\n1. Capped prices. The census wrote every home worth more than $500,000 as exactly $500,001.\n   Their real value is unknown, so keeping them would teach the model a ceiling that isn't real.\n2. Implausible rooms. A few neighbourhoods average more than 20 rooms per household. Those are\n   mostly holiday homes or data errors, not typical housing.\n3. Implausible occupancy. More than 10 people per household usually means dormitories, prisons\n   or barracks were counted as households.\n\nTogether they remove about one row in twenty: a small price for a model that learns from honest\ndata."
+    "text": "Real data is messy, and a machine believes everything you show it. Cleaning means removing rows that\nwould teach it something untrue, and writing down why, so anyone can check.\n\nThree rules run here, in order:\n\n1. Capped prices. The census wrote every home worth more than $500,000 as exactly $500,001.\n   Their real value is unknown, so keeping them would teach it a ceiling that isn't real.\n2. Implausible rooms. A few neighbourhoods average more than 20 rooms per household. Those are\n   mostly holiday homes or data errors, not typical housing.\n3. Implausible occupancy. More than 10 people per household usually means dormitories, prisons\n   or barracks were counted as households.\n\nTogether they remove about one row in twenty: a small price for learning from honest\ndata."
   },
   {
     "id": "house-prices/clean#look-for",
@@ -249,14 +249,14 @@
     "journey": "house-prices",
     "station": "features",
     "title": "Better clues",
-    "text": "A model can only compare numbers that mean the same thing from row to row. Raw totals don't: a\nneighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.\n\nSo we turn totals into ratios:\n\n- rooms per household: how roomy a typical home is,\n- bedrooms per room: low means more living space besides bedrooms,\n- people per household: how crowded homes are.\n\nThese are _engineered features_, made from other columns. With median income, house age, latitude\nand longitude, they give the model seven clues.\n\nThe bars below show how strongly each clue moves with price. Median income is by far the strongest:\nricher neighbourhoods have pricier homes. But no single clue explains everything, which is why the\nmodel gets all seven."
+    "text": "A machine can only compare numbers that mean the same thing from row to row. Raw totals don't: a\nneighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.\n\nSo we turn totals into ratios:\n\n- rooms per household: how roomy a typical home is,\n- bedrooms per room: low means more living space besides bedrooms,\n- people per household: how crowded homes are.\n\nWith income, the age of the homes, and how far north and west they are, that makes seven clues.\nEngineers call a clue a feature.\n\nThe bars below show how strongly each clue moves with price. Income is by far the strongest:\nricher neighbourhoods have pricier homes. But no single clue explains everything, which is why the\nmachine gets all seven."
   },
   {
     "id": "house-prices/features#look-for",
     "journey": "house-prices",
     "station": "features",
     "title": "Better clues · What to look for",
-    "text": "- Choose any two features for the floor of the chart. Height is always the price.\n- Income against price climbs clearly; most other pairs are a loose cloud.\n- How wide the cloud spreads is what those features alone can't explain."
+    "text": "- Choose any two clues for the floor of the chart. Height is always the price.\n- Income against price climbs clearly; most other pairs are a loose cloud.\n- How wide the cloud spreads is what those two alone can't explain."
   },
   {
     "id": "house-prices/features#correlation",
@@ -284,14 +284,14 @@
     "journey": "house-prices",
     "station": "train",
     "title": "How it learned",
-    "text": "The model is a simple recipe: start from an average price, then add or subtract a fixed amount for\neach clue. Those amounts are the weights. Training means finding the weights that bring the\npredictions as close to the real prices as possible.\n\nIt starts knowing nothing. Every weight is zero, so it predicts the average for everyone. Then it\nrepeats one move, called gradient descent:\n\n1. Predict a price for every training neighbourhood.\n2. Measure how wrong that was, on average: the loss.\n3. Work out which way each weight should move to shrink the loss, and nudge it a little that way.\n\nOne pass over the data is an epoch. After 150 epochs the loss has stopped falling, and the model\nis about as good as this recipe gets.\n\nHow big is a nudge? That's the learning rate. Too small and training crawls. Too big and every\nstep overshoots: the errors grow instead of shrinking, and training blows up. Try it live."
+    "text": "The machine is a simple recipe: start from the average price, then add or take away a fixed amount\nfor each of the seven clues. Learning means finding the right amounts.\n\nIt starts knowing nothing. Every amount is zero, so it guesses the average for everyone. Then it\nrepeats one move:\n\n1. Guess a price for every neighbourhood it learns from.\n2. Measure how wrong the guesses were, on average.\n3. Work out which way to nudge each amount so that they would be a little less wrong. Nudge it.\n\nAfter 150 rounds of this, the error has stopped shrinking. That's as good as this recipe gets.\n\nHow big should a nudge be? Too small, and learning crawls. Too big, and every step overshoots: the\nerror grows instead of shrinking, and the run breaks. Try it live.\n\nEngineers call the amounts weights, the error the loss, a round an epoch, and the size of\na nudge the learning rate. The whole method is gradient descent."
   },
   {
     "id": "house-prices/train#look-for",
     "journey": "house-prices",
     "station": "train",
     "title": "How it learned · What to look for",
-    "text": "- Scrub through the epochs. The flat surface is the model, tilting into the cloud of real\n  neighbourhoods.\n- It tilts fast at first, then settles: the same shape as the loss curve.\n- Train it live with a learning rate of 0.5 and watch it overshoot."
+    "text": "- Move through the rounds. The flat sheet is every price the machine would guess, tilting into the\n  cloud of real neighbourhoods.\n- It tilts fast at first, then settles.\n- Train it live with a step size of 0.5 and watch it overshoot."
   },
   {
     "id": "house-prices/train#the-model",
@@ -326,14 +326,14 @@
     "journey": "house-prices",
     "station": "evaluate",
     "title": "How far off it is",
-    "text": "A model that only did well on the data it trained on would be useless. So before training, one\nneighbourhood in five was set aside as a test set, and the model never saw it.\n\nNow it predicts prices for those test neighbourhoods, and we compare with the truth. Three scores\nsum up how close it got:\n\n- The typical miss, in dollars. Engineers call it MAE, the mean absolute error.\n- The same, with big misses counted extra. That is RMSE.\n- How much of the differences in price it explains, from 0 (no better than guessing the average)\n  to 1 (perfect). That is R².\n\nA score means little without a comparison, so we also score a \"model\" that always guesses the\naverage training price. Beating it by a wide margin shows the weights learned something real.\n\nThe model isn't perfect. It is a straight-line recipe, so some neighbourhoods are badly missed. The\nscene shows which ones."
+    "text": "Doing well on examples you've already seen proves nothing. So before any learning, one neighbourhood\nin five was set aside, and the machine never saw it.\n\nNow it guesses the prices of those, and we compare with the truth. Three scores sum up how close it\ngot:\n\n- The typical miss, in dollars. Engineers call it MAE, the mean absolute error.\n- The same, with big misses counted extra. That is RMSE.\n- How much of the differences in price it explains, from 0 (no better than guessing the average)\n  to 1 (perfect). That is R².\n\nA score means little on its own, so we also score a \"machine\" that always guesses the average price.\nBeating it by a wide margin shows that something real was learned.\n\nIt's far from perfect. The recipe can only add and take away fixed amounts, so some neighbourhoods\nare badly missed. The scene shows which ones."
   },
   {
     "id": "house-prices/evaluate#look-for",
     "journey": "house-prices",
     "station": "evaluate",
     "title": "How far off it is · What to look for",
-    "text": "- Each stick is one test neighbourhood. The dot is its real price; the other end is the model's\n  guess.\n- Long pink sticks are the big misses. Look at where they gather.\n- Short green sticks are near misses. The strongest pink marks the worst tenth of guesses in this sample."
+    "text": "- Each stick is one test neighbourhood. The dot is its real price; the other end is the machine's\n  guess.\n- Long pink sticks are the big misses. Look at where they gather.\n- Short green sticks are near misses. The strongest pink marks the worst tenth of guesses in this sample."
   },
   {
     "id": "house-prices/evaluate#the-scores",
@@ -354,14 +354,14 @@
     "journey": "house-prices",
     "station": "predict",
     "title": "Your turn",
-    "text": "Now the model is trained, it can price a neighbourhood it has never seen. Pick an example or move\nthe sliders, and the price updates as you go.\n\nBecause the model is a sum, every prediction comes with its own explanation. It starts from the\nbaseline, the price of a neighbourhood where every feature is exactly average. Each feature then\nadds or takes away an amount that depends on how far it is from average.\n\nThat is why the parts always add up to the total. There is no hidden step: you can check the\narithmetic yourself.\n\nExplaining a prediction as contributions that add up to the answer is the same idea that tools\nlike SHAP apply to far more complex models."
+    "text": "Your turn. The machine can price a neighbourhood it has never seen. Pick an example or move\nthe sliders, and the price updates as you go.\n\nBecause the recipe only adds and takes away, every guess explains itself. It starts from the price of\na neighbourhood where every clue is exactly average. Each clue then adds or takes away an amount that\ndepends on how far it is from average.\n\nThat is why the parts always add up to the total. There is no hidden step: you can check the\narithmetic yourself."
   },
   {
     "id": "house-prices/predict#look-for",
     "journey": "house-prices",
     "station": "predict",
     "title": "Your turn · What to look for",
-    "text": "- The tower starts at the baseline. Each block is one feature pushing the price up or down.\n- Raise the income: its block grows and the tower gets taller.\n- Move north (raise the latitude) and its block pulls the price down."
+    "text": "- The tower starts at the average. Each block is one clue pushing the price up or down.\n- Raise the income: its block grows and the tower gets taller.\n- Move north (raise the latitude) and its block pulls the price down."
   },
   {
     "id": "house-prices/predict#explaining-a-prediction",

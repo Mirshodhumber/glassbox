@@ -161,7 +161,8 @@
     max-width: 100%;
   }
   &.cut .w {
-    gap: 3px;
+    flex-wrap: wrap;
+    gap: 6px 3px;
   }
   &.large {
     zoom: 1.35;
