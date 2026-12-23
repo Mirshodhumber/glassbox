@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import type { ReactNode } from "react";
 
 import type { SceneView } from "./Scene3D";
+import { FOV } from "./stage";
 
 type Props = {
   view: SceneView;
@@ -21,7 +22,7 @@ type Props = {
 export function SceneCanvas({ view, children, camera = [6, 4.5, 7], target = [0, 1, 0] }: Props) {
   return (
     <Canvas
-      camera={{ position: camera, fov: 38 }}
+      camera={{ position: camera, fov: FOV }}
       dpr={[1, 2]}
       frameloop={view.autoRotate ? "always" : "demand"}
       aria-hidden
