@@ -13,8 +13,8 @@ type Props = {
 function Stage({ title, shape, children }: { title: string; shape: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs font-medium text-zinc-300">
-        {title} <span className="font-normal text-zinc-500">{shape}</span>
+      <p className="text-xs font-medium text-ink">
+        {title} <span className="font-normal text-soft">{shape}</span>
       </p>
       <div className="mt-2">{children}</div>
     </div>
@@ -22,8 +22,8 @@ function Stage({ title, shape, children }: { title: string; shape: string; child
 }
 
 const Arrow = () => (
-  <span aria-hidden className="self-center text-zinc-600 max-sm:rotate-90">
-    →
+  <span aria-hidden className="self-center text-xl text-soft max-sm:rotate-90">
+    ›
   </span>
 );
 
@@ -38,7 +38,7 @@ export function LayerStrip({ input, maps, pooled, probabilities, predicted, labe
       <Stage title="8 filters" shape="26×26 each">
         <div className="grid w-40 grid-cols-4 gap-1">
           {maps.map((map, i) => (
-            <PixelGrid key={i} pixels={map} size={26} tone="cyan" label={`What filter ${i + 1} found`} className="w-full" />
+            <PixelGrid key={i} pixels={map} size={26} tone="found" label={`What filter ${i + 1} found`} className="w-full" />
           ))}
         </div>
       </Stage>
@@ -46,7 +46,7 @@ export function LayerStrip({ input, maps, pooled, probabilities, predicted, labe
       <Stage title="Pooled" shape="13×13 each">
         <div className="grid w-28 grid-cols-4 gap-1">
           {pooled.map((map, i) => (
-            <PixelGrid key={i} pixels={map} size={13} tone="emerald" label={`Filter ${i + 1} after pooling`} className="w-full" />
+            <PixelGrid key={i} pixels={map} size={13} tone="found" label={`Filter ${i + 1} after pooling`} className="w-full" />
           ))}
         </div>
       </Stage>

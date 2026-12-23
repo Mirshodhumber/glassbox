@@ -25,7 +25,7 @@ describe("station titles", () => {
   });
 
   it("fall back to the slug for an unknown station", () => {
-    expect(stationTitle("digits", "network")).toBe("The network");
+    expect(stationTitle("digits", "network")).toBe("How it sees");
     expect(stationTitle("nowhere", "mystery")).toBe("Mystery");
   });
 });

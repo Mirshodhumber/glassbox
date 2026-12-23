@@ -23,8 +23,9 @@ function Trip({ result }: { result: DigitPrediction }) {
   const pooled = useMemo(() => result.pooled_maps.map(decodePixels), [result.pooled_maps]);
   return (
     <Scene3D
-      label="Your digit through every layer"
-      description={`${describeNetwork({ subject: "Your drawing", predicted: result.digit, probabilities: result.probabilities, maps })} Every box is one number the network computed for it.`}
+      low
+      label="Your digit on its way through"
+      description={`${describeNetwork({ subject: "Your drawing", predicted: result.digit, probabilities: result.probabilities, maps })} Every little box is one number it worked out.`}
       fallback={<LayerStrip input={input} maps={maps} pooled={pooled} probabilities={result.probabilities} predicted={result.digit} />}
       scene={(view) => <NetworkScene input={input} maps={maps} pooled={pooled} probabilities={result.probabilities} predicted={result.digit} view={view} />}
     />
@@ -49,7 +50,7 @@ export function DigitsDrawView({ data, narration }: { data: DigitsPredictStation
 
   const scene = (
     <div className="space-y-4">
-      <div className="grid gap-4 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/10 sm:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid gap-4 border-4 border-edge bg-pane p-4 sm:grid-cols-[auto_minmax(0,1fr)]">
         <DrawingPad
           start={start}
           onDraw={(pixels) => mutate(pixels)}
@@ -61,40 +62,35 @@ export function DigitsDrawView({ data, narration }: { data: DigitsPredictStation
         <div className="min-w-0 space-y-3">
           <div aria-live="polite">
             {predict.isError ? (
-              <p role="alert" className="text-sm text-rose-200">
+              <p role="alert" className="text-sm text-look">
                 {predict.error.message}
               </p>
             ) : result ? (
               result.blank ? (
-                <p className="text-sm text-zinc-300">There&apos;s hardly any ink yet, so any answer would be a guess. Draw a bigger digit.</p>
+                <p className="text-sm text-ink">There&apos;s hardly any ink yet, so any answer would be a guess. Draw a bigger digit.</p>
               ) : (
                 <>
-                  <p className="text-xs text-zinc-500">The network reads</p>
-                  <p className="text-5xl font-semibold tabular-nums text-zinc-50">{result.digit}</p>
-                  <p className="mt-1 text-sm text-zinc-400">
+                  <p className="text-xs text-soft">The machine reads</p>
+                  <p className="text-5xl font-semibold tabular-nums text-ink">{result.digit}</p>
+                  <p className="mt-1 text-sm text-soft">
                     {percent(result.confidence)} sure
-                    {second && second.p >= 0.01 && (
-                      <>
-                        {" "}
-                        · next {second.digit} at {percent(second.p)}
-                      </>
-                    )}
+                    {second && second.p >= 0.01 && `, then ${second.digit} at ${percent(second.p)}`}
                   </p>
-                  {first && first.p < 0.6 && <p className="mt-1 text-xs text-amber-200">Not very sure: it looks like more than one digit.</p>}
+                  {first && first.p < 0.6 && <p className="mt-1 text-xs text-ink">Not very sure: it looks like more than one digit.</p>}
                 </>
               )
             ) : (
-              <p className="text-sm text-zinc-400">{predict.isPending ? "Reading…" : "Draw a digit to see what the network makes of it."}</p>
+              <p className="text-sm text-soft">{predict.isPending ? "Reading…" : "Draw a digit to see what the machine makes of it."}</p>
             )}
           </div>
           {result && !result.blank && (
             <div className="flex items-center gap-2">
               <PixelGrid pixels={decodePixels(result.prepared)} size={28} label="Your drawing, shrunk and centred the way MNIST digits were" className="w-14" />
-              <p className="text-[11px] leading-snug text-zinc-500">What the network actually reads: your strokes shrunk to 20×20, centred on 28×28.</p>
+              <p className="text-xs leading-snug text-soft">What it really reads: your strokes, shrunk and centred.</p>
             </div>
           )}
           <div>
-            <p className="text-xs text-zinc-500">Or start from a test digit:</p>
+            <p className="text-xs text-soft">Or start from a test digit:</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {examples.map((e) => (
                 <button
@@ -105,7 +101,7 @@ export function DigitsDrawView({ data, narration }: { data: DigitsPredictStation
                     mutate([...e.pixels]);
                   }}
                   aria-label={`Load a handwritten ${e.label} from the test set`}
-                  className="grid size-8 place-items-center rounded-md font-mono text-sm text-zinc-300 ring-1 ring-white/10 hover:bg-white/5"
+                  className="chip"
                 >
                   {e.label}
                 </button>

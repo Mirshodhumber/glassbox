@@ -1,25 +1,23 @@
-Every one of the 13,610 weights starts as small random noise, so at first the network is guessing:
-it reads 14% of the test digits right, barely better than picking a digit at random. Training fixes
-that in small steps.
+At first it knows nothing. All of its 13,610 numbers are random, so it guesses: 14% right, barely
+better than picking a digit out of a hat.
 
-Take a **batch** of 32 training images. Run them through the network and measure the **loss**: how
-little probability it gave the right digits. Then **backpropagation** works backwards through every
-layer, through the vote, the pooling and the filters, to find how each weight should move to lower
-that loss. Every weight takes a small step that way. Then the next batch.
+It learns by correcting itself. It looks at 32 training pictures and guesses. Then it checks how much
+of a chance it gave the right answers. From that it works out, for every one of its numbers, which way
+to move so it would have been a little less wrong. Each number takes a tiny step that way. Then come
+the next 32 pictures.
 
-188 batches make one pass over the training images, an **epoch**. After just 47 batches the network
-already reads 88.5% of the test digits; after three epochs, 564 steps in all, it reads 96.5%.
+After 47 rounds it already reads 88.5% of the digits it was never shown. After 564 rounds, which is
+three times through all the training pictures, it reads **96.5%**.
 
-How big is a step? That's the **learning rate**. Too big and something worse than overshooting
-happens here: a filter can be pushed so far that it never responds to anything again. ReLU passes
-nothing back from a filter that is always off, so it can never recover. Lose all eight and the
-network is stuck guessing. Try it live.
+The size of the step matters. Too small and it learns slowly. Too big and something breaks: a pattern
+can be pushed so far that it never matches anything again, and then it can't recover. Lose all eight
+and the machine is stuck guessing forever. You can make that happen below.
 
 <LookFor>
 
-- Scrub from the start: the filters begin as noise and settle into clear patterns of violet and cyan.
-- Accuracy climbs fast in the first checkpoints, then creeps: the easy digits first, the hard ones last.
-- Train live with "Too big" and watch the run end stuck at 10%.
+- Move the slider from the start: the patterns begin as noise and settle into clear shapes.
+- It improves fast at first, then slowly: the easy digits come first, the hard ones last.
+- Train it live with "Too big" and watch it end up stuck at 10%.
 
 </LookFor>
 

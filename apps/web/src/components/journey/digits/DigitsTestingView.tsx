@@ -19,7 +19,7 @@ export function DigitsTestingView({ data, narration }: { data: DigitsEvaluateSta
 
   const scene = (
     <Figure
-      label="Every test digit: what it was, what the network read"
+      label="Every test digit: what it was, what the machine read"
       description={`${tested.toLocaleString("en-US")} digits it never trained on. ${percent(data.accuracy)} land on the green diagonal.${
         worst ? ` Its most common mistake: reading a ${worst.truth} as a ${worst.readAs} (${worst.count} times).` : ""
       }`}
@@ -38,7 +38,7 @@ export function DigitsTestingView({ data, narration }: { data: DigitsEvaluateSta
           <Stat label="Hardest digit" value={String(data.per_digit.indexOf(Math.min(...data.per_digit)))} hint={percent(Math.min(...data.per_digit))} />
         </dl>
         <Panel title="Accuracy for each digit" note={`Out of ${Math.round(tested / 10)} test images of each.`}>
-          <DigitBars values={data.per_digit} format={(v) => percent(v, 0)} label="Test accuracy per digit" tone="emerald" />
+          <DigitBars values={data.per_digit} format={(v) => percent(v, 0)} label="Test accuracy per digit" />
         </Panel>
         <Panel
           title="The mistakes it was surest about"
@@ -48,10 +48,10 @@ export function DigitsTestingView({ data, narration }: { data: DigitsEvaluateSta
             {mistakes.map((m, i) => (
               <li key={i} className="text-center">
                 <PixelGrid pixels={m.image.pixels} size={28} label={`A ${m.image.label} the network read as ${m.predicted}`} className="w-full" />
-                <p className="mt-1 text-[11px] leading-tight text-zinc-400">
-                  read <span className="font-mono text-rose-200">{m.predicted}</span> · {percent(m.confidence, 0)}
+                <p className="mt-1 text-xs leading-tight text-soft">
+                  read <span className="font-mono text-look">{m.predicted}</span> · {percent(m.confidence, 0)}
                   <br />
-                  meant <span className="font-mono text-emerald-200">{m.image.label}</span>
+                  meant <span className="font-mono text-ink">{m.image.label}</span>
                 </p>
               </li>
             ))}

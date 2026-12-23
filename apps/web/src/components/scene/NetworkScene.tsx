@@ -3,6 +3,7 @@
 import { Line } from "@react-three/drei";
 import { useMemo } from "react";
 
+import { CHOSEN, QUIET, STAGE } from "./colours";
 import { Label } from "./Frame";
 import { type Instance, Instances } from "./Instances";
 import { NETWORK_CAMERA } from "./network-view";
@@ -60,15 +61,15 @@ const edge = (plane: Plane, side: 1 | -1, top: 1 | -1): [number, number, number]
  */
 export default function NetworkScene({ input, maps, pooled, probabilities, predicted, view }: Props) {
   const items = useMemo<Instance[]>(() => {
-    const all = pixelBoxes(input, INPUT, 260, 0.12);
-    maps.forEach((map, k) => all.push(...pixelBoxes(map, mapPlane(k), 190, 0.8)));
-    pooled.forEach((map, k) => all.push(...pixelBoxes(map, poolPlane(k), 155, 0.7)));
+    const all = pixelBoxes(input, INPUT, 160, 0.3);
+    maps.forEach((map, k) => all.push(...pixelBoxes(map, mapPlane(k), 162, 0.55)));
+    pooled.forEach((map, k) => all.push(...pixelBoxes(map, poolPlane(k), 162, 0.55)));
     probabilities.forEach((p, digit) => {
       const height = 0.02 + p * BAR.height;
       all.push({
         position: [BAR.x0 + digit * BAR.step, BAR.base + height / 2, 0],
         scale: [BAR.width, height, BAR.width],
-        hsl: digit === predicted ? [265, 0.85, 0.66] : [240, 0.06, 0.42],
+        hsl: digit === predicted ? CHOSEN : QUIET,
       });
     });
     return all;
@@ -90,16 +91,16 @@ export default function NetworkScene({ input, maps, pooled, probabilities, predi
     <SceneCanvas view={view} camera={NETWORK_CAMERA.position} target={NETWORK_CAMERA.target}>
       <Instances items={items} shape="box" reducedMotion={view.reducedMotion} />
       {links.map((points, i) => (
-        <Line key={i} points={points} color="#3f3f46" lineWidth={1} />
+        <Line key={i} points={points} color={STAGE.line} lineWidth={1} />
       ))}
       <Label position={[INPUT.x, labelY, 0]} strong>
-        Input · 28×28
+        28 × 28 squares
       </Label>
       <Label position={[firstMap.x + 0.3, labelY, 0]} strong>
-        8 filters · 26×26
+        8 patterns
       </Label>
       <Label position={[firstPool.x + 0.25, labelY, 0]} strong>
-        Pooled · 13×13
+        Kept, smaller
       </Label>
       {probabilities.map((_, digit) => (
         <Label key={digit} position={[BAR.x0 + digit * BAR.step, BAR.base - 0.14, 0]} strong={digit === predicted}>
@@ -107,7 +108,7 @@ export default function NetworkScene({ input, maps, pooled, probabilities, predi
         </Label>
       ))}
       <Label position={[BAR.x0 + 4.5 * BAR.step, labelY, 0]} strong>
-        Scores
+        How sure
       </Label>
     </SceneCanvas>
   );

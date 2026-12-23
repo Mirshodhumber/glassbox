@@ -86,38 +86,40 @@ STATIONS = (
     StationSummary(
         slug="data",
         order=1,
-        title="The data",
-        summary="20,640 California neighbourhoods from the 1990 census: what each column means.",
+        title="What it learned from",
+        summary="20,640 California neighbourhoods, counted in the 1990 census.",
     ),
     StationSummary(
         slug="clean",
         order=2,
-        title="Cleaning",
-        summary="Removing rows that would teach the model something untrue, and saying why.",
+        title="Bad rows out",
+        summary="Some rows would teach it something untrue. See which ones go, and why.",
     ),
     StationSummary(
         slug="features",
         order=3,
-        title="Features",
-        summary="Turning raw totals into ratios the model can compare across neighbourhoods.",
+        title="Better clues",
+        summary="Seven clues it can compare fairly from one neighbourhood to the next.",
     ),
     StationSummary(
         slug="train",
         order=4,
-        title="Training",
-        summary="Gradient descent nudges seven weights until the predictions stop improving.",
+        title="How it learned",
+        summary="It starts by guessing the average, then nudges seven numbers until it "
+        "stops improving.",
     ),
     StationSummary(
         slug="evaluate",
         order=5,
-        title="Evaluation",
-        summary="Testing on neighbourhoods the model never saw, against a no-model baseline.",
+        title="How far off it is",
+        summary="Tested on neighbourhoods it never saw, and compared with just guessing "
+        "the average.",
     ),
     StationSummary(
         slug="predict",
         order=6,
-        title="Prediction",
-        summary="Price a neighbourhood and see how much each feature added or took away.",
+        title="Your turn",
+        summary="Set the clues yourself and see what each one adds to the price or takes away.",
     ),
 )
 

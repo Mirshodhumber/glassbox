@@ -55,9 +55,7 @@ export function PredictView({ data, narration }: { data: PredictStation; narrati
               setSelected(example.slug);
               setValues(example.features);
             }}
-            className={`rounded-lg px-3 py-1.5 text-xs ring-1 transition ${
-              selected === example.slug ? "bg-violet-500/20 text-violet-200 ring-violet-400/40" : "text-zinc-300 ring-white/10 hover:bg-white/5"
-            }`}
+            className="chip"
           >
             {example.title}
           </button>
@@ -69,11 +67,11 @@ export function PredictView({ data, narration }: { data: PredictStation; narrati
           const step = (range.max - range.min) / 200;
           return (
             <label key={range.name} className="block text-xs">
-              <span className="flex items-baseline justify-between gap-3 text-zinc-400">
+              <span className="flex items-baseline justify-between gap-3 text-soft">
                 <span className="truncate">
-                  {range.label} <span className="text-zinc-600">· {range.unit}</span>
+                  {range.label} <span className="text-soft">({range.unit})</span>
                 </span>
-                <span className="tabular-nums text-zinc-200">{formatNumber(value)}</span>
+                <span className="tabular-nums text-ink">{formatNumber(value)}</span>
               </span>
               <input
                 type="range"
@@ -85,14 +83,14 @@ export function PredictView({ data, narration }: { data: PredictStation; narrati
                   setSelected("");
                   setValues((v) => ({ ...v, [range.name]: Number(e.target.value) }));
                 }}
-                className="mt-1 w-full accent-violet-400"
+                className="mt-1 w-full"
               />
             </label>
           );
         })}
       </div>
       {mutation.isError && (
-        <p role="alert" className="text-xs text-rose-300">
+        <p role="alert" className="text-xs text-look">
           {mutation.error.message.includes("fetch") ? "Can't reach the Glassbox API, so the price can't update." : mutation.error.message}
         </p>
       )}
@@ -115,21 +113,21 @@ export function PredictView({ data, narration }: { data: PredictStation; narrati
 
   return (
     <StationLayout scene={scene} narration={narration}>
-      <Panel title="The model's answer" note="Median home value in 1990 dollars, built up feature by feature.">
+      <Panel title="The model's answer" note="Median home value in 1990 dollars, built up clue by clue.">
         {answer ? (
           <div aria-live="polite">
-            <p className="text-4xl font-semibold tabular-nums text-emerald-300">{formatMoney(answer.price)}</p>
-            <p className="mt-1 mb-5 text-xs text-zinc-500">
+            <p className="text-4xl font-semibold tabular-nums text-ink">{formatMoney(answer.price)}</p>
+            <p className="mt-1 mb-5 text-xs text-soft">
               An all-average neighbourhood would be {formatMoney(answer.baseline)}. Then:
             </p>
             <ContributionBars contributions={bars} />
-            <p className="mt-5 text-xs leading-relaxed text-zinc-500">
+            <p className="mt-5 text-xs leading-relaxed text-soft">
               The bars always add up: {formatMoney(answer.baseline)} plus every bar equals {formatMoney(answer.price)}.
-              That&apos;s what makes a linear model easy to explain — and also what limits it.
+              That&apos;s what makes a linear model easy to explain, and also what limits it.
             </p>
           </div>
         ) : (
-          <p className="text-sm text-zinc-500">Pricing…</p>
+          <p className="text-sm text-soft">Pricing…</p>
         )}
       </Panel>
     </StationLayout>

@@ -2,18 +2,19 @@ import type { Span } from "@glassbox/api-client";
 
 import { StatusDot } from "@/components/flow/StatusDot";
 import { formatDuration } from "@/lib/format";
-import { SPAN_STYLE } from "@/lib/span-style";
 import { spanStartMs } from "@/lib/trace";
+
+import { StepKind } from "./StepKind";
 
 type Value = Span["attributes"][string];
 
-const preBox = "max-h-48 overflow-auto rounded-lg bg-black/40 p-3 font-mono text-xs leading-relaxed text-zinc-300 ring-1 ring-white/5";
+const preBox = "max-h-48 overflow-auto bg-shut p-3 font-mono text-xs leading-relaxed";
 
 function Block({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">{label}</dt>
+      <dt className="text-xs font-medium text-soft">{label}</dt>
       <dd className={`mt-1 whitespace-pre-wrap break-words ${preBox}`}>{value}</dd>
     </div>
   );
@@ -31,7 +32,7 @@ const isPrimitive = (v: Value): boolean => v === null || ["string", "number", "b
 function AttributeValue({ value }: { value: Value }) {
   if (typeof value === "number") return <span className="tabular-nums">{formatNumberValue(value)}</span>;
   if (typeof value === "boolean") return <span>{value ? "yes" : "no"}</span>;
-  if (value === null) return <span className="text-zinc-500">—</span>;
+  if (value === null) return <span className="text-soft">—</span>;
   if (typeof value === "string") return <span className="break-words">{value}</span>;
   if (Array.isArray(value) && value.length <= 12 && value.every(isPrimitive)) {
     return <span className="break-words">{value.map((v) => (typeof v === "number" ? formatNumberValue(v) : String(v))).join(", ")}</span>;
@@ -43,24 +44,23 @@ function AttributeValue({ value }: { value: Value }) {
 export function SpanDetails({ span, runStartedAt }: { span: Span | null; runStartedAt?: string }) {
   if (!span) {
     return (
-      <div className="flex h-full min-h-40 items-center justify-center p-6 text-center text-sm text-zinc-500">
+      <div className="flex h-full min-h-40 items-center justify-center p-6 text-center text-sm text-soft">
         Click any step to see exactly what went in, what came out, and what it measured.
       </div>
     );
   }
-  const style = SPAN_STYLE[span.type];
   const attributes = Object.entries(span.attributes);
   const offset = runStartedAt ? spanStartMs(span) - Date.parse(runStartedAt) : null;
   return (
     <div className="space-y-4 p-5">
       <div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-          <span className={`rounded-md px-2 py-0.5 font-medium ring-1 ${style.badge}`}>{style.label}</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-soft">
+          <StepKind type={span.type} />
           <StatusDot status={span.status} className="size-2" />
           <span>{span.status === "running" ? "running" : formatDuration(span.duration_ms)}</span>
           {offset !== null && <span>· started {(offset / 1000).toFixed(2)} s into the run</span>}
         </div>
-        <h3 className="mt-2 break-words font-mono text-base text-zinc-100">{span.name}</h3>
+        <h3 className="mt-2 break-words font-mono text-base">{span.name}</h3>
       </div>
       <dl className="space-y-4">
         <Block label="Error" value={span.error ?? null} />
@@ -68,15 +68,15 @@ export function SpanDetails({ span, runStartedAt }: { span: Span | null; runStar
         <Block label="Output" value={span.output_preview ?? null} />
         {attributes.length > 0 && (
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">Measured</dt>
+            <dt className="text-xs font-medium text-soft">Measured</dt>
             <dd className="mt-1">
-              <dl className="divide-y divide-white/5 rounded-lg bg-black/30 text-xs ring-1 ring-white/5">
+              <dl className="divide-y divide-side border-2 border-side text-xs">
                 {attributes.map(([key, value]) => (
                   <div key={key} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-3 px-3 py-1.5">
-                    <dt className="truncate font-mono text-zinc-500" title={key}>
+                    <dt className="truncate font-mono text-soft" title={key}>
                       {key}
                     </dt>
-                    <dd className="min-w-0 text-zinc-200">
+                    <dd className="min-w-0 text-ink">
                       <AttributeValue value={value} />
                     </dd>
                   </div>
@@ -87,7 +87,7 @@ export function SpanDetails({ span, runStartedAt }: { span: Span | null; runStar
         )}
       </dl>
       <details className="text-xs">
-        <summary className="cursor-pointer text-zinc-500 hover:text-zinc-300">Raw JSON</summary>
+        <summary className="cursor-pointer text-soft">Raw JSON</summary>
         <pre className={`mt-2 ${preBox}`}>{JSON.stringify(span, null, 2)}</pre>
       </details>
     </div>

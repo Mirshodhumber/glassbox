@@ -22,16 +22,16 @@ export function GeoMap({ points }: { points: GeoPoint[] }) {
 
   return (
     <figure className="mx-auto w-full max-w-md">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Map of California neighbourhoods coloured by median house value">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full bg-shut" role="img" aria-label="Map of California neighbourhoods coloured by median house value">
         {sorted.map((p, i) => (
           <circle key={i} cx={x(p.longitude)} cy={y(p.latitude)} r={1.8} fill={priceColor(p.value, low, high)} fillOpacity={0.8} />
         ))}
       </svg>
-      <figcaption className="mt-2 flex items-center gap-3 text-xs text-zinc-500">
+      <figcaption className="mt-2 flex items-center gap-3 text-xs text-soft">
         <span className="tabular-nums">{formatCompactMoney(low)}</span>
         <span
           aria-hidden
-          className="h-2 flex-1 rounded-full"
+          className="h-3 flex-1"
           style={{ background: `linear-gradient(to right, ${priceColor(low, low, high)}, ${priceColor((low + high) / 2, low, high)}, ${priceColor(high, low, high)})` }}
         />
         <span className="tabular-nums">{formatCompactMoney(high)}</span>

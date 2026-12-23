@@ -29,7 +29,7 @@ function Chip({ children, onClick, disabled = false }: { children: React.ReactNo
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="rounded-xl px-3 py-2 text-left text-xs leading-snug text-zinc-300 ring-1 ring-white/10 transition hover:bg-white/5 hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
+      className="px-3 py-2 text-left text-xs leading-snug text-ink ring-2 ring-edge transition hover:bg-tile hover:disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>
@@ -109,19 +109,19 @@ export function AskView() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <section aria-label="Conversation" className="flex flex-col rounded-2xl bg-zinc-900/60 ring-1 ring-white/10 lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)] lg:max-h-[46rem]">
-        <div className="border-b border-white/5 px-5 py-4">
+      <section aria-label="Conversation" className="flex flex-col bg-pane lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)] lg:max-h-[46rem]">
+        <div className="border-b border-side px-5 py-4">
           {status.data ? (
             <ModeBanner mode={status.data.mode} model={status.data.model} questionsPerHour={status.data.questions_per_hour} recordings={showcase.length} />
           ) : status.isError ? (
-            <p role="alert" className="text-xs text-rose-200">
+            <p role="alert" className="text-xs text-look">
               Couldn&apos;t reach the API, so the assistant can&apos;t answer right now.{" "}
               <button type="button" onClick={() => void status.refetch()} className="underline underline-offset-2">
                 Try again
               </button>
             </p>
           ) : (
-            <div aria-busy="true" aria-label="Checking the assistant" className="h-4 w-3/4 animate-pulse rounded bg-white/5" />
+            <div aria-busy="true" aria-label="Checking the assistant" className="h-4 w-3/4 animate-pulse rounded bg-ground" />
           )}
         </div>
 
@@ -130,13 +130,13 @@ export function AskView() {
             <MessageList turns={displayed} selectedId={shown?.id ?? null} onSelect={showSteps} />
           ) : (
             <div>
-              <p className="text-sm leading-relaxed text-zinc-400">
+              <p className="text-sm leading-relaxed text-soft">
                 Ask about the house-prices journey: why the model predicts what it does, what a step is for, or what a neighbourhood would
                 cost. The assistant looks things up in Glassbox and runs the real model to answer.
               </p>
               {live && suggestions.length > 0 && (
                 <>
-                  <p className="mt-6 text-xs font-medium uppercase tracking-wider text-zinc-500">Try one</p>
+                  <p className="mt-6 text-xs font-medium text-soft">Try one</p>
                   <div className="mt-3 flex flex-col gap-2">
                     {suggestions.map((q) => (
                       <Chip key={q} onClick={() => submit(q)} disabled={busy}>
@@ -150,12 +150,12 @@ export function AskView() {
           )}
         </div>
 
-        <div className="border-t border-white/5 px-5 py-4">
+        <div className="border-t border-side px-5 py-4">
           {live || !status.data ? (
             <AskBox value={input} onChange={setInput} onSubmit={() => submit(input)} maxLength={maxChars} disabled={!live} busy={busy} />
           ) : showcase.length > 0 ? (
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Replay a recorded answer</p>
+              <p className="text-xs font-medium text-soft">Replay a recorded answer</p>
               <div className="mt-3 flex flex-col gap-2">
                 {showcase.map((item) => (
                   <Chip key={item.slug} onClick={() => playRecording(item)}>
@@ -165,16 +165,16 @@ export function AskView() {
               </div>
             </div>
           ) : (
-            <p className="text-xs leading-relaxed text-zinc-500">Nothing to ask or replay right now. The journey and the runs still work.</p>
+            <p className="text-xs leading-relaxed text-soft">Nothing to ask or replay right now. The journey and the runs still work.</p>
           )}
         </div>
       </section>
 
       <section ref={behind} aria-labelledby="behind-heading" className="min-w-0 scroll-mt-20">
-        <h2 id="behind-heading" className="text-sm font-medium text-zinc-300">
+        <h2 id="behind-heading" className="text-lg">
           Behind the scenes
         </h2>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-soft">
           {shown ? `How the answer to “${shown.question.slice(0, 80)}${shown.question.length > 80 ? "…" : ""}” was made.` : "What happens when you ask."}
         </p>
         <div className="mt-4">
@@ -188,7 +188,7 @@ export function AskView() {
               onElapsedChange={onElapsed}
             />
           ) : shown && shown.status !== "error" ? (
-            <div aria-busy="true" aria-label="Starting" className="h-80 animate-pulse rounded-2xl bg-white/[0.03] ring-1 ring-white/5" />
+            <div aria-busy="true" aria-label="Starting" className="h-80 animate-pulse bg-ground ring-2 ring-edge" />
           ) : (
             <HowItWorks />
           )}

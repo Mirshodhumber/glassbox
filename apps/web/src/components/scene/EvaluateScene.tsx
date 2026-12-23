@@ -13,12 +13,12 @@ import { SceneCanvas } from "./SceneCanvas";
 type Row = Record<string, number>;
 type Props = { rows: Row[]; x: string; z: string; target: string; view: SceneView };
 
-/** Green for a near miss, through amber, to red for the worst ones. */
-const severityHsl = (t: number): Instance["hsl"] => [140 - 140 * t, 0.8, 0.55];
+/** Green for a near miss, through yellow, to raspberry for the worst ones. */
+const severityHsl = (t: number): Instance["hsl"] => [(520 - 182 * t) % 360, 0.75, 0.55];
 
 /**
- * Test neighbourhoods the model never saw: a white dot at the real price, and a stick from it to
- * the model's guess. Long red sticks are the big misses.
+ * Test neighbourhoods the model never saw: a pale dot at the real price, and a stick from it to
+ * the model's guess. Long raspberry sticks are the big misses.
  */
 export default function EvaluateScene({ rows, x, z, target, view }: Props) {
   const xAxis = useMemo(() => featureAxis(rows, x), [rows, x]);

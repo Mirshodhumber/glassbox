@@ -26,13 +26,13 @@ export function digitRunOutcome(run: Run | null): Outcome | null {
   if (run.status === "error") return { tone: "error", text: run.error ?? "The run failed." };
   const result = run.result ?? {};
   if (result.diverged === true) {
-    return { tone: "error", text: "Stopped: the steps overshot, so the network got more wrong with every batch." };
+    return { tone: "error", text: "Stopped: the steps overshot, so it got more wrong with every round." };
   }
   const accuracy = isNumber(result.accuracy) ? `${(result.accuracy * 100).toFixed(1)}%` : "?";
   if (result.stuck === true) {
     return {
       tone: "warn",
-      text: `Stuck at guessing (${accuracy}): one step was so big that every filter switched off, and nothing flows back to revive them.`,
+      text: `Stuck at guessing (${accuracy}): one step was so big that every pattern switched off, and they can never come back.`,
     };
   }
   return { tone: "ok", text: `Finished: ${accuracy} of the test digits read correctly.` };
@@ -63,7 +63,7 @@ export function strongestMap(maps: Uint8Array[]): number {
   return best;
 }
 
-const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
+const percent = (p: number) => (p >= 0.9995 ? "over 99.9%" : `${(p * 100).toFixed(1)}%`);
 
 /** The network scene in words, from the same numbers it draws: what a screen reader announces. */
 export function describeNetwork({
@@ -78,10 +78,10 @@ export function describeNetwork({
   maps: Uint8Array[];
 }): string {
   const [first, second] = topGuesses(probabilities, 2);
-  const runnerUp = second ? `, then ${percent(second.p)} for ${second.digit}` : "";
+  const runnerUp = second && second.p >= 0.001 ? `, then ${percent(second.p)} for ${second.digit}` : "";
   return (
-    `${subject} enters as 784 ink levels. Filter ${strongestMap(maps) + 1} responds most strongly. ` +
-    `After pooling, 1,352 numbers vote: ${percent(first?.p ?? 0)} for ${predicted}${runnerUp}.`
+    `${subject} goes in as 784 numbers. Pattern ${strongestMap(maps) + 1} finds the most. ` +
+    `Then 1,352 spots vote: ${percent(first?.p ?? 0)} for ${predicted}${runnerUp}.`
   );
 }
 

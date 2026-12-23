@@ -33,7 +33,7 @@ export function DrawingPad({ onDraw, onClear, start }: Props) {
   function paintBlank() {
     const ctx = context();
     if (!ctx) return;
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = "#0d2f28";
     ctx.fillRect(0, 0, SIZE, SIZE);
   }
 
@@ -95,7 +95,7 @@ export function DrawingPad({ onDraw, onClear, start }: Props) {
         width={SIZE}
         height={SIZE}
         aria-label="Drawing pad: draw one digit, 0 to 9, with your mouse, finger or pen"
-        className="aspect-square w-full max-w-[280px] cursor-crosshair touch-none rounded-xl ring-1 ring-white/15"
+        className="aspect-square w-full max-w-[280px] cursor-crosshair touch-none ring-2 ring-edge"
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           setEmpty(false);
@@ -108,7 +108,7 @@ export function DrawingPad({ onDraw, onClear, start }: Props) {
         onPointerUp={finish}
         onPointerCancel={finish}
       />
-      <div className="mt-2 flex max-w-[280px] items-center justify-between text-xs text-zinc-500">
+      <div className="mt-2 flex max-w-[280px] items-center justify-between text-xs text-soft">
         <span>{empty ? "Draw a digit, big and centred." : "Lift to read it; keep drawing to change it."}</span>
         <button
           type="button"
@@ -116,7 +116,7 @@ export function DrawingPad({ onDraw, onClear, start }: Props) {
             clear();
             onClear();
           }}
-          className="rounded-md px-2 py-1 text-zinc-300 ring-1 ring-white/10 hover:bg-white/5"
+          className="chip"
         >
           Clear
         </button>

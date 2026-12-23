@@ -1,16 +1,16 @@
-Real data is messy, and a model believes everything you show it. Cleaning means removing rows that
+Real data is messy, and a machine believes everything you show it. Cleaning means removing rows that
 would teach it something untrue, and writing down why, so anyone can check.
 
 Three rules run here, in order:
 
 1. **Capped prices.** The census wrote every home worth more than $500,000 as exactly $500,001.
-   Their real value is unknown, so keeping them would teach the model a ceiling that isn't real.
+   Their real value is unknown, so keeping them would teach it a ceiling that isn't real.
 2. **Implausible rooms.** A few neighbourhoods average more than 20 rooms per household. Those are
    mostly holiday homes or data errors, not typical housing.
 3. **Implausible occupancy.** More than 10 people per household usually means dormitories, prisons
    or barracks were counted as households.
 
-Together they remove about one row in twenty: a small price for a model that learns from honest
+Together they remove about one row in twenty: a small price for learning from honest
 data.
 
 <LookFor>

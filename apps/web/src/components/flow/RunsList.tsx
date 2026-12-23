@@ -39,18 +39,18 @@ export function RunsList() {
     return (
       <ul aria-busy="true" aria-label="Loading runs" className="space-y-2">
         {[0, 1, 2].map((i) => (
-          <li key={i} className="h-16 animate-pulse rounded-xl bg-white/[0.03] ring-1 ring-white/5" />
+          <li key={i} className="h-16 animate-pulse bg-ground ring-2 ring-edge" />
         ))}
       </ul>
     );
   }
   if (query.isError) {
     return (
-      <div className="rounded-2xl bg-zinc-900/60 p-6 ring-1 ring-white/10">
-        <p role="alert" className="text-sm text-rose-200">
+      <div className="bg-pane p-6">
+        <p role="alert" className="text-sm text-look">
           {query.error.message}
         </p>
-        <button type="button" onClick={() => void query.refetch()} className="mt-3 rounded-lg px-3 py-1.5 text-xs text-zinc-200 ring-1 ring-white/15 hover:bg-white/5">
+        <button type="button" onClick={() => void query.refetch()} className="mt-3 chip">
           Try again
         </button>
       </div>
@@ -59,9 +59,9 @@ export function RunsList() {
   const runs = query.data.pages.flat();
   if (!runs.length) {
     return (
-      <p className="rounded-2xl bg-zinc-900/60 p-6 text-sm text-zinc-400 ring-1 ring-white/10">
+      <p className="bg-pane p-6 text-sm text-soft">
         No runs yet.{" "}
-        <Link href="/#live" className="text-violet-300 hover:underline">
+        <Link href="/engineers#live" className="text-ink hover:underline">
           Train the model
         </Link>{" "}
         and it will appear here.
@@ -71,7 +71,7 @@ export function RunsList() {
 
   return (
     <div>
-      <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-zinc-900/60 ring-1 ring-white/10">
+      <ul className="divide-y divide-side overflow-hidden bg-pane">
         {runs.map((run) => {
           const state = runState(run, false);
           const outcome = resultSummary(run.result) ?? (run.status === "running" ? "running…" : state.label);
@@ -79,18 +79,18 @@ export function RunsList() {
             <li key={run.id}>
               <Link
                 href={`/runs/${run.id}`}
-                className="grid gap-1 px-4 py-3 transition-colors hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-5"
+                className="grid gap-1 px-4 py-3 transition-colors hover:bg-tile hover:sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-5"
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-2">
                     <StatusDot status={run.status} className="size-2" />
-                    <span className="truncate text-sm text-zinc-100">{run.name}</span>
-                    {state.tone !== "ok" && <span className="shrink-0 text-xs text-zinc-500">{state.label.toLowerCase()}</span>}
+                    <span className="truncate text-sm text-ink">{run.name}</span>
+                    {state.tone !== "ok" && <span className="shrink-0 text-xs text-soft">{state.label.toLowerCase()}</span>}
                   </span>
-                  <span className="mt-0.5 block truncate pl-4 text-xs text-zinc-500">{paramsLine(run.params)}</span>
+                  <span className="mt-0.5 block truncate pl-4 text-xs text-soft">{paramsLine(run.params)}</span>
                 </span>
-                <span className="flex flex-wrap gap-x-4 pl-4 text-xs tabular-nums text-zinc-400 sm:justify-end sm:pl-0">
-                  <span className="text-zinc-300">{outcome}</span>
+                <span className="flex flex-wrap gap-x-4 pl-4 text-xs tabular-nums text-soft sm:justify-end sm:pl-0">
+                  <span className="text-ink">{outcome}</span>
                   <span>{formatDuration(run.duration_ms)}</span>
                   {now > 0 && <time dateTime={run.started_at}>{timeAgo(run.started_at, now)}</time>}
                 </span>
@@ -104,7 +104,7 @@ export function RunsList() {
           type="button"
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
-          className="mt-4 rounded-lg px-3 py-1.5 text-xs text-zinc-200 ring-1 ring-white/15 hover:bg-white/5 disabled:opacity-60"
+          className="mt-4 chip disabled:opacity-60"
         >
           {query.isFetchingNextPage ? "Loading…" : "Load older runs"}
         </button>

@@ -1,20 +1,20 @@
-Raw ink levels run from 0 to 255. The first step is to divide every one by 255, so each pixel becomes
-a number between 0 and 1. Nothing about the picture changes, but the network's starting weights are
-sized for small inputs: feed it values in the hundreds and its first steps are wildly too big.
+First, a small tidy-up. Ink runs from 0 to 255, and big numbers would throw the machine's first steps
+wildly off. So every number is divided by 255, and now each one is between 0 and 1. The picture stays
+the same.
 
-Next, look at what the data says before training anything. Averaging all 600 training images of a
-digit gives a blurry **ghost** of it: bright where that digit usually has ink. The ghosts already
-differ, which is a hint that the pixels carry what we need.
+Then it pays to look before training anything. Lay all 600 training pictures of a digit on top of each
+other and you get a blurry **ghost** of it: bright where that digit usually has ink. The ghosts
+already look different, which is a good sign. The squares carry what the machine needs.
 
-The last picture shows how much each pixel **varies** across every image. The border is dark: 117
-pixels are blank in every single training image, so they can never help tell digits apart. The
-bright ring in the middle is where digits differ, and that is where a model has to look.
+The last picture shows where digits **differ** from each other. The border is dark: 117 squares are
+blank in every single training picture, so they can never help. The bright ring in the middle is where
+the clues are.
 
 <LookFor>
 
-- The ghost 1 is a narrow stroke; the ghost 0 is a ring; the 8 and the 3 share most of their ink.
-- The spread map: a bright ring around a dimmer centre, and a dark frame where nothing is ever drawn.
-- The scaled row: the same pattern of numbers, just squeezed into 0 to 1.
+- The ghost 1 is a narrow stroke, the ghost 0 is a ring, and the 8 and the 3 share most of their ink.
+- In the last picture, a bright ring around a dimmer centre, and a dark frame where nobody ever writes.
+- In the row of numbers, the same pattern before and after, just squeezed into 0 to 1.
 
 </LookFor>
 

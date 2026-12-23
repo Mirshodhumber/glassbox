@@ -16,9 +16,9 @@ import { StationLayout } from "../StationLayout";
 type Rule = { title: string; hsl: [number, number, number] };
 
 const RULES: Record<string, Rule> = {
-  drop_capped_prices: { title: "Capped prices", hsl: [350, 0.9, 0.62] },
-  drop_implausible_rooms: { title: "Implausible rooms", hsl: [42, 0.95, 0.56] },
-  drop_implausible_occupancy: { title: "Implausible occupancy", hsl: [185, 0.85, 0.55] },
+  drop_capped_prices: { title: "Capped prices", hsl: [336, 0.75, 0.6] },
+  drop_implausible_rooms: { title: "Implausible rooms", hsl: [44, 1, 0.55] },
+  drop_implausible_occupancy: { title: "Implausible occupancy", hsl: [160, 0.4, 0.88] },
 };
 const TITLES = Object.fromEntries(Object.entries(RULES).map(([name, rule]) => [name, rule.title]));
 const RULE_HSL = Object.fromEntries(Object.entries(RULES).map(([name, rule]) => [name, rule.hsl]));
@@ -28,7 +28,7 @@ function RuleToggles({ data, applied, toggle }: { data: CleanStation; applied: R
   const shown = (rule: string) => data.points.filter((p) => p.removed_by === rule).length;
   return (
     <div>
-      <p className="text-xs text-zinc-500">Apply each rule to remove its rows:</p>
+      <p className="text-xs text-soft">Apply each rule to remove its rows:</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {data.rules.map((rule) => {
           const on = applied.has(rule.name);
@@ -39,13 +39,11 @@ function RuleToggles({ data, applied, toggle }: { data: CleanStation; applied: R
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(rule.name)}
-                className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs ring-1 transition ${
-                  on ? "bg-white/10 text-zinc-100 ring-white/25" : "text-zinc-300 ring-white/10 hover:bg-white/5"
-                }`}
+                className="chip"
               >
-                <span aria-hidden className="size-2.5 rounded-full" style={{ background: style ? css(style.hsl) : undefined }} />
+                <span aria-hidden className="mr-2 inline-block size-3 border border-ink" style={{ background: style ? css(style.hsl) : undefined }} />
                 {style?.title ?? rule.name}
-                <span className="tabular-nums text-zinc-500">−{rule.removed.toLocaleString("en-US")}</span>
+                <span className="tabular-nums text-soft">−{rule.removed.toLocaleString("en-US")}</span>
                 <span className="sr-only">
                   rows; {shown(rule.name)} shown{on ? ", applied" : ""}
                 </span>
@@ -95,16 +93,16 @@ export function CleanView({ data, narration }: { data: CleanStation; narration: 
           <Stat label="Rows kept" value={data.rows_after.toLocaleString("en-US")} />
         </dl>
 
-        <Panel title="Each rule, in the order it ran" note="Every rule records how many rows it removed — the same numbers a live run shows as steps.">
+        <Panel title="Each rule, in the order it ran" note="Every rule records how many rows it removed, the same numbers a live run shows as steps.">
           <ol className="space-y-4">
             {data.rules.map((rule, i) => (
               <li key={rule.name} className="grid gap-2 sm:grid-cols-[2rem_1fr_7rem]">
-                <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
+                <span className="font-serif font-bold">{i + 1}</span>
                 <div>
-                  <p className="text-sm text-zinc-200">{RULES[rule.name]?.title ?? rule.name}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">{rule.description}</p>
+                  <p className="text-sm text-ink">{RULES[rule.name]?.title ?? rule.name}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-soft">{rule.description}</p>
                 </div>
-                <p className="text-right text-sm tabular-nums text-rose-300">−{rule.removed.toLocaleString("en-US")} rows</p>
+                <p className="text-right text-sm tabular-nums text-look">−{rule.removed.toLocaleString("en-US")} rows</p>
               </li>
             ))}
           </ol>
@@ -112,10 +110,10 @@ export function CleanView({ data, narration }: { data: CleanStation; narration: 
 
         <div className="grid gap-6 md:grid-cols-2">
           <Panel title="Prices before cleaning" note="The spike on the right is the census cap: every price above $500,000 was written as $500,001.">
-            <HistogramChart histogram={data.price_before} label="House prices before cleaning" format={formatCompactMoney} height={110} tone="cyan" />
+            <HistogramChart histogram={data.price_before} label="House prices before cleaning" format={formatCompactMoney} height={110} tone="second" />
           </Panel>
           <Panel title="Prices after cleaning" note="The spike is gone; what remains are prices we actually know.">
-            <HistogramChart histogram={data.price_after} label="House prices after cleaning" format={formatCompactMoney} height={110} tone="emerald" />
+            <HistogramChart histogram={data.price_after} label="House prices after cleaning" format={formatCompactMoney} height={110} tone="main" />
           </Panel>
         </div>
       </div>

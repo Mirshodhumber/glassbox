@@ -60,8 +60,14 @@ describe("reading a prediction", () => {
   it("describes the trip through the network in words", () => {
     const maps = [new Uint8Array(676).fill(1), new Uint8Array(676).fill(9)];
     expect(describeNetwork({ subject: "This 7", predicted: 7, probabilities, maps })).toBe(
-      "This 7 enters as 784 ink levels. Filter 2 responds most strongly. After pooling, 1,352 numbers vote: 97.5% for 7, then 1.0% for 9.",
+      "This 7 goes in as 784 numbers. Pattern 2 finds the most. Then 1,352 spots vote: 97.5% for 7, then 1.0% for 9.",
     );
+  });
+
+  it("never says it is certain, and leaves out a runner-up with no real chance", () => {
+    const sure = Array.from({ length: 10 }, (_, i) => (i === 7 ? 0.9999 : 0.0001 / 9));
+    const maps = [new Uint8Array(676).fill(1)];
+    expect(describeNetwork({ subject: "This 7", predicted: 7, probabilities: sure, maps })).toMatch(/vote: over 99\.9% for 7\.$/);
   });
 });
 

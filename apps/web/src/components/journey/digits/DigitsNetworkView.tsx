@@ -23,8 +23,9 @@ export function DigitsNetworkView({ data, narration }: { data: DigitsNetworkStat
 
   const scene = (
     <Scene3D
-      label={`One test digit through every layer`}
-      description={`${description} Every box is one number the trained network computed.`}
+      low
+      label="One test digit on its way through"
+      description={`${description} Every little box is one number it worked out.`}
       fallback={
         <LayerStrip input={example.pixels} maps={maps} pooled={pooled} probabilities={data.probabilities} predicted={data.predicted} label={example.label} />
       }
@@ -46,7 +47,7 @@ export function DigitsNetworkView({ data, narration }: { data: DigitsNetworkStat
         <Panel title="The layers, in order" note="Shapes are rows × columns × maps. Only the convolution and the dense layer have weights; the rest are fixed rules.">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs text-zinc-500">
+              <thead className="text-xs text-soft">
                 <tr>
                   <th scope="col" className="pb-2 pr-4 font-normal">Layer</th>
                   <th scope="col" className="pb-2 pr-4 font-normal">Output shape</th>
@@ -54,13 +55,13 @@ export function DigitsNetworkView({ data, narration }: { data: DigitsNetworkStat
                   <th scope="col" className="pb-2 font-normal">What it does</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-side">
                 {data.layers.map((layer) => (
                   <tr key={layer.name}>
-                    <td className="py-2 pr-4 font-mono text-xs text-zinc-200">{layer.name}</td>
-                    <td className="py-2 pr-4 font-mono text-xs tabular-nums text-zinc-400">{layer.shape.join(" × ")}</td>
-                    <td className="py-2 pr-4 text-right font-mono text-xs tabular-nums text-zinc-300">{layer.parameters ? count(layer.parameters) : "—"}</td>
-                    <td className="py-2 text-xs leading-relaxed text-zinc-400">{layer.description}</td>
+                    <td className="py-2 pr-4 font-mono text-xs text-ink">{layer.name}</td>
+                    <td className="py-2 pr-4 text-xs tabular-nums text-soft">{layer.shape.join(" × ")}</td>
+                    <td className="py-2 pr-4 text-right text-xs tabular-nums text-ink">{layer.parameters ? count(layer.parameters) : "none"}</td>
+                    <td className="py-2 text-xs leading-relaxed text-soft">{layer.description}</td>
                   </tr>
                 ))}
               </tbody>
@@ -69,13 +70,13 @@ export function DigitsNetworkView({ data, narration }: { data: DigitsNetworkStat
         </Panel>
         <Panel
           title="The 8 trained filters"
-          note="Violet weights reward ink under them; cyan weights punish it. A filter responds most where the strokes match its pattern: an edge, a corner, a slope."
+          note="Green weights reward ink under them; pink weights punish it. A filter responds most where the strokes match its pattern: an edge, a corner, a slope."
         >
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
             {data.filters.map((weights, i) => (
               <div key={i} className="text-center">
                 <WeightGrid weights={weights} scale={scale} label={`Filter ${i + 1}`} className="w-full" />
-                <span className="mt-1 block text-[11px] text-zinc-500">{i + 1}</span>
+                <span className="mt-1 block text-xs text-soft">{i + 1}</span>
               </div>
             ))}
           </div>

@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: PageProps<"/journeys/[slug]">["params"] }): Promise<Metadata> {
   const { slug } = await params;
   const meta = JOURNEY_META[slug];
-  return meta ? { title: `${meta.title} — Glassbox`, description: meta.blurb } : {};
+  return meta ? { title: `${meta.title} | Glassbox`, description: meta.blurb } : {};
 }
 
 async function Journey({ params }: { params: PageProps<"/journeys/[slug]">["params"] }) {

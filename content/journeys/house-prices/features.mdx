@@ -1,4 +1,4 @@
-A model can only compare numbers that mean the same thing from row to row. Raw totals don't: a
+A machine can only compare numbers that mean the same thing from row to row. Raw totals don't: a
 neighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.
 
 So we turn totals into **ratios**:
@@ -7,18 +7,18 @@ So we turn totals into **ratios**:
 - **bedrooms per room**: low means more living space besides bedrooms,
 - **people per household**: how crowded homes are.
 
-These are _engineered features_, made from other columns. With median income, house age, latitude
-and longitude, they give the model seven clues.
+With income, the age of the homes, and how far north and west they are, that makes seven clues.
+Engineers call a clue a **feature**.
 
-The bars below show how strongly each clue moves with price. Median income is by far the strongest:
+The bars below show how strongly each clue moves with price. Income is by far the strongest:
 richer neighbourhoods have pricier homes. But no single clue explains everything, which is why the
-model gets all seven.
+machine gets all seven.
 
 <LookFor>
 
-- Choose any two features for the floor of the chart. Height is always the price.
+- Choose any two clues for the floor of the chart. Height is always the price.
 - Income against price climbs clearly; most other pairs are a loose cloud.
-- How wide the cloud spreads is what those features alone can't explain.
+- How wide the cloud spreads is what those two alone can't explain.
 
 </LookFor>
 

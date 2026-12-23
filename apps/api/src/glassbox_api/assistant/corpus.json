@@ -3,378 +3,378 @@
     "id": "digits/data#overview",
     "journey": "digits",
     "station": "data",
-    "title": "The digits",
-    "text": "Every image here is one handwritten digit, written by a real person and scanned for MNIST, the\ndataset that a generation of neural networks learned to read on. We use a balanced sample of 7,000\nof them: 600 of each digit to learn from, and 100 of each kept back for the test at the end.\n\nTo a computer, a digit is not a picture. It is a grid of 28 by 28 squares, and each square holds one\nnumber: 0 where the paper is blank, up to 255 where the ink is darkest. That makes 784 numbers per\ndigit, and those 784 numbers are the only thing the network will ever see. It has no idea what a\n\"7\" is; it has to work that out from the numbers alone.\n\nMost of each grid is empty: 81% of all pixels are pure paper. The ink sits in the middle, and it\nvaries a lot from writer to writer: slants, loops, thick pens and thin ones."
+    "title": "What it learned from",
+    "text": "Every picture here is one handwritten digit, written by a real person and scanned. The machine\nlearns from 600 of each digit. Another 100 of each are kept back for a test at the end.\n\nTo a computer, a digit is not a picture. It is a grid of 28 by 28 squares, and each square holds one\nnumber: 0 where the paper is blank, up to 255 where the ink is darkest. That makes 784 numbers per\ndigit, and those numbers are all the machine will ever see. It has no idea what a \"7\" is. It has\nto work that out from the numbers alone.\n\nMost of each grid is empty: 81% of the squares are blank paper. The ink sits in the middle, and it\nvaries a lot from writer to writer: slants, loops, thick pens and thin ones."
   },
   {
     "id": "digits/data#look-for",
     "journey": "digits",
     "station": "data",
-    "title": "The digits · What to look for",
-    "text": "- The same digit written ten different ways: open and closed 4s, 7s with and without a bar.\n- In the grid of numbers, the 7 is still visible: a band of large values on a sea of zeros.\n- The ink histogram: most inked pixels are fully dark, with a soft edge of greys around each stroke."
+    "title": "What it learned from · What to look for",
+    "text": "- The same digit written ten different ways: open and closed 4s, 7s with and without a bar.\n- In the grid of numbers, the 7 is still visible: a band of large values on a sea of zeros.\n- In the ink chart, most inked squares are fully dark, with a soft grey edge around each stroke."
   },
   {
     "id": "digits/data#images-as-vectors",
     "journey": "digits",
     "station": "data",
-    "title": "The digits · Images as vectors",
+    "title": "What it learned from · Images as vectors",
     "text": "Each image is a 28 by 28 matrix of ink levels. Flattened row by row, it becomes one vector of 784\nnumbers, and the whole training set becomes a stack of them:\n\n$$\nx \\in \\{0, 1, \\dots, 255\\}^{28 \\times 28}, \\qquad X \\in \\mathbb{R}^{n \\times 784}, \\qquad n = 6000\n$$\n\nEach image comes with a label $$y \\in \\{0, 1, \\dots, 9\\}$$: the digit the writer meant. Learning\nmeans finding a function that maps the 784 numbers to the right label, for images it has never seen."
   },
   {
     "id": "digits/data#the-code",
     "journey": "digits",
     "station": "data",
-    "title": "The digits · The code",
+    "title": "What it learned from · The code",
     "text": "The sample ships with the API as one compressed NumPy file, loaded once and kept read-only:\n\ndef load() -> Digits:\n    with np.load(DATA_FILE) as data:\n        return Digits(\n            x_train=_frozen(data[\"x_train\"].astype(np.uint8)),\n            y_train=_frozen(data[\"y_train\"].astype(np.int64)),\n            x_test=_frozen(data[\"x_test\"].astype(np.uint8)),\n            y_test=_frozen(data[\"y_test\"].astype(np.int64)),\n        )"
   },
   {
     "id": "digits/prepare#overview",
     "journey": "digits",
     "station": "prepare",
-    "title": "Pixels",
-    "text": "Raw ink levels run from 0 to 255. The first step is to divide every one by 255, so each pixel becomes\na number between 0 and 1. Nothing about the picture changes, but the network's starting weights are\nsized for small inputs: feed it values in the hundreds and its first steps are wildly too big.\n\nNext, look at what the data says before training anything. Averaging all 600 training images of a\ndigit gives a blurry ghost of it: bright where that digit usually has ink. The ghosts already\ndiffer, which is a hint that the pixels carry what we need.\n\nThe last picture shows how much each pixel varies across every image. The border is dark: 117\npixels are blank in every single training image, so they can never help tell digits apart. The\nbright ring in the middle is where digits differ, and that is where a model has to look."
+    "title": "A first look",
+    "text": "First, a small tidy-up. Ink runs from 0 to 255, and big numbers would throw the machine's first steps\nwildly off. So every number is divided by 255, and now each one is between 0 and 1. The picture stays\nthe same.\n\nThen it pays to look before training anything. Lay all 600 training pictures of a digit on top of each\nother and you get a blurry ghost of it: bright where that digit usually has ink. The ghosts\nalready look different, which is a good sign. The squares carry what the machine needs.\n\nThe last picture shows where digits differ from each other. The border is dark: 117 squares are\nblank in every single training picture, so they can never help. The bright ring in the middle is where\nthe clues are."
   },
   {
     "id": "digits/prepare#look-for",
     "journey": "digits",
     "station": "prepare",
-    "title": "Pixels · What to look for",
-    "text": "- The ghost 1 is a narrow stroke; the ghost 0 is a ring; the 8 and the 3 share most of their ink.\n- The spread map: a bright ring around a dimmer centre, and a dark frame where nothing is ever drawn.\n- The scaled row: the same pattern of numbers, just squeezed into 0 to 1."
+    "title": "A first look · What to look for",
+    "text": "- The ghost 1 is a narrow stroke, the ghost 0 is a ring, and the 8 and the 3 share most of their ink.\n- In the last picture, a bright ring around a dimmer centre, and a dark frame where nobody ever writes.\n- In the row of numbers, the same pattern before and after, just squeezed into 0 to 1."
   },
   {
     "id": "digits/prepare#scaling",
     "journey": "digits",
     "station": "prepare",
-    "title": "Pixels · Scaling",
+    "title": "A first look · Scaling",
     "text": "Every pixel is divided by the largest possible value:\n\n$$\nx' = \\frac{x}{255} \\in [0, 1]\n$$"
   },
   {
     "id": "digits/prepare#averages-and-spread",
     "journey": "digits",
     "station": "prepare",
-    "title": "Pixels · Averages and spread",
+    "title": "A first look · Averages and spread",
     "text": "The ghost of digit $$k$$ is the mean of its $$n_k$$ training images, pixel by pixel, and the spread\nmap is each pixel's standard deviation over all $$n$$ images:\n\n$$\n\\mu_k = \\frac{1}{n_k} \\sum_{i:\\, y_i = k} x'_i, \\qquad \\sigma = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} \\left( x'_i - \\bar{x}' \\right)^2}\n$$\n\nA pixel with $$\\sigma = 0$$ is the same in every image, so it carries no information at all."
   },
   {
     "id": "digits/prepare#the-code",
     "journey": "digits",
     "station": "prepare",
-    "title": "Pixels · The code",
+    "title": "A first look · The code",
     "text": "The scaling the network and every station use:\n\ndef scale(pixels: npt.NDArray[np.uint8]) -> Floats:\n    \"\"\"0-255 ink levels to 0-1, the range the network's starting weights are sized for.\"\"\"\n    return (pixels.astype(np.float32) / np.float32(255)).astype(np.float32)"
   },
   {
     "id": "digits/network#overview",
     "journey": "digits",
     "station": "network",
-    "title": "The network",
-    "text": "A linear model would give every pixel one fixed weight per digit. That breaks the moment a digit\nmoves a little to the left. A convolutional network looks for small patterns wherever they are.\n\nIt starts with 8 filters, each a 3 by 3 grid of weights. A filter slides over the image, one\nposition at a time, and at each position multiplies the 9 pixels under it by its 9 weights and adds\nthem up. Where the strokes match its pattern (an edge, a corner, a slope), the total is high. The\nresult is a feature map: 26 by 26 numbers saying where that pattern was found.\n\nThen two fixed rules. ReLU turns negative responses into zero: the pattern was there, or it\nwasn't. Max-pooling keeps only the strongest response in each 2 by 2 square, halving each map to\n13 by 13 while keeping what was found.\n\nFinally, all 8 × 13 × 13 = 1,352 numbers vote. Each has its own weight for each digit, and\nsoftmax turns the ten totals into probabilities that add up to 1. In all, 13,610 weights, and the\nnetwork learns every one of them."
+    "title": "How it sees",
+    "text": "How could a machine recognise a 7 wherever it is on the page? By looking for small pieces of\nhandwriting: an edge, a corner, a slope.\n\nThis one has 8 small patterns, each 3 by 3 squares. It slides every pattern across the whole\npicture. Wherever the ink matches the pattern, it marks the spot brightly. That gives 8 new pictures,\nand each one says \"here is where I found mine\".\n\nNext it throws away what it doesn't need. Spots that didn't match become blank, and in every block of\n2 by 2 only the brightest one is kept. The pictures get smaller, but what was found stays.\n\nLast, a vote. All 1,352 remaining spots vote for the digits they usually go with. The votes become\nten chances that add up to 100%, and the biggest one is the answer.\n\nNobody told it which patterns to look for. It found all 13,610 of its numbers by itself, and the next\nstep shows how. Engineers call this a convolutional network, and the patterns filters."
   },
   {
     "id": "digits/network#look-for",
     "journey": "digits",
     "station": "network",
-    "title": "The network · What to look for",
-    "text": "- Turn the scene: the digit on the left, eight glowing maps, eight smaller pooled maps, ten bars.\n- Each map glows in different places on the same 7: every filter found a different pattern in it.\n- The tallest bar is the network's answer. For this 7 it is nearly certain."
+    "title": "How it sees · What to look for",
+    "text": "- The digit on the left, eight pictures of what was found, eight smaller ones, then ten bars.\n- Each picture lights up in different places on the same 7, because each pattern looks for something else.\n- The yellow bar is the answer. For this 7 it is nearly certain."
   },
   {
     "id": "digits/network#convolution",
     "journey": "digits",
     "station": "network",
-    "title": "The network · Convolution",
+    "title": "How it sees · Convolution",
     "text": "Filter $$k$$ has weights $$W_k \\in \\mathbb{R}^{3 \\times 3}$$ and a bias $$b_k$$. Its response at row\n$$i$$, column $$j$$ is the weighted sum of the 3 by 3 patch there, passed through ReLU:\n\n$$\nA_k[i, j] = \\max\\!\\left(0,\\; b_k + \\sum_{u=0}^{2} \\sum_{v=0}^{2} W_k[u, v] \\, x[i + u, j + v]\\right)\n$$"
   },
   {
     "id": "digits/network#pooling-and-the-vote",
     "journey": "digits",
     "station": "network",
-    "title": "The network · Pooling and the vote",
+    "title": "How it sees · Pooling and the vote",
     "text": "Pooling keeps the largest of each 2 by 2 square, $$P_k[i, j] = \\max A_k[2i{:}2i{+}2,\\, 2j{:}2j{+}2]$$.\nThe 1,352 pooled values $$p$$ then become ten scores, and softmax makes them probabilities:\n\n$$\nz = p \\, W_{\\text{dense}} + b, \\qquad \\hat{y}_c = \\frac{e^{z_c}}{\\sum_{c'=0}^{9} e^{z_{c'}}}\n$$"
   },
   {
     "id": "digits/network#the-code",
     "journey": "digits",
     "station": "network",
-    "title": "The network · The code",
+    "title": "How it sees · The code",
     "text": "The whole forward pass, as the live runs, the stations and your drawings use it. Every 3 by 3 patch\nis gathered at once, so one matrix product applies all 8 filters everywhere:\n\n    patches = sliding_window_view(x, (KERNEL, KERNEL), axis=(1, 2)).reshape(n, CONV, CONV, -1)\n    pre = patches @ net.conv_w.reshape(FILTERS, -1).T + net.conv_b\n    conv = np.maximum(pre, 0)\n    pooled = conv.reshape(n, POOLED, POOL, POOLED, POOL, FILTERS).max(axis=(2, 4))\n    logits = pooled.reshape(n, -1) @ net.dense_w + net.dense_b\n    shifted = np.exp(logits - logits.max(axis=1, keepdims=True))"
   },
   {
     "id": "digits/train#overview",
     "journey": "digits",
     "station": "train",
-    "title": "Learning",
-    "text": "Every one of the 13,610 weights starts as small random noise, so at first the network is guessing:\nit reads 14% of the test digits right, barely better than picking a digit at random. Training fixes\nthat in small steps.\n\nTake a batch of 32 training images. Run them through the network and measure the loss: how\nlittle probability it gave the right digits. Then backpropagation works backwards through every\nlayer, through the vote, the pooling and the filters, to find how each weight should move to lower\nthat loss. Every weight takes a small step that way. Then the next batch.\n\n188 batches make one pass over the training images, an epoch. After just 47 batches the network\nalready reads 88.5% of the test digits; after three epochs, 564 steps in all, it reads 96.5%.\n\nHow big is a step? That's the learning rate. Too big and something worse than overshooting\nhappens here: a filter can be pushed so far that it never responds to anything again. ReLU passes\nnothing back from a filter that is always off, so it can never recover. Lose all eight and the\nnetwork is stuck guessing. Try it live."
+    "title": "How it learned",
+    "text": "At first it knows nothing. All of its 13,610 numbers are random, so it guesses: 14% right, barely\nbetter than picking a digit out of a hat.\n\nIt learns by correcting itself. It looks at 32 training pictures and guesses. Then it checks how much\nof a chance it gave the right answers. From that it works out, for every one of its numbers, which way\nto move so it would have been a little less wrong. Each number takes a tiny step that way. Then come\nthe next 32 pictures.\n\nAfter 47 rounds it already reads 88.5% of the digits it was never shown. After 564 rounds, which is\nthree times through all the training pictures, it reads 96.5%.\n\nThe size of the step matters. Too small and it learns slowly. Too big and something breaks: a pattern\ncan be pushed so far that it never matches anything again, and then it can't recover. Lose all eight\nand the machine is stuck guessing forever. You can make that happen below."
   },
   {
     "id": "digits/train#look-for",
     "journey": "digits",
     "station": "train",
-    "title": "Learning · What to look for",
-    "text": "- Scrub from the start: the filters begin as noise and settle into clear patterns of violet and cyan.\n- Accuracy climbs fast in the first checkpoints, then creeps: the easy digits first, the hard ones last.\n- Train live with \"Too big\" and watch the run end stuck at 10%."
+    "title": "How it learned · What to look for",
+    "text": "- Move the slider from the start: the patterns begin as noise and settle into clear shapes.\n- It improves fast at first, then slowly: the easy digits come first, the hard ones last.\n- Train it live with \"Too big\" and watch it end up stuck at 10%."
   },
   {
     "id": "digits/train#the-loss",
     "journey": "digits",
     "station": "train",
-    "title": "Learning · The loss",
+    "title": "How it learned · The loss",
     "text": "For a batch of $$n$$ images with true labels $$y_i$$, the cross-entropy loss is the average of how\nsurprised the network was by the right answer:\n\n$$\nL = -\\frac{1}{n} \\sum_{i=1}^{n} \\log \\hat{y}_{i,\\, y_i}\n$$"
   },
   {
     "id": "digits/train#backpropagation",
     "journey": "digits",
     "station": "train",
-    "title": "Learning · Backpropagation",
+    "title": "How it learned · Backpropagation",
     "text": "The chain rule carries the error back from the output. At the softmax it is simply the predicted\nprobabilities minus the truth, $$\\partial L / \\partial z = \\hat{y} - \\mathbb{1}_{y}$$. Through\nmax-pooling, only the strongest position in each square receives it; through ReLU, only positions\nthat were on. Each weight then steps against its gradient, scaled by the learning rate $$\\eta$$:\n\n$$\nW \\leftarrow W - \\eta \\, \\frac{\\partial L}{\\partial W}\n$$"
   },
   {
     "id": "digits/train#the-code",
     "journey": "digits",
     "station": "train",
-    "title": "Learning · The code",
+    "title": "How it learned · The code",
     "text": "One batch, exactly as the live run and the reference network execute it:\n\n            loss, accuracy, grads = loss_and_grads(self.network, x, y)\n            self.step += 1\n            if not math.isfinite(loss) or loss > DIVERGED_LOSS:\n                self.diverged = True\n                break\n            losses.append(loss)\n            accuracies.append(accuracy)\n            for name, grad in vars(grads).items():\n                getattr(self.network, name)[...] -= self.learning_rate * grad"
   },
   {
     "id": "digits/evaluate#overview",
     "journey": "digits",
     "station": "evaluate",
-    "title": "Testing",
-    "text": "Accuracy on the training images would flatter the network: it has seen them hundreds of times. The\nhonest test is the 1,000 digits it has never seen. It reads 96.5% of them correctly, against 10%\nfor guessing.\n\nA single number hides where the mistakes are, so the confusion matrix counts every test digit by\nwhat it was (rows) and what the network read (columns). Right answers sit on the green diagonal;\nevery number off it is a mistake. The hardest digit here is the 8, at 93%, and the most common single\nmistake is reading a 2 as an 8: three times out of a hundred.\n\nThe most useful view is the mistakes themselves, starting with the ones the network was surest about.\nSome are real errors. Others are digits you might hesitate over too. A model is only as clear as its\ndata."
+    "title": "How often it's wrong",
+    "text": "Testing it on the pictures it learned from wouldn't be fair, because it has seen those already. So the\ntest uses 1,000 digits it was never shown. It reads 96.5% of them correctly. Guessing would get\n10%.\n\nOne number hides where the mistakes are, so the table counts every test digit: the row is the digit\nthe person meant, the column is what the machine read. Right answers sit on the green diagonal.\nEverything off it is a mistake. The hardest digit is the 8, at 93%. The most common mistake is reading\na 2 as an 8, three times out of a hundred.\n\nBest of all, look at the mistakes themselves, starting with the ones it was surest about. Some are\nreal errors. Others might make you hesitate too."
   },
   {
     "id": "digits/evaluate#look-for",
     "journey": "digits",
     "station": "evaluate",
-    "title": "Testing · What to look for",
-    "text": "- The diagonal holds nearly everything; the red cells off it are rare and small.\n- Which pairs get confused: they look alike in strokes, not in meaning.\n- The gallery: how many of those \"mistakes\" would you have read correctly?"
+    "title": "How often it's wrong · What to look for",
+    "text": "- Nearly everything is on the diagonal. The pink squares off it are rare.\n- Digits get mixed up when they share strokes, not when they are close in value.\n- In the gallery, how many would you have read correctly?"
   },
   {
     "id": "digits/evaluate#accuracy-and-the-confusion-matrix",
     "journey": "digits",
     "station": "evaluate",
-    "title": "Testing · Accuracy and the confusion matrix",
+    "title": "How often it's wrong · Accuracy and the confusion matrix",
     "text": "For $$n$$ test images with predictions $$\\hat{c}_i = \\arg\\max_c \\hat{y}_{i,c}$$, accuracy is the share\npredicted right, and cell $$(a, b)$$ of the confusion matrix counts images of digit $$a$$ read as $$b$$:\n\n$$\n\\text{accuracy} = \\frac{1}{n} \\sum_{i=1}^{n} \\mathbb{1}\\!\\left[\\hat{c}_i = y_i\\right], \\qquad C_{a,b} = \\sum_{i=1}^{n} \\mathbb{1}\\!\\left[y_i = a,\\; \\hat{c}_i = b\\right]\n$$\n\nThe diagonal of $$C$$ divided by its row sums gives the accuracy for each digit."
   },
   {
     "id": "digits/evaluate#the-code",
     "journey": "digits",
     "station": "evaluate",
-    "title": "Testing · The code",
+    "title": "How often it's wrong · The code",
     "text": "Every test image is scored in chunks, then counted into the matrix:\n\n    predictions = probabilities.argmax(axis=1)\n    confusion = np.zeros((CLASSES, CLASSES), np.int64)\n    np.add.at(confusion, (y, predictions), 1)"
   },
   {
     "id": "digits/predict#overview",
     "journey": "digits",
     "station": "predict",
-    "title": "Your digit",
-    "text": "Your turn. Draw a digit and the trained network reads it, the same way it read the test set.\n\nThere is one step in between. MNIST digits were prepared before anyone trained on them: each was\nshrunk to fit a 20 by 20 box and centred, by its mass, in the 28 by 28 frame. A digit drawn in a\ncorner, or huge, would look nothing like what the network learned from. So your strokes get the same\ntreatment first; the small image beside the answer is exactly what the network reads.\n\nThen the scene shows the trip: your 784 ink levels, what each of the 8 filters found in them, the\npooled maps, and the ten probabilities. Draw something ambiguous, halfway between a 4 and a 9, and\nwatch two bars split the vote. Draw nothing much and it says so instead of pretending."
+    "title": "Your turn",
+    "text": "Your turn. Draw a digit and the machine reads it, exactly the way it read the test digits.\n\nThere is one step in between. Every digit it learned from had been shrunk and centred first, so a tiny\ndrawing in a corner would look like nothing it knows. Your drawing gets the same treatment. The small\npicture beside the answer is exactly what the machine reads.\n\nThen you can follow it through: your 784 squares, what each of the 8 patterns found in them, the\nsmaller pictures, and the ten chances. Draw something halfway between a 4 and a 9 and watch two bars\nshare the vote. Draw almost nothing and it says so instead of pretending."
   },
   {
     "id": "digits/predict#look-for",
     "journey": "digits",
     "station": "predict",
-    "title": "Your digit · What to look for",
-    "text": "- Draw slowly and lift: the answer and every layer update each time you finish a stroke.\n- The prepared image: your digit, shrunk and centred however you drew it.\n- Try a 1 with a base, a crossed 7, a 4 that is almost a 9: when is it unsure?"
+    "title": "Your turn · What to look for",
+    "text": "- The answer and every picture update each time you finish a stroke.\n- In the small picture, your digit is centred, wherever you drew it.\n- Try a 1 with a base, a crossed 7, or a 4 that is almost a 9. When is it unsure?"
   },
   {
     "id": "digits/predict#preparing-a-drawing",
     "journey": "digits",
     "station": "predict",
-    "title": "Your digit · Preparing a drawing",
+    "title": "Your turn · Preparing a drawing",
     "text": "The ink's bounding box is scaled so its longer side is 20 pixels, then placed so its centre of mass\nlands on the frame's centre $$(13.5, 13.5)$$:\n\n$$\n\\bar{r} = \\frac{\\sum_{r,c} r \\, x[r, c]}{\\sum_{r,c} x[r, c]}, \\qquad \\bar{c} = \\frac{\\sum_{r,c} c \\, x[r, c]}{\\sum_{r,c} x[r, c]}\n$$"
   },
   {
     "id": "digits/predict#the-code",
     "journey": "digits",
     "station": "predict",
-    "title": "Your digit · The code",
+    "title": "Your turn · The code",
     "text": "The preparation your drawing goes through before the network sees it:\n\n    crop = pixels[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1].astype(np.float64)\n    scale = BOX / max(crop.shape)\n    height, width = (max(1, round(side * scale)) for side in crop.shape)\n    fitted = _resize(crop, height, width)\n    mass = fitted.sum()\n    cy = (fitted.sum(axis=1) * np.arange(height)).sum() / mass\n    cx = (fitted.sum(axis=0) * np.arange(width)).sum() / mass\n    top, left = round(CENTRE - cy), round(CENTRE - cx)"
   },
   {
     "id": "house-prices/data#overview",
     "journey": "house-prices",
     "station": "data",
-    "title": "The data",
-    "text": "Every row in this dataset is one neighbourhood in California, as counted by the 1990 US Census:\na block group of roughly 600 to 3,000 people. For each one, the census recorded where it is, how old\nits homes are, how many rooms, bedrooms, people and households it has, the median household income,\nand the median value of its homes.\n\nThat last column is what we want to predict. Everything else is a clue.\n\nNotice what a row is _not_: it isn't one house. Prices are neighbourhood medians, so the model will\nlearn what typical homes in an area are worth, not what one particular house sells for.\n\nBefore any machine learning happens, the first job is to look. What does each column mean, what\nrange does it cover, and does anything look strange? The charts below answer that for every column."
+    "title": "What it learned from",
+    "text": "Every row in this dataset is one neighbourhood in California, as counted by the 1990 US Census:\na block group of roughly 600 to 3,000 people. For each one, the census recorded where it is, how old\nits homes are, how many rooms, bedrooms, people and households it has, the median household income,\nand the median value of its homes.\n\nThat last column is what we want to predict. Everything else is a clue.\n\nNotice what a row is _not_: it isn't one house. Prices are neighbourhood medians, so the machine will\nlearn what typical homes in an area are worth, not what one particular house sells for.\n\nBefore any learning happens, the first job is to look. What does each column mean, what\nrange does it cover, and does anything look strange? The charts below answer that for every column."
   },
   {
     "id": "house-prices/data#look-for",
     "journey": "house-prices",
     "station": "data",
-    "title": "The data · What to look for",
-    "text": "- Prices rise along the coast, around Los Angeles and the San Francisco Bay.\n- Inland and far-north neighbourhoods are short and blue: cheaper.\n- Each column stands where its neighbourhood is; its height and colour are the median home value."
+    "title": "What it learned from · What to look for",
+    "text": "- Prices rise along the coast, around Los Angeles and the San Francisco Bay.\n- Inland and far-north neighbourhoods are short and dark: cheaper.\n- Each column stands where its neighbourhood is; its height and colour are the median home value."
   },
   {
     "id": "house-prices/data#rows-and-columns",
     "journey": "house-prices",
     "station": "data",
-    "title": "The data · Rows and columns",
+    "title": "What it learned from · Rows and columns",
     "text": "A dataset like this is a table. We write the clues as a matrix $$X$$, one row per neighbourhood and\none column per feature, and the prices as a vector $$y$$:\n\n$$\nX \\in \\mathbb{R}^{n \\times d}, \\qquad y \\in \\mathbb{R}^{n}, \\qquad n = 20640\n$$\n\nLearning means finding a function $$f$$ with $$f(x_i) \\approx y_i$$ for every row $$i$$, including\nrows it has never seen."
   },
   {
     "id": "house-prices/data#the-code",
     "journey": "house-prices",
     "station": "data",
-    "title": "The data · The code",
+    "title": "What it learned from · The code",
     "text": "The file is read once into numpy, one array per column, and shared read-only by everything that\nuses it:\n\ndef load_raw() -> Table:\n    \"\"\"All 20,640 rows, one numpy column per field (read-only).\"\"\"\n    data = _load()\n    return {name: data[:, i] for i, name in enumerate(RAW_COLUMNS)}"
   },
   {
     "id": "house-prices/clean#overview",
     "journey": "house-prices",
     "station": "clean",
-    "title": "Cleaning",
-    "text": "Real data is messy, and a model believes everything you show it. Cleaning means removing rows that\nwould teach it something untrue, and writing down why, so anyone can check.\n\nThree rules run here, in order:\n\n1. Capped prices. The census wrote every home worth more than $500,000 as exactly $500,001.\n   Their real value is unknown, so keeping them would teach the model a ceiling that isn't real.\n2. Implausible rooms. A few neighbourhoods average more than 20 rooms per household. Those are\n   mostly holiday homes or data errors, not typical housing.\n3. Implausible occupancy. More than 10 people per household usually means dormitories, prisons\n   or barracks were counted as households.\n\nTogether they remove about one row in twenty: a small price for a model that learns from honest\ndata."
+    "title": "Bad rows out",
+    "text": "Real data is messy, and a machine believes everything you show it. Cleaning means removing rows that\nwould teach it something untrue, and writing down why, so anyone can check.\n\nThree rules run here, in order:\n\n1. Capped prices. The census wrote every home worth more than $500,000 as exactly $500,001.\n   Their real value is unknown, so keeping them would teach it a ceiling that isn't real.\n2. Implausible rooms. A few neighbourhoods average more than 20 rooms per household. Those are\n   mostly holiday homes or data errors, not typical housing.\n3. Implausible occupancy. More than 10 people per household usually means dormitories, prisons\n   or barracks were counted as households.\n\nTogether they remove about one row in twenty: a small price for learning from honest\ndata."
   },
   {
     "id": "house-prices/clean#look-for",
     "journey": "house-prices",
     "station": "clean",
-    "title": "Cleaning · What to look for",
+    "title": "Bad rows out · What to look for",
     "text": "- Turn each rule on to see which neighbourhoods it removes, and where they are.\n- The capped prices are the tallest columns: the most expensive areas lose their top end.\n- Below, the spike at $500,001 in the price histogram disappears."
   },
   {
     "id": "house-prices/clean#a-rule-is-a-mask",
     "journey": "house-prices",
     "station": "clean",
-    "title": "Cleaning · A rule is a mask",
+    "title": "Bad rows out · A rule is a mask",
     "text": "Each rule asks a yes-or-no question about every row, giving a mask $$m$$. Only rows where the\nanswer is yes survive:\n\n$$\n\\text{kept} = \\{\\, i : m_i \\,\\}, \\qquad m_i = \\left[\\, y_i < 500001 \\,\\right]\n$$\n\nRules run one after another, so each sees only what the one before kept. The code records every\nrule's counts before and after, and which rows it dropped. The 3D scene draws those dropped rows\n(up to 200 per rule) among a random sample of the rows kept."
   },
   {
     "id": "house-prices/clean#the-code",
     "journey": "house-prices",
     "station": "clean",
-    "title": "Cleaning · The code",
+    "title": "Bad rows out · The code",
     "text": "def apply(name: str, description: str, keep: NDArray[np.bool_]) -> None:\n        nonlocal table, rows\n        before = len(table[TARGET])\n        table = _filter(table, keep)\n        removed[name], rows = rows[~keep], rows[keep]\n        steps.append(CleaningStep(name, description, before, len(table[TARGET])))\n\nThe first rule, with the reason it gives:\n\n    apply(\n        \"drop_capped_prices\",\n        \"The census recorded every price above $500,000 as $500,001, so the real value is \"\n        \"unknown. Training on them would teach the model a ceiling that isn't real.\",\n        raw[TARGET] < PRICE_CAP,\n    )"
   },
   {
     "id": "house-prices/features#overview",
     "journey": "house-prices",
     "station": "features",
-    "title": "Features",
-    "text": "A model can only compare numbers that mean the same thing from row to row. Raw totals don't: a\nneighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.\n\nSo we turn totals into ratios:\n\n- rooms per household: how roomy a typical home is,\n- bedrooms per room: low means more living space besides bedrooms,\n- people per household: how crowded homes are.\n\nThese are _engineered features_, made from other columns. With median income, house age, latitude\nand longitude, they give the model seven clues.\n\nThe bars below show how strongly each clue moves with price. Median income is by far the strongest:\nricher neighbourhoods have pricier homes. But no single clue explains everything, which is why the\nmodel gets all seven."
+    "title": "Better clues",
+    "text": "A machine can only compare numbers that mean the same thing from row to row. Raw totals don't: a\nneighbourhood of 3,000 people has more rooms than one of 600, whether its homes are big or small.\n\nSo we turn totals into ratios:\n\n- rooms per household: how roomy a typical home is,\n- bedrooms per room: low means more living space besides bedrooms,\n- people per household: how crowded homes are.\n\nWith income, the age of the homes, and how far north and west they are, that makes seven clues.\nEngineers call a clue a feature.\n\nThe bars below show how strongly each clue moves with price. Income is by far the strongest:\nricher neighbourhoods have pricier homes. But no single clue explains everything, which is why the\nmachine gets all seven."
   },
   {
     "id": "house-prices/features#look-for",
     "journey": "house-prices",
     "station": "features",
-    "title": "Features · What to look for",
-    "text": "- Choose any two features for the floor of the chart. Height is always the price.\n- Income against price climbs clearly; most other pairs are a loose cloud.\n- How wide the cloud spreads is what those features alone can't explain."
+    "title": "Better clues · What to look for",
+    "text": "- Choose any two clues for the floor of the chart. Height is always the price.\n- Income against price climbs clearly; most other pairs are a loose cloud.\n- How wide the cloud spreads is what those two alone can't explain."
   },
   {
     "id": "house-prices/features#correlation",
     "journey": "house-prices",
     "station": "features",
-    "title": "Features · Correlation",
+    "title": "Better clues · Correlation",
     "text": "Each bar is the Pearson correlation between a feature $$x$$ and the price $$y$$, from -1 to 1:\n\n$$\nr = \\frac{\\sum_i (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum_i (x_i - \\bar{x})^2}\\,\\sqrt{\\sum_i (y_i - \\bar{y})^2}}\n$$"
   },
   {
     "id": "house-prices/features#one-scale-for-every-feature",
     "journey": "house-prices",
     "station": "features",
-    "title": "Features · One scale for every feature",
+    "title": "Better clues · One scale for every feature",
     "text": "Income is around 4, longitude around -120. Before training, each feature is standardised to mean 0\nand spread 1, so a single learning rate suits them all:\n\n$$\nz = \\frac{x - \\mu}{\\sigma}\n$$"
   },
   {
     "id": "house-prices/features#the-code",
     "journey": "house-prices",
     "station": "features",
-    "title": "Features · The code",
+    "title": "Better clues · The code",
     "text": "def engineer(table: Table) -> Table:\n    \"\"\"Add per-household ratios: totals depend on how big a block group is, ratios don't.\"\"\"\n    return {\n        table,\n        \"rooms_per_household\": table[\"total_rooms\"] / table[\"households\"],\n        \"bedrooms_per_room\": table[\"total_bedrooms\"] / table[\"total_rooms\"],\n        \"people_per_household\": table[\"population\"] / table[\"households\"],\n    }\n\n    def transform(self, x: Array) -> Array:\n        return (x - self.mean) / self.std"
   },
   {
     "id": "house-prices/train#overview",
     "journey": "house-prices",
     "station": "train",
-    "title": "Training",
-    "text": "The model is a simple recipe: start from an average price, then add or subtract a fixed amount for\neach clue. Those amounts are the weights. Training means finding the weights that bring the\npredictions as close to the real prices as possible.\n\nIt starts knowing nothing. Every weight is zero, so it predicts the average for everyone. Then it\nrepeats one move, called gradient descent:\n\n1. Predict a price for every training neighbourhood.\n2. Measure how wrong that was, on average: the loss.\n3. Work out which way each weight should move to shrink the loss, and nudge it a little that way.\n\nOne pass over the data is an epoch. After 150 epochs the loss has stopped falling, and the model\nis about as good as this recipe gets.\n\nHow big is a nudge? That's the learning rate. Too small and training crawls. Too big and every\nstep overshoots: the errors grow instead of shrinking, and training blows up. Try it live."
+    "title": "How it learned",
+    "text": "The machine is a simple recipe: start from the average price, then add or take away a fixed amount\nfor each of the seven clues. Learning means finding the right amounts.\n\nIt starts knowing nothing. Every amount is zero, so it guesses the average for everyone. Then it\nrepeats one move:\n\n1. Guess a price for every neighbourhood it learns from.\n2. Measure how wrong the guesses were, on average.\n3. Work out which way to nudge each amount so that they would be a little less wrong. Nudge it.\n\nAfter 150 rounds of this, the error has stopped shrinking. That's as good as this recipe gets.\n\nHow big should a nudge be? Too small, and learning crawls. Too big, and every step overshoots: the\nerror grows instead of shrinking, and the run breaks. Try it live.\n\nEngineers call the amounts weights, the error the loss, a round an epoch, and the size of\na nudge the learning rate. The whole method is gradient descent."
   },
   {
     "id": "house-prices/train#look-for",
     "journey": "house-prices",
     "station": "train",
-    "title": "Training · What to look for",
-    "text": "- Scrub through the epochs. The flat surface is the model, tilting into the cloud of real\n  neighbourhoods.\n- It tilts fast at first, then settles: the same shape as the loss curve.\n- Train it live with a learning rate of 0.5 and watch it overshoot."
+    "title": "How it learned · What to look for",
+    "text": "- Move through the rounds. The flat sheet is every price the machine would guess, tilting into the\n  cloud of real neighbourhoods.\n- It tilts fast at first, then settles.\n- Train it live with a step size of 0.5 and watch it overshoot."
   },
   {
     "id": "house-prices/train#the-model",
     "journey": "house-prices",
     "station": "train",
-    "title": "Training · The model",
+    "title": "How it learned · The model",
     "text": "For a neighbourhood with standardised features $$x$$, the prediction is a weighted sum plus a bias:\n\n$$\n\\hat{y} = w \\cdot x + b\n$$"
   },
   {
     "id": "house-prices/train#the-loss",
     "journey": "house-prices",
     "station": "train",
-    "title": "Training · The loss",
+    "title": "How it learned · The loss",
     "text": "Mean squared error over the $$n$$ training rows:\n\n$$\nL(w, b) = \\frac{1}{n} \\sum_{i=1}^{n} \\left( \\hat{y}_i - y_i \\right)^2\n$$"
   },
   {
     "id": "house-prices/train#one-step-downhill",
     "journey": "house-prices",
     "station": "train",
-    "title": "Training · One step downhill",
+    "title": "How it learned · One step downhill",
     "text": "The gradient points the way the loss rises fastest, so each step goes the other way, scaled by the\nlearning rate $$\\eta$$:\n\n$$\nw \\leftarrow w - \\eta \\, \\frac{2}{n} X^{\\top} (\\hat{y} - y), \\qquad b \\leftarrow b - \\eta \\, \\frac{2}{n} \\sum_{i=1}^{n} (\\hat{y}_i - y_i)\n$$\n\nSeven weights make the model a flat surface in eight dimensions. The scene shows a slice of it: two\nfeatures at a time, with the other five held at their average."
   },
   {
     "id": "house-prices/train#the-code",
     "journey": "house-prices",
     "station": "train",
-    "title": "Training · The code",
+    "title": "How it learned · The code",
     "text": "The update at the heart of every epoch, exactly as the live run and the reference model execute it. The rest of the function measures both losses on the new weights:\n\n    def step(self) -> EpochStats:\n        error = self._xs @ self.weights + self.bias - self._ys\n        self.weights = self.weights - self.learning_rate * 2 * (self._xs.T @ error) / len(error)\n        self.bias -= self.learning_rate * 2 * float(error.mean())\n        self.epoch += 1"
   },
   {
     "id": "house-prices/evaluate#overview",
     "journey": "house-prices",
     "station": "evaluate",
-    "title": "Evaluation",
-    "text": "A model that only did well on the data it trained on would be useless. So before training, one\nneighbourhood in five was set aside as a test set, and the model never saw it.\n\nNow it predicts prices for those test neighbourhoods, and we compare with the truth. Three scores\nsum up how close it got:\n\n- MAE, the mean absolute error: the typical miss, in dollars.\n- RMSE: like MAE, but big misses count extra.\n- R²: the share of the differences in price that the model explains, from 0 (no better than\n  guessing the average) to 1 (perfect).\n\nA score means little without a comparison, so we also score a \"model\" that always guesses the\naverage training price. Beating it by a wide margin shows the weights learned something real.\n\nThe model isn't perfect. It is a straight-line recipe, so some neighbourhoods are badly missed. The\nscene shows which ones."
+    "title": "How far off it is",
+    "text": "Doing well on examples you've already seen proves nothing. So before any learning, one neighbourhood\nin five was set aside, and the machine never saw it.\n\nNow it guesses the prices of those, and we compare with the truth. Three scores sum up how close it\ngot:\n\n- The typical miss, in dollars. Engineers call it MAE, the mean absolute error.\n- The same, with big misses counted extra. That is RMSE.\n- How much of the differences in price it explains, from 0 (no better than guessing the average)\n  to 1 (perfect). That is R².\n\nA score means little on its own, so we also score a \"machine\" that always guesses the average price.\nBeating it by a wide margin shows that something real was learned.\n\nIt's far from perfect. The recipe can only add and take away fixed amounts, so some neighbourhoods\nare badly missed. The scene shows which ones."
   },
   {
     "id": "house-prices/evaluate#look-for",
     "journey": "house-prices",
     "station": "evaluate",
-    "title": "Evaluation · What to look for",
-    "text": "- Each stick is one test neighbourhood. The dot is its real price; the other end is the model's\n  guess.\n- Long, warm-coloured sticks are the big misses. Look at where they gather.\n- Short green sticks are near misses. Full red marks the worst tenth of guesses in this sample."
+    "title": "How far off it is · What to look for",
+    "text": "- Each stick is one test neighbourhood. The dot is its real price; the other end is the machine's\n  guess.\n- Long pink sticks are the big misses. Look at where they gather.\n- Short green sticks are near misses. The strongest pink marks the worst tenth of guesses in this sample."
   },
   {
     "id": "house-prices/evaluate#the-scores",
     "journey": "house-prices",
     "station": "evaluate",
-    "title": "Evaluation · The scores",
+    "title": "How far off it is · The scores",
     "text": "For $$n$$ test rows with predictions $$\\hat{y}_i$$:\n\n$$\n\\text{MAE} = \\frac{1}{n} \\sum_{i=1}^{n} \\left| \\hat{y}_i - y_i \\right|, \\qquad \\text{RMSE} = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} \\left( \\hat{y}_i - y_i \\right)^2}\n$$\n\n$$\nR^2 = 1 - \\frac{\\sum_i (\\hat{y}_i - y_i)^2}{\\sum_i (y_i - \\bar{y})^2}\n$$\n\nThe baseline predicts $$\\bar{y}$$ for every row, so its R² is about 0 by definition."
   },
   {
     "id": "house-prices/evaluate#the-code",
     "journey": "house-prices",
     "station": "evaluate",
-    "title": "Evaluation · The code",
+    "title": "How far off it is · The code",
     "text": "def _scores(predicted: Array, actual: Array) -> Scores:\n    error = predicted - actual\n    total = float(np.sum((actual - actual.mean())  2))\n    return Scores(\n        mae=float(np.mean(np.abs(error))),\n        rmse=float(np.sqrt(np.mean(error2))),\n        r2=1 - float(np.sum(error2)) / total,\n    )"
   },
   {
     "id": "house-prices/predict#overview",
     "journey": "house-prices",
     "station": "predict",
-    "title": "Prediction",
-    "text": "Now the model is trained, it can price a neighbourhood it has never seen. Pick an example or move\nthe sliders, and the price updates as you go.\n\nBecause the model is a sum, every prediction comes with its own explanation. It starts from the\nbaseline, the price of a neighbourhood where every feature is exactly average. Each feature then\nadds or takes away an amount that depends on how far it is from average.\n\nThat is why the parts always add up to the total. There is no hidden step: you can check the\narithmetic yourself.\n\nExplaining a prediction as contributions that add up to the answer is the same idea that tools\nlike SHAP apply to far more complex models."
+    "title": "Your turn",
+    "text": "Your turn. The machine can price a neighbourhood it has never seen. Pick an example or move\nthe sliders, and the price updates as you go.\n\nBecause the recipe only adds and takes away, every guess explains itself. It starts from the price of\na neighbourhood where every clue is exactly average. Each clue then adds or takes away an amount that\ndepends on how far it is from average.\n\nThat is why the parts always add up to the total. There is no hidden step: you can check the\narithmetic yourself."
   },
   {
     "id": "house-prices/predict#look-for",
     "journey": "house-prices",
     "station": "predict",
-    "title": "Prediction · What to look for",
-    "text": "- The tower starts at the baseline. Each block is one feature pushing the price up or down.\n- Raise the income: its block grows and the tower gets taller.\n- Move north (raise the latitude) and its block pulls the price down."
+    "title": "Your turn · What to look for",
+    "text": "- The tower starts at the average. Each block is one clue pushing the price up or down.\n- Raise the income: its block grows and the tower gets taller.\n- Move north (raise the latitude) and its block pulls the price down."
   },
   {
     "id": "house-prices/predict#explaining-a-prediction",
     "journey": "house-prices",
     "station": "predict",
-    "title": "Prediction · Explaining a prediction",
+    "title": "Your turn · Explaining a prediction",
     "text": "With the scaling written out, the model's prediction splits into a baseline plus one contribution\nper feature $$f$$:\n\n$$\n\\hat{y} = \\underbrace{b\\,\\sigma_y + \\mu_y}_{\\text{baseline}} + \\sum_{f} \\underbrace{w_f \\, \\frac{x_f - \\mu_f}{\\sigma_f} \\, \\sigma_y}_{\\text{contribution of } f}\n$$\n\nHere $$\\mu_f, \\sigma_f$$ are each feature's training mean and spread, and $$\\mu_y, \\sigma_y$$ the\nprice's."
   },
   {
     "id": "house-prices/predict#the-code",
     "journey": "house-prices",
     "station": "predict",
-    "title": "Prediction · The code",
+    "title": "Your turn · The code",
     "text": "def explain(self, row: dict[str, float]) -> Explanation:\n        values = np.array([row[f] for f in self.features], dtype=np.float64)\n        scaled = (values - self.scaler.mean) / self.scaler.std\n        parts = self.weights * scaled * self.y_std\n        contributions = {f: float(p) for f, p in zip(self.features, parts, strict=True)}\n        return Explanation(\n            price=self.baseline + float(parts.sum()),\n            baseline=self.baseline,\n            contributions=contributions,\n        )"
   },
   {
@@ -473,7 +473,7 @@
     "journey": "language-model",
     "station": "engine",
     "title": "The engine",
-    "text": "This is the engine with its cover off. Type the start of a story, press Run, and follow one token\nat a time through every part, until the next token comes out.\n\nEach token travels as a list of 64 numbers, drawn as a strip of colour: violet for positive,\ncyan for negative. Its journey has sixteen parts:\n\n1. Embed: look up the token's row in the token table and add the row for its position.\n2. Two layers, each with the same four steps. Normalise the numbers. Attention: four\n   heads look back at every earlier token and decide which matter now. Add what they found.\n   Normalise again. Feed-forward: 256 neurons work on what attention gathered. Add that too.\n3. Score every one of the 1,024 tokens against the final numbers, turn the scores into\n   probabilities, and pick one.\n\nThe picked token joins the text, and the whole journey runs again for the next one. On the server a\ntoken takes about a millisecond; here it's slowed down so you can follow it.\n\nTemperature decides how the pick is made. At 0 the engine always takes the most likely token.\nHigher values flatten the odds, so less likely tokens get picked more often: more surprising, and\nmore often wrong."
+    "text": "This is the engine with its cover off. Type the start of a story, press Run, and follow one token\nat a time through every part, until the next token comes out.\n\nEach token travels as a list of 64 numbers, drawn as a strip of colour: green for positive,\npink for negative. Its journey has sixteen parts:\n\n1. Embed: look up the token's row in the token table and add the row for its position.\n2. Two layers, each with the same four steps. Normalise the numbers. Attention: four\n   heads look back at every earlier token and decide which matter now. Add what they found.\n   Normalise again. Feed-forward: 256 neurons work on what attention gathered. Add that too.\n3. Score every one of the 1,024 tokens against the final numbers, turn the scores into\n   probabilities, and pick one.\n\nThe picked token joins the text, and the whole journey runs again for the next one. On the server a\ntoken takes about a millisecond; here it's slowed down so you can follow it.\n\nTemperature decides how the pick is made. At 0 the engine always takes the most likely token.\nHigher values flatten the odds, so less likely tokens get picked more often: more surprising, and\nmore often wrong."
   },
   {
     "id": "language-model/engine#look-for",

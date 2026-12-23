@@ -96,11 +96,10 @@ export default function TrainScene({ rows, means, model, x, z, target, view }: P
   const items = useMemo<Instance[]>(
     () =>
       rows.map((r) => {
-        const [h] = priceHsl(r[target], prices[0], prices[1]);
         return {
           position: [xAxis.scale(r[x]), priceY(r[target]), zAxis.scale(r[z])],
           scale: [0.035, 0.035, 0.035],
-          hsl: [h, 0.55, 0.62],
+          hsl: priceHsl(r[target], prices[0], prices[1]),
         };
       }),
     [rows, x, z, target, xAxis, zAxis, prices],

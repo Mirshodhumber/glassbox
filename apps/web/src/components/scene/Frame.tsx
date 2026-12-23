@@ -4,6 +4,8 @@ import { Line } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 
+import { STAGE } from "./colours";
+
 export const WIDTH = 5; // x and z run from -2.5 to 2.5
 export const HEIGHT = 3; // y runs from 0 to HEIGHT unless a scene says otherwise
 
@@ -25,7 +27,7 @@ export function Label({ position, children, strong = false }: { position: [numbe
     canvas.width = width;
     canvas.height = height;
     context.font = font;
-    context.fillStyle = strong ? "#d4d4d8" : "#8b8b94";
+    context.fillStyle = strong ? STAGE.labelStrong : STAGE.label;
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(children, width / 2, height / 2);
@@ -51,7 +53,7 @@ const half = WIDTH / 2;
 export function Frame({ x, z, y, height = HEIGHT }: Props) {
   return (
     <group>
-      <gridHelper args={[WIDTH, 10, "#3f3f46", "#27272a"]} />
+      <gridHelper args={[WIDTH, 10, STAGE.grid, STAGE.gridFaint]} />
       <Line
         points={[
           [-half, 0, -half],
@@ -60,7 +62,7 @@ export function Frame({ x, z, y, height = HEIGHT }: Props) {
           [-half, 0, half],
           [-half, 0, -half],
         ]}
-        color="#52525b"
+        color={STAGE.line}
         lineWidth={1}
       />
       {y && (
@@ -69,7 +71,7 @@ export function Frame({ x, z, y, height = HEIGHT }: Props) {
             [-half, 0, -half],
             [-half, height, -half],
           ]}
-          color="#52525b"
+          color={STAGE.line}
           lineWidth={1}
         />
       )}

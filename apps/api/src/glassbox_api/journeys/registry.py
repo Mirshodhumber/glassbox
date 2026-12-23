@@ -26,8 +26,8 @@ JOURNEYS: dict[str, JourneyEntry] = {
             slug="house-prices",
             title="Predict house prices",
             summary=(
-                "Follow one model from raw census data to an explained prediction: clean it, "
-                "engineer features, train with gradient descent, and test it honestly."
+                "It learned from the 1990 census what makes homes in a neighbourhood cost more. "
+                "Follow it from the raw numbers to a price it can explain."
             ),
             station_count=len(house_prices.STATIONS),
             dataset=DatasetInfo(
@@ -48,8 +48,8 @@ JOURNEYS: dict[str, JourneyEntry] = {
             slug="digits",
             title="Read handwritten digits",
             summary=(
-                "Watch a small convolutional network learn to read handwriting: from a grid of "
-                "ink levels, through filters that find strokes, to a digit you draw yourself."
+                "It learned to read by looking at 6,000 handwritten digits. See what it looks "
+                "for, watch it learn, then draw one yourself."
             ),
             station_count=len(digits.STATIONS),
             dataset=DatasetInfo(

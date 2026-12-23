@@ -31,42 +31,39 @@ STATIONS = (
     StationSummary(
         slug="data",
         order=1,
-        title="The digits",
-        summary="7,000 handwritten digits, each a 28x28 grid of ink levels. This is all the "
-        "network will ever see.",
+        title="What it learned from",
+        summary="7,000 digits, written by real people. The machine sees each one as a "
+        "grid of numbers.",
     ),
     StationSummary(
         slug="prepare",
         order=2,
-        title="Pixels",
-        summary="Scale the ink to 0-1, look at the average of each digit, and find the pixels "
-        "that carry the information.",
+        title="A first look",
+        summary="Lay hundreds of the same digit on top of each other and see where the clues are.",
     ),
     StationSummary(
         slug="network",
         order=3,
-        title="The network",
-        summary="Eight small filters slide over the image, the strongest responses are kept, and "
-        "ten scores come out.",
+        title="How it sees",
+        summary="It looks for eight small patterns, marks where it finds them, then takes a vote.",
     ),
     StationSummary(
         slug="train",
         order=4,
-        title="Learning",
-        summary="Batch by batch, backpropagation nudges every weight. Watch the filters turn into "
-        "stroke detectors.",
+        title="How it learned",
+        summary="It starts out guessing. Watch it correct itself, 32 pictures at a time.",
     ),
     StationSummary(
         slug="evaluate",
         order=5,
-        title="Testing",
-        summary="1,000 digits it has never seen: what it gets right, what it mixes up, and why.",
+        title="How often it's wrong",
+        summary="1,000 digits it was never shown: what it gets right, and what it mixes up.",
     ),
     StationSummary(
         slug="predict",
         order=6,
-        title="Your digit",
-        summary="Draw one yourself and watch it travel through every layer to a prediction.",
+        title="Your turn",
+        summary="Draw a digit and follow it through the whole machine.",
     ),
 )
 

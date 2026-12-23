@@ -1,9 +1,9 @@
 import type { Span } from "@glassbox/api-client";
 
 const COLOUR: Record<Span["status"], string> = {
-  running: "bg-sky-400 motion-safe:animate-pulse",
-  ok: "bg-emerald-400",
-  error: "bg-rose-500",
+  running: "bg-now motion-safe:animate-pulse",
+  ok: "bg-edge",
+  error: "bg-look-fill",
 };
 
 /** A step's status as a coloured dot, with the status in words for screen readers. */

@@ -59,14 +59,14 @@ describe("scene descriptions", () => {
     expect(text).toContain("3 neighbourhoods");
     expect(text).toContain("Median income across");
     expect(text).toContain("Latitude deep");
-    expect(text).toContain("Median income r = 1.00");
-    expect(text).toContain("Latitude r = −1.00");
+    expect(text).toContain("Median income 1.00");
+    expect(text).toContain("Latitude −1.00");
   });
 
   it("describes the model's surface at an epoch", () => {
     const model = { baseline: 200_000, coefficients: { median_income: 41_200, latitude: -39_800 } };
     const text = describeTrain({ epoch: 37, total: 150, model, x: "median_income", z: "latitude", loss: 0.5123 });
-    expect(text).toContain("Epoch 37 of 150");
+    expect(text).toContain("Round 37 of 150");
     expect(text).toContain("rises $41,200 for each +1 of Median income");
     expect(text).toContain("falls $39,800 for each +1 of Latitude");
     expect(text).toContain("0.512");
@@ -86,7 +86,7 @@ describe("scene descriptions", () => {
 
   it("walks through a prediction from baseline to price", () => {
     const text = describePredict(200_000, { median_income: 80_000, latitude: -15_000 }, 265_000);
-    expect(text).toContain("$200,000 baseline");
+    expect(text).toContain("starts at $200,000, the average");
     expect(text.indexOf("Median income adds $80,000")).toBeLessThan(text.indexOf("Latitude takes away $15,000"));
     expect(text).toContain("$265,000");
   });
@@ -103,6 +103,6 @@ describe("formatLoss", () => {
   });
 
   it("shows a dash when there is no loss yet", () => {
-    expect(formatLoss(Number.NaN)).toBe("—");
+    expect(formatLoss(Number.NaN)).toBe("none yet");
   });
 });

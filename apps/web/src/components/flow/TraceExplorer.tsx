@@ -107,8 +107,8 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
   const endMs = live ? undefined : Date.parse(run.started_at) + at;
 
   return (
-    <div ref={rootRef} className="@container overflow-hidden rounded-2xl bg-zinc-900/60 ring-1 ring-white/10">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-4 py-3 sm:px-5">
+    <div ref={rootRef} className="@container overflow-hidden bg-pane">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-side px-4 py-3 sm:px-5">
         <div role="group" aria-label="View" className="flex gap-1">
           {VIEWS.map(([value, label]) => (
             <button
@@ -116,16 +116,14 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
               type="button"
               aria-pressed={view === value}
               onClick={() => setView(value)}
-              className={`rounded-lg px-3 py-1 text-xs ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-                view === value ? "bg-white/10 text-zinc-100 ring-white/25" : "text-zinc-400 ring-white/10 hover:bg-white/5"
-              }`}
+              className="chip"
             >
               {label}
             </button>
           ))}
         </div>
         {live ? (
-          <p className="flex items-center gap-2 text-xs text-sky-300">
+          <p className="flex items-center gap-2 text-xs text-ink">
             <StatusDot status="running" className="size-2" />
             Live: steps appear as they run
           </p>
@@ -153,7 +151,7 @@ export function TraceExplorer({ run, spans, live, autoPlay = false, onElapsedCha
             <Waterfall run={shown.run} spans={shown.spans} selectedId={selectedId} onSelect={select} endMs={endMs} />
           )}
         </div>
-        <aside ref={detailsRef} aria-live="polite" aria-label="Selected step" className="border-t border-white/5 bg-black/20 @3xl:border-l @3xl:border-t-0">
+        <aside ref={detailsRef} aria-live="polite" aria-label="Selected step" className="border-t border-side bg-pane @3xl:border-l @3xl:border-t-0">
           <SpanDetails span={selected} runStartedAt={run.started_at} />
         </aside>
       </div>

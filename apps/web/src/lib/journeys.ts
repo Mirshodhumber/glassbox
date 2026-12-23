@@ -10,20 +10,20 @@ export const JOURNEYS: Record<string, readonly string[]> = {
 /** Each station's title, in station order, for tab titles before the API answers. Checked against the API in tests. */
 export const STATION_TITLES: Record<string, Record<string, string>> = {
   "house-prices": {
-    data: "The data",
-    clean: "Cleaning",
-    features: "Features",
-    train: "Training",
-    evaluate: "Evaluation",
-    predict: "Prediction",
+    data: "What it learned from",
+    clean: "Bad rows out",
+    features: "Better clues",
+    train: "How it learned",
+    evaluate: "How far off it is",
+    predict: "Your turn",
   },
   digits: {
-    data: "The digits",
-    prepare: "Pixels",
-    network: "The network",
-    train: "Learning",
-    evaluate: "Testing",
-    predict: "Your digit",
+    data: "What it learned from",
+    prepare: "A first look",
+    network: "How it sees",
+    train: "How it learned",
+    evaluate: "How often it's wrong",
+    predict: "Your turn",
   },
   "language-model": {
     stories: "The stories",
@@ -37,35 +37,29 @@ export const stationTitle = (slug: string, station: string): string =>
   STATION_TITLES[slug]?.[station] ?? station.charAt(0).toUpperCase() + station.slice(1);
 
 export type JourneyMeta = {
-  number: number;
   title: string;
-  /** One line for cards and search results. */
+  /** One line for lists and search results. */
   blurb: string;
-  /** What kind of data and model, in a few words. */
-  kind: string;
 };
 
-/** What pages need before the API answers: titles for metadata, cards and navigation. */
+/** What pages need before the lesson files load: titles for metadata, lists and navigation. */
 export const JOURNEY_META: Record<string, JourneyMeta> = {
-  "house-prices": {
-    number: 1,
-    title: "Predict house prices",
-    blurb: "Follow a linear regression from raw 1990 census data to an explained price, station by station.",
-    kind: "Tables · linear regression",
-  },
   digits: {
-    number: 2,
-    title: "Read handwritten digits",
-    blurb: "Watch a small convolutional network learn to read handwriting, then draw a digit and follow it through every layer.",
-    kind: "Images · convolutional network",
+    title: "It reads handwriting",
+    blurb: "Draw a number with your mouse or finger. The machine looks for strokes and corners, then says which digit it sees.",
+  },
+  "house-prices": {
+    title: "It guesses house prices",
+    blurb: "It read 15,660 neighbourhoods from the 1990 US census and learned what makes homes cost more. Move the sliders and it names a price.",
   },
   "language-model": {
-    number: 3,
-    title: "How a language model writes",
-    blurb: "Open up a tiny transformer trained on children's stories and follow every calculation that picks the next word.",
-    kind: "Text · tiny transformer",
+    title: "The word machine, part by part",
+    blurb: "The machine from the home page with nothing left out: its stories, its pieces, its training and all sixteen parts of the engine.",
   },
 };
+
+/** The machines beside the language model, in the order they are listed. */
+export const MACHINES = ["digits", "house-prices"] as const;
 
 export class ApiError extends Error {}
 
