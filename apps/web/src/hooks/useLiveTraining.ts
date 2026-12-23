@@ -4,6 +4,7 @@ import type { Span } from "@glassbox/api-client";
 import { useState } from "react";
 
 import { api } from "@/lib/api";
+import { UNREACHABLE } from "@/lib/journeys";
 import { type Checkpoint, checkpointsFromSpans } from "@/lib/scene";
 
 import { useRunStream } from "./useRunStream";
@@ -38,14 +39,13 @@ export function useLiveTraining(epochs: number): LiveTraining {
     setRunId(null);
     setLearningRate(rate);
     try {
-      const { data, error, response } = await api.POST("/api/v1/runs", {
+      const { data, error } = await api.POST("/api/v1/runs", {
         body: { pipeline: "house-prices", params: { epochs, learning_rate: rate, pace_ms: 40 } },
       });
       if (data) setRunId(data.run_id);
-      else if (response.status === 429) setStartError("A few runs are already going. Try again in a moment.");
       else setStartError((error as { detail?: string } | undefined)?.detail ?? "The run could not start.");
     } catch {
-      setStartError("Can't reach the Glassbox API right now, so a live run can't start.");
+      setStartError(UNREACHABLE);
     } finally {
       setStarting(false);
     }

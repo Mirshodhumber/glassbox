@@ -34,11 +34,10 @@ export function LiveRun() {
     setStarting(true);
     setStartError(null);
     try {
-      const { data, error, response } = await api.POST("/api/v1/runs", {
+      const { data, error } = await api.POST("/api/v1/runs", {
         body: { pipeline: "house-prices", params: { epochs, learning_rate: learningRate, pace_ms: 60 } },
       });
       if (data) setRunId(data.run_id);
-      else if (response.status === 429) setStartError("A few runs are already going. Try again in a moment.");
       else setStartError((error as { detail?: string } | undefined)?.detail ?? "The run could not start.");
     } catch {
       setStartError(UNREACHABLE);

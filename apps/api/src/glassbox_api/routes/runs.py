@@ -7,7 +7,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from glassbox_api.runs_service import RunsService, StartRunRequest, TooManyActiveRunsError
-from glassbox_api.tracing import Metric, Run, Status, Trace, TraceEvent, Tracer
+from glassbox_api.tracing import Metric, Run, RunKind, Status, Trace, TraceEvent, Tracer
+from glassbox_api.visitors import limit_live_runs
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -45,7 +46,10 @@ async def _require_run(tracer: Tracer, run_id: str) -> Run:
     "",
     status_code=202,
     summary="Start a pipeline run",
-    responses={429: {"description": "Too many runs in progress (problem details)"}},
+    responses={
+        429: {"description": "Too many runs, in progress or from this visitor (problem details)"}
+    },
+    dependencies=[Depends(limit_live_runs)],
 )
 async def create_run(
     body: StartRunRequest, service: Annotated[RunsService, Depends(get_runs_service)]
@@ -63,6 +67,7 @@ async def create_run(
 
 @router.get("", summary="Recent runs, newest first", responses=PROBLEM)
 async def list_runs(
+    request: Request,
     tracer: TracerDep,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     before: Annotated[
@@ -71,7 +76,9 @@ async def list_runs(
 ) -> list[Run]:
     if before is not None:
         await _require_run(tracer, before)
-    return await tracer.store.list_runs(limit, before)
+    # Training runs hold only settings; the other kinds hold text a visitor typed.
+    everything = request.app.state.settings.list_visitor_text
+    return await tracer.store.list_runs(limit, before, None if everything else RunKind.TRAIN)
 
 
 @router.get("/{run_id}", summary="A run's status and result", responses=PROBLEM)

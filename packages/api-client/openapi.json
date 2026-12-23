@@ -3546,6 +3546,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many live runs from this visitor (problem details)"
           }
         },
         "summary": "Continue a text with the tiny transformer, keeping every calculation of every token",
@@ -3722,7 +3725,7 @@
             "description": "Validation Error"
           },
           "429": {
-            "description": "Too many runs in progress (problem details)"
+            "description": "Too many runs, in progress or from this visitor (problem details)"
           }
         },
         "summary": "Start a pipeline run",

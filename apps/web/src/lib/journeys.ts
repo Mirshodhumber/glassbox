@@ -1,8 +1,6 @@
 import type { Journey, StationData } from "@glassbox/api-client";
 
-import { api } from "./api";
-
-/** Known journeys and their station order, so pages can be pre-rendered. The API is the source of truth. */
+/** Known journeys and their station order, so pages can be pre-rendered. Checked against the lesson files in tests. */
 export const JOURNEYS: Record<string, readonly string[]> = {
   "house-prices": ["data", "clean", "features", "train", "evaluate", "predict"],
   digits: ["data", "prepare", "network", "train", "evaluate", "predict"],
@@ -71,20 +69,20 @@ export const JOURNEY_META: Record<string, JourneyMeta> = {
 
 export class ApiError extends Error {}
 
-export const UNREACHABLE = "Can't reach the Glassbox API right now. If it was asleep, it takes about a minute to wake up.";
+export const UNREACHABLE = "Can't reach the live server right now. If it was asleep, it takes a minute or two to wake up.";
 
-export async function fetchJourney(slug: string): Promise<Journey> {
-  const { data, error } = await api
-    .GET("/api/v1/journeys/{slug}", { params: { path: { slug } } })
-    .catch(() => ({ data: undefined, error: { detail: UNREACHABLE } }));
-  if (!data) throw new ApiError((error as { detail?: string } | undefined)?.detail ?? "Journey not found.");
-  return data;
+export const LESSON_FAILED = "This lesson's data didn't load. Check your connection and try again.";
+
+/** Lesson data is exported from the API and ships with the site, so pages open even while the API sleeps. */
+async function fetchLesson<T>(path: string, missing: string): Promise<T> {
+  const response = await fetch(`/lessons/${path}.json`).catch(() => null);
+  if (!response) throw new ApiError(LESSON_FAILED);
+  if (!response.ok) throw new ApiError(response.status === 404 ? missing : LESSON_FAILED);
+  return (await response.json()) as T;
 }
 
-export async function fetchStation(slug: string, station: string): Promise<StationData> {
-  const { data, error } = await api
-    .GET("/api/v1/journeys/{slug}/stations/{station}", { params: { path: { slug, station } } })
-    .catch(() => ({ data: undefined, error: { detail: UNREACHABLE } }));
-  if (!data) throw new ApiError((error as { detail?: string } | undefined)?.detail ?? "Station not found.");
-  return data;
-}
+export const fetchJourney = (slug: string): Promise<Journey> =>
+  fetchLesson(encodeURIComponent(slug), "Journey not found.");
+
+export const fetchStation = (slug: string, station: string): Promise<StationData> =>
+  fetchLesson(`${encodeURIComponent(slug)}/${encodeURIComponent(station)}`, "Station not found.");

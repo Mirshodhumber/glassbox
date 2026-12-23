@@ -15,8 +15,8 @@ from glassbox_api.assistant.service import (
     RateLimitedError,
 )
 from glassbox_api.assistant.showcase import showcase_trace
-from glassbox_api.config import Settings
 from glassbox_api.tracing import Trace, TraceEvent
+from glassbox_api.visitors import visitor_key
 
 router = APIRouter(tags=["assistant"])
 
@@ -29,21 +29,6 @@ def get_assistant(request: Request) -> AssistantService:
 
 
 AssistantDep = Annotated[AssistantService, Depends(get_assistant)]
-
-
-def visitor_key(request: Request) -> str:
-    """Who is asking, for the per-visitor limit.
-
-    The client address, taken from X-Forwarded-For only as far as proxies are trusted.
-    """
-    settings: Settings = request.app.state.settings
-    hops = settings.trusted_proxy_hops
-    if hops > 0:
-        forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",")]
-        forwarded = [p for p in forwarded if p]
-        if len(forwarded) >= hops:
-            return forwarded[-hops]
-    return request.client.host if request.client else "unknown"
 
 
 @router.get("/assistant", summary="Whether the assistant is answering live, and what to ask it")

@@ -26,7 +26,7 @@ const STEPS = [
 const STACK = [
   ["Frontend", "Next.js 16 · React 19 · TypeScript · Tailwind CSS"],
   ["Backend", "FastAPI · Pydantic v2 · NumPy · Server-Sent Events"],
-  ["Data", "SQLAlchemy 2 · Alembic · SQLite locally, Postgres in production"],
+  ["Data", "SQLAlchemy 2 · Alembic · tested on SQLite and Postgres"],
   ["Contract", "OpenAPI → generated TypeScript client, checked in CI"],
   ["Quality", "pytest · Vitest · ruff · mypy (strict) · GitHub Actions"],
 ];
@@ -62,9 +62,9 @@ export default function Home() {
         </section>
 
         <section id="journeys" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-4">
-          <h2 className="text-2xl font-semibold tracking-tight text-zinc-50">Two journeys, two kinds of data</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-zinc-50">Three journeys, three kinds of data</h2>
           <p className="mt-2 max-w-2xl text-zinc-400">
-            Start with a table of census numbers, then move on to images. Same idea every time: real data, a real model, every step opened up.
+            Start with a table of census numbers, then images, then a language model writing a story. Same idea every time: real data, a real model, every step opened up.
           </p>
           <div className="mt-8">
             <JourneyCards />

@@ -4,7 +4,8 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from glassbox_api.assistant.pricing import Usage
-from glassbox_api.assistant.usage import RateLimiter, UsageLedger
+from glassbox_api.assistant.usage import UsageLedger
+from glassbox_api.visitors import RateLimiter
 
 
 async def test_ledger_sums_todays_spend_only(engine: AsyncEngine) -> None:
