@@ -29,7 +29,7 @@ function Chip({ children, onClick, disabled = false }: { children: React.ReactNo
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="px-3 py-2 text-left text-xs leading-snug text-ink ring-2 ring-edge transition hover:bg-tile hover:text-tile-ink disabled:cursor-not-allowed disabled:opacity-40"
+      className="px-3 py-2 text-left text-xs leading-snug text-ink ring-2 ring-edge transition hover:bg-tile hover:disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>

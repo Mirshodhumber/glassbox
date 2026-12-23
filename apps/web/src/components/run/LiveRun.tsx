@@ -72,7 +72,7 @@ export function LiveRun() {
             value={learningRate}
             disabled={busy}
             onChange={(e) => setLearningRate(Number(e.target.value))}
-            className="rounded-md bg-tile text-tile-ink px-3 py-1.5 text-sm ring-2 ring-edge"
+            className="rounded-md bg-tile px-3 py-1.5 text-sm ring-2 ring-edge"
           >
             {LEARNING_RATES.map((rate) => (
               <option key={rate} value={rate}>

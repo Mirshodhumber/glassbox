@@ -17,8 +17,6 @@ import { StationLayout } from "../StationLayout";
 export const SPEEDS = { slow: 1200, normal: 600, fast: 250 } as const;
 type Speed = keyof typeof SPEEDS;
 
-const button =
-  "rounded-md px-3 py-1.5 text-xs ring-2 ring-edge hover:bg-tile hover:text-tile-ink disabled:opacity-40";
 
 export function LmEngineView({
   data,
@@ -169,7 +167,7 @@ export function LmEngineView({
             <button
               type="button"
               onClick={playback.prev}
-              className={button}
+              className="chip"
               aria-label="Previous part"
             >
               ◀ Back
@@ -178,7 +176,7 @@ export function LmEngineView({
               <button
                 type="button"
                 onClick={playback.pause}
-                className={`${button} text-ink`}
+                className="chip"
               >
                 Pause
               </button>
@@ -186,7 +184,7 @@ export function LmEngineView({
               <button
                 type="button"
                 onClick={playback.play}
-                className={`${button} text-ink`}
+                className="chip"
               >
                 Play
               </button>
@@ -194,7 +192,7 @@ export function LmEngineView({
             <button
               type="button"
               onClick={playback.next}
-              className={button}
+              className="chip"
               aria-label="Next part"
             >
               Next ▶
@@ -210,7 +208,7 @@ export function LmEngineView({
                   type="button"
                   onClick={() => setSpeed(s)}
                   aria-pressed={speed === s}
-                  className={`${button} aria-pressed:bg-now text-tile-ink aria-pressed:ring-edge`}
+                  className="chip"
                 >
                   {s}
                 </button>

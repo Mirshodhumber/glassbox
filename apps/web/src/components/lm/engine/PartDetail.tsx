@@ -54,7 +54,7 @@ function Heads({ heads, tokens }: { heads: number[][]; tokens: TokenPiece[] }) {
               {row.map((w, i) => (
                 <td key={i}>
                   <span
-                    className="block h-6 min-w-9 text-center leading-6 tabular-nums text-tile-ink"
+                    className="block h-6 min-w-9 text-center leading-6 tabular-nums"
                     style={{ backgroundColor: `color-mix(in oklab, var(--color-look-fill) ${Math.round(4 + 56 * w)}%, var(--color-tile))` }}
                     title={`${showToken(tokens[i]?.text ?? "", tokens[i]?.id)}: ${(w * 100).toFixed(1)}%`}
                   >

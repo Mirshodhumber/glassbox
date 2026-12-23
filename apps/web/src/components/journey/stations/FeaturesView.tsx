@@ -21,7 +21,7 @@ function AxisPicker({ label, value, features, onChange }: { label: string; value
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-md bg-tile text-tile-ink px-2.5 py-1.5 text-xs ring-2 ring-edge"
+        className="rounded-md bg-tile px-2.5 py-1.5 text-xs ring-2 ring-edge"
       >
         {features.map((f) => (
           <option key={f.name} value={f.name}>

@@ -13,11 +13,22 @@ async function ping(): Promise<true> {
   return true;
 }
 
+/** The tour runs in the browser, so nobody on the home page needs to hear about a server. */
+function Message({ text, onHide }: { text: string; onHide: () => void }) {
+  if (usePathname() === "/") return null;
+  return (
+    <p className="pointer-events-auto flex max-w-xl items-start gap-4 border-2 border-edge bg-tile px-4 py-3 text-sm">
+      <span>{text}</span>
+      <button type="button" onClick={onHide} className="shrink-0 font-semibold underline">
+        Hide
+      </button>
+    </p>
+  );
+}
+
 /** Wakes the API as soon as anyone arrives, says so while they wait, and reloads what failed meanwhile. */
 export function ServerStatus() {
   const client = useQueryClient();
-  // The tour runs in the browser, so nobody there needs to hear about a server.
-  const quiet = usePathname() === "/";
   const [slow, setSlow] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { data, isError } = useQuery({
@@ -41,14 +52,7 @@ export function ServerStatus() {
   const message = SERVER_MESSAGE[serverState({ answered, failed: isError }, slow)];
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
-      {message && !hidden && !quiet && (
-        <p className="pointer-events-auto flex max-w-xl items-start gap-4 border-2 border-edge bg-tile px-4 py-3 text-sm text-tile-ink">
-          <span>{message}</span>
-          <button type="button" onClick={() => setHidden(true)} className="shrink-0 font-semibold underline">
-            Hide
-          </button>
-        </p>
-      )}
+      {message && !hidden && <Message text={message} onHide={() => setHidden(true)} />}
     </div>
   );
 }

@@ -79,7 +79,7 @@ export function RunsList() {
             <li key={run.id}>
               <Link
                 href={`/runs/${run.id}`}
-                className="grid gap-1 px-4 py-3 transition-colors hover:bg-tile hover:text-tile-ink sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-5"
+                className="grid gap-1 px-4 py-3 transition-colors hover:bg-tile hover:sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-5"
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-2">

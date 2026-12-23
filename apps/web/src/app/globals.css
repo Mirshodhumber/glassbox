@@ -16,7 +16,7 @@
   --color-tile: light-dark(#ffffff, #f3fbf7);
   --color-tile-ink: #0d2f28;
   --color-now: #ffc21a;
-  --color-look: light-dark(#b0154f, #ffb3cf);
+  --color-look: light-dark(#b0154f, #ffc4da);
   --color-look-fill: #c81e63;
   /* Looking into the box: 3D scenes and scanned pictures sit on this in both themes. */
   --color-shut: light-dark(#0d2f28, #082a21);
@@ -77,12 +77,21 @@ html {
   /* White and yellow surfaces keep dark text in both themes; the inside of the box keeps light text. */
   .bg-now,
   .bg-tile,
-  .hover\:bg-tile:hover {
-    color-scheme: light;
+  .hover\:bg-tile:hover,
+  .chip:hover:not(:disabled),
+  .chip[aria-pressed="true"],
+  .chip[aria-current]:not([aria-current="false"]) {
+    --color-ink: #0d2f28;
+    --color-soft: #2f5a50;
+    --color-edge: #1d7a63;
+    --color-look: #b0154f;
     color: var(--color-ink);
   }
   .bg-shut {
-    color-scheme: dark;
+    --color-ink: #e9f6f0;
+    --color-soft: #a9cfc1;
+    --color-edge: #8fe0c5;
+    --color-look: #ffc4da;
     color: var(--color-ink);
   }
   /* A small choice: yellow once it is the one chosen. */
@@ -98,13 +107,11 @@ html {
   }
   .chip:hover:not(:disabled) {
     background: var(--color-tile);
-    color-scheme: light;
   }
   .chip[aria-pressed="true"],
   .chip[aria-current]:not([aria-current="false"]) {
-    border-color: #0d2f28;
+    border-color: var(--color-ink);
     background: var(--color-now);
-    color-scheme: light;
   }
   .btn {
     display: inline-block;

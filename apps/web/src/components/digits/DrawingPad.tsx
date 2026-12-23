@@ -116,7 +116,7 @@ export function DrawingPad({ onDraw, onClear, start }: Props) {
             clear();
             onClear();
           }}
-          className="rounded-md px-2 py-1 text-ink ring-2 ring-edge hover:bg-tile hover:text-tile-ink"
+          className="chip"
         >
           Clear
         </button>

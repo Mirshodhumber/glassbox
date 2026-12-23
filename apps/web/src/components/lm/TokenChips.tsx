@@ -24,7 +24,7 @@ type Props = {
 
 /** One chip per token, in order: what the model actually reads. */
 export function TokenChips({ tokens, highlight, ids = true, tone = "main", onSelect, label = "Tokens" }: Props) {
-  const base = tone === "main" ? "bg-tile text-tile-ink" : "bg-ground text-ink";
+  const base = tone === "main" ? "bg-tile" : "bg-ground text-ink";
   return (
     <ol aria-label={label} className="flex flex-wrap gap-1.5">
       {tokens.map((t, i) => {
@@ -35,7 +35,7 @@ export function TokenChips({ tokens, highlight, ids = true, tone = "main", onSel
             {ids && <span className="block text-xs tabular-nums opacity-80">{t.id}</span>}
           </>
         );
-        const cls = `rounded px-2 py-1 text-center ${active ? "bg-now text-tile-ink" : base}`;
+        const cls = `rounded px-2 py-1 text-center ${active ? "bg-now" : base}`;
         return (
           <li key={`${i}-${t.id}`}>
             {onSelect ? (

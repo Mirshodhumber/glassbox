@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function GoDeeper({ children }: { children: ReactNode }) {
   return (
     <details className="group mt-8 bg-pane ">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-ink hover:bg-tile hover:text-tile-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-ink hover:bg-tile hover:[&::-webkit-details-marker]:hidden">
         <span>
           Go deeper <span className="font-normal text-soft">into the math and the code</span>
         </span>

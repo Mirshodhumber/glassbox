@@ -48,7 +48,7 @@ export function Waterfall({ run, spans, selectedId, onSelect, endMs }: Waterfall
               type="button"
               onClick={() => onSelect(isSelected ? null : span.id)}
               aria-pressed={isSelected}
-              className={`grid w-full grid-cols-[minmax(0,9rem)_1fr_4rem] items-center gap-3 px-4 py-1.5 text-left text-sm transition-colors hover:bg-tile hover:text-tile-ink sm:grid-cols-[minmax(0,14rem)_1fr_5rem] sm:px-5 ${isSelected ? "bg-now" : ""}`}
+              className={`grid w-full grid-cols-[minmax(0,9rem)_1fr_4rem] items-center gap-3 px-4 py-1.5 text-left text-sm transition-colors hover:bg-tile hover:sm:grid-cols-[minmax(0,14rem)_1fr_5rem] sm:px-5 ${isSelected ? "bg-now" : ""}`}
             >
               <span className="flex min-w-0 items-center gap-2" style={{ paddingLeft: `${span.depth * 0.9}rem` }}>
                 <StatusDot status={span.status} />
