@@ -28,10 +28,10 @@ export function StationLayout({ scene, narration, children, wide = false }: Prop
       )}
       {children && (
         <section aria-labelledby="numbers-heading" className="mt-14">
-          <h2 id="numbers-heading" className="text-lg font-semibold text-zinc-100">
-            The numbers
+          <h2 id="numbers-heading" className="text-2xl">
+            The real numbers
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">The same data as charts and tables.</p>
+          <p className="mt-1 text-sm text-soft">The same step as charts and tables.</p>
           <div className="mt-6">{children}</div>
         </section>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
@@ -15,6 +16,8 @@ async function ping(): Promise<true> {
 /** Wakes the API as soon as anyone arrives, says so while they wait, and reloads what failed meanwhile. */
 export function ServerStatus() {
   const client = useQueryClient();
+  // The tour runs in the browser, so nobody there needs to hear about a server.
+  const quiet = usePathname() === "/";
   const [slow, setSlow] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { data, isError } = useQuery({
@@ -38,11 +41,10 @@ export function ServerStatus() {
   const message = SERVER_MESSAGE[serverState({ answered, failed: isError }, slow)];
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
-      {message && !hidden && (
-        <p className="pointer-events-auto flex max-w-xl items-start gap-3 rounded-2xl bg-zinc-900 px-4 py-3 text-xs leading-relaxed text-zinc-300 shadow-xl shadow-black/40 ring-1 ring-white/15">
-          <span aria-hidden className={`mt-1 size-2 shrink-0 rounded-full ${isError ? "bg-rose-400" : "animate-pulse bg-amber-300"}`} />
+      {message && !hidden && !quiet && (
+        <p className="pointer-events-auto flex max-w-xl items-start gap-4 border-2 border-edge bg-tile px-4 py-3 text-sm text-tile-ink">
           <span>{message}</span>
-          <button type="button" onClick={() => setHidden(true)} className="shrink-0 text-zinc-400 hover:text-zinc-100">
+          <button type="button" onClick={() => setHidden(true)} className="shrink-0 font-semibold underline">
             Hide
           </button>
         </p>

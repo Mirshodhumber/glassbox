@@ -34,7 +34,7 @@ export function correlation(a: number[], b: number[]): number {
 
 /** A training loss: three decimals normally, scientific notation once a run blows up. */
 export function formatLoss(loss: number): string {
-  if (!Number.isFinite(loss)) return "—";
+  if (!Number.isFinite(loss)) return "none yet";
   return Math.abs(loss) >= 1000 ? loss.toExponential(1) : loss.toFixed(3);
 }
 
@@ -44,7 +44,7 @@ export function describeData(points: { value: number }[], total: number): string
   const values = points.map((p) => p.value);
   return (
     `${count(points.length)} of ${count(total)} neighbourhoods on a map of California, placed by ` +
-    `longitude and latitude. Colour (and height, in 3D) shows the median home value, from ${formatMoney(Math.min(...values))} ` +
+    `longitude and latitude. Taller and brighter means homes cost more, from ${formatMoney(Math.min(...values))} ` +
     `to ${formatMoney(Math.max(...values))}; half are below ${formatMoney(median(values))}.`
   );
 }
@@ -72,7 +72,7 @@ export function describeFeatures(rows: Record<string, number>[], x: string, z: s
   const rz = correlation(rows.map((r) => r[z]), price);
   return (
     `${count(rows.length)} neighbourhoods as points: ${formatFeature(x)} across, ${formatFeature(z)} deep, price upward. ` +
-    `Correlation with price: ${formatFeature(x)} r = ${signed(rx)}, ${formatFeature(z)} r = ${signed(rz)}.`
+    `How closely each one follows the price, from −1 to 1: ${formatFeature(x)} ${signed(rx)}, ${formatFeature(z)} ${signed(rz)}.`
   );
 }
 
@@ -82,8 +82,8 @@ const slope = (coefficient: number, feature: string) =>
 export function describeTrain(args: { epoch: number; total: number; model: DollarModel; x: string; z: string; loss: number }): string {
   const { epoch, total, model, x, z, loss } = args;
   return (
-    `Epoch ${epoch} of ${total}. The model's surface ${slope(model.coefficients[x] ?? 0, x)} and ` +
-    `${slope(model.coefficients[z] ?? 0, z)}, with the other features at their average. Training loss ${formatLoss(loss)}.`
+    `Round ${epoch} of ${total}. The flat sheet is every price it would guess. It ${slope(model.coefficients[x] ?? 0, x)} and ` +
+    `${slope(model.coefficients[z] ?? 0, z)}, with the other clues at their average. Error so far: ${formatLoss(loss)}.`
   );
 }
 
@@ -99,5 +99,5 @@ export function describePredict(baseline: number, contributions: Record<string, 
   const steps = Object.entries(contributions)
     .sort(([, a], [, b]) => Math.abs(b) - Math.abs(a))
     .map(([f, v]) => `${formatFeature(f)} ${v < 0 ? "takes away" : "adds"} ${formatMoney(Math.abs(v))}`);
-  return `A tower starting at the ${formatMoney(baseline)} baseline. ${steps.join("; ")}. Predicted price: ${formatMoney(price)}.`;
+  return `The tower starts at ${formatMoney(baseline)}, the average. ${steps.join("; ")}. Predicted price: ${formatMoney(price)}.`;
 }

@@ -50,10 +50,10 @@ export function LiveRun() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-6 rounded-2xl bg-zinc-900/60 p-5 ring-1 ring-white/10">
-        <label className="flex flex-col gap-2 text-xs text-zinc-400">
+      <div className="flex flex-wrap items-end gap-6 bg-pane p-5">
+        <label className="flex flex-col gap-2 text-xs text-soft">
           <span>
-            Epochs <span className="tabular-nums text-zinc-200">{epochs}</span>
+            Epochs <span className="tabular-nums text-ink">{epochs}</span>
           </span>
           <input
             type="range"
@@ -63,16 +63,16 @@ export function LiveRun() {
             value={epochs}
             disabled={busy}
             onChange={(e) => setEpochs(Number(e.target.value))}
-            className="w-44 accent-violet-400"
+            className="w-44"
           />
         </label>
-        <label className="flex flex-col gap-2 text-xs text-zinc-400">
+        <label className="flex flex-col gap-2 text-xs text-soft">
           Learning rate
           <select
             value={learningRate}
             disabled={busy}
             onChange={(e) => setLearningRate(Number(e.target.value))}
-            className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm text-zinc-100 ring-1 ring-white/10"
+            className="rounded-md bg-tile text-tile-ink px-3 py-1.5 text-sm ring-2 ring-edge"
           >
             {LEARNING_RATES.map((rate) => (
               <option key={rate} value={rate}>
@@ -85,18 +85,18 @@ export function LiveRun() {
           type="button"
           onClick={start}
           disabled={busy}
-          className="rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-main disabled:cursor-not-allowed"
         >
           {busy ? "Training…" : runId ? "Train again" : "Train the model"}
         </button>
         {status === "done" && result?.r2 !== undefined && (
-          <p className="text-sm text-zinc-400">
-            Explains <span className="font-semibold text-zinc-100">{Math.round(result.r2 * 100)}%</span> of price
+          <p className="text-sm text-soft">
+            Explains <span className="font-semibold text-ink">{Math.round(result.r2 * 100)}%</span> of price
             differences in neighbourhoods it never saw.
           </p>
         )}
         {(startError || status === "error") && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-look">
             {startError ?? "Lost the live connection to the API."}
           </p>
         )}
@@ -105,8 +105,8 @@ export function LiveRun() {
       <TraceViewer run={run} spans={spans} />
       {runId && (
         <p className="-mt-3 text-right text-xs">
-          <Link href={`/runs/${runId}`} className="text-violet-300 hover:underline">
-            Open this run in the flow viewer →
+          <Link href={`/runs/${runId}`} className="text-ink hover:underline">
+            Open this run in the flow viewer
           </Link>
         </p>
       )}

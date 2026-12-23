@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { formatCompactMoney, formatFeature } from "@/lib/format";
 import { clampedScale, towerSegments } from "@/lib/scene";
 
+import { BASE, DOWN, STAGE, UP } from "./colours";
 import { HEIGHT, Label, WIDTH } from "./Frame";
 import { PRICE_CEILING } from "./geo";
 import { type Instance, Instances } from "./Instances";
@@ -50,7 +51,7 @@ export default function PredictScene({ baseline, contributions, price, view }: P
       segments.map(({ feature, from, to }, i) => {
         const y0 = yScale(from);
         const y1 = yScale(to);
-        const hsl: Instance["hsl"] = feature === "baseline" ? [250, 0.15, 0.6] : to >= from ? [155, 0.65, 0.5] : [350, 0.75, 0.6];
+        const hsl: Instance["hsl"] = feature === "baseline" ? BASE : to >= from ? UP : DOWN;
         return { position: [xAt(i), (y0 + y1) / 2, 0], scale: [BLOCK, Math.max(Math.abs(y1 - y0), 0.004), BLOCK], hsl };
       }),
     // xAt depends only on segments.length, which `segments` already tracks.
@@ -62,7 +63,7 @@ export default function PredictScene({ baseline, contributions, price, view }: P
   const floor = yScale(0);
   return (
     <SceneCanvas view={view} camera={[0.4, 1.9, 6.3]} target={[0, 1.4, 0]}>
-      <gridHelper args={[WIDTH + 0.6, 12, "#3f3f46", "#27272a"]} position={[0, floor, 0]} />
+      <gridHelper args={[WIDTH + 0.6, 12, STAGE.grid, STAGE.gridFaint]} position={[0, floor, 0]} />
       <Instances items={blocks} shape="box" reducedMotion={view.reducedMotion} />
       {segments.map(({ feature, from, to }, i) => (
         <group key={feature}>
@@ -79,7 +80,7 @@ export default function PredictScene({ baseline, contributions, price, view }: P
           [-WIDTH / 2 - 0.2, top, 0],
           [WIDTH / 2 + 0.2, top, 0],
         ]}
-        color="#6ee7b7"
+        color={STAGE.chosen}
         lineWidth={1.5}
         dashed
         dashSize={0.08}

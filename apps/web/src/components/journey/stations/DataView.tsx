@@ -31,18 +31,18 @@ export function DataView({ data, narration }: { data: DataStation; narration: Re
           {data.columns.map((column) => (
             <li key={column.name}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm text-zinc-200">{column.label}</span>
-                <span className="text-[11px] text-zinc-500">{column.unit}</span>
+                <span className="text-sm text-ink">{column.label}</span>
+                <span className="text-xs text-soft">{column.unit}</span>
               </div>
-              <p className="mt-0.5 text-xs leading-snug text-zinc-500">{column.description}</p>
+              <p className="mt-0.5 text-xs leading-snug text-soft">{column.description}</p>
               <HistogramChart
                 histogram={column.histogram}
                 label={`Distribution of ${column.label}`}
                 className="mt-2"
                 height={44}
-                tone={column.name === "median_house_value" ? "emerald" : "violet"}
+                tone={column.name === "median_house_value" ? "second" : "main"}
               />
-              <p className="mt-1 text-[11px] tabular-nums text-zinc-500">
+              <p className="mt-1 text-xs tabular-nums text-soft">
                 mean {formatNumber(column.mean)} · spread {formatNumber(column.std)}
               </p>
             </li>
@@ -53,7 +53,7 @@ export function DataView({ data, narration }: { data: DataStation; narration: Re
       <Panel title="A few rows, exactly as stored">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
-            <thead className="text-zinc-500">
+            <thead className="text-soft">
               <tr>
                 {data.columns.map((c) => (
                   <th key={c.name} scope="col" className="whitespace-nowrap px-2 py-1.5 font-medium">
@@ -62,9 +62,9 @@ export function DataView({ data, narration }: { data: DataStation; narration: Re
                 ))}
               </tr>
             </thead>
-            <tbody className="text-zinc-300">
+            <tbody className="text-ink">
               {data.sample_rows.map((row, i) => (
-                <tr key={i} className="border-t border-white/5">
+                <tr key={i} className="border-t border-side">
                   {columns.map((name) => (
                     <td key={name} className="whitespace-nowrap px-2 py-1.5">
                       {formatNumber(row[name] ?? 0)}

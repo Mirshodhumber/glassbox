@@ -18,11 +18,11 @@ export function LmLearningView({ data, narration }: { data: LmLearningStation; n
   const minutes = Math.round(data.seconds / 60);
 
   const scene = (
-    <figure className="space-y-4 rounded-2xl bg-zinc-900/60 p-5 ring-1 ring-white/10">
-      <label className="block text-xs text-zinc-400">
+    <figure className="space-y-4 bg-pane p-5">
+      <label className="block text-xs text-soft">
         <span className="flex justify-between gap-3">
           <span>Scrub through training</span>
-          <span className="tabular-nums text-zinc-300">
+          <span className="tabular-nums text-ink">
             {checkpoint.step === 0 ? "before training" : `after ${count(checkpoint.step)} steps`}
           </span>
         </span>
@@ -32,25 +32,25 @@ export function LmLearningView({ data, narration }: { data: LmLearningStation; n
           max={data.checkpoints.length - 1}
           value={index}
           onChange={(e) => setIndex(Number(e.target.value))}
-          className="mt-2 w-full accent-violet-400"
+          className="mt-2 w-full"
           aria-valuetext={`checkpoint at step ${checkpoint.step}`}
         />
       </label>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-medium text-zinc-200">What it writes, always taking its top choice</p>
-        <p className="text-sm tabular-nums text-violet-200">
-          loss {checkpoint.validation_loss.toFixed(2)} <span className="text-zinc-500">on held-out stories</span>
+        <p className="text-sm font-medium text-ink">What it writes, always taking its top choice</p>
+        <p className="text-sm tabular-nums text-ink">
+          loss {checkpoint.validation_loss.toFixed(2)} <span className="text-soft">on held-out stories</span>
         </p>
       </div>
       <ol className="space-y-2">
         {checkpoint.samples.map((s) => (
-          <li key={s.prompt} className="rounded-xl bg-black/20 p-3 text-[15px] leading-relaxed ring-1 ring-white/5">
-            <span className="text-zinc-400">{s.prompt}</span>
-            <span className="text-violet-100">{s.text || <em className="text-zinc-500"> (ends the story)</em>}</span>
+          <li key={s.prompt} className="bg-pane p-3 text-[15px] leading-relaxed ring-2 ring-edge">
+            <span className="text-soft">{s.prompt}</span>
+            <span className="text-ink">{s.text || <em className="text-soft"> (ends the story)</em>}</span>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-soft">
         A loss of {data.uniform_loss.toFixed(2)} means guessing all {count(1024)} tokens equally. The model ends at{" "}
         {data.final_validation_loss.toFixed(2)}.
       </p>
@@ -74,16 +74,16 @@ export function LmLearningView({ data, narration }: { data: LmLearningStation; n
       </dl>
       <Panel className="mt-6" title="Every checkpoint" note="The loss on stories it trained on, and on the 400 it never saw. Close together means it learned language, not the stories by heart.">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-zinc-500">
+          <thead className="text-xs text-soft">
             <tr>
               <th className="py-1 font-normal">Step</th>
               <th className="py-1 font-normal">Training stories</th>
               <th className="py-1 font-normal">Held-out stories</th>
             </tr>
           </thead>
-          <tbody className="tabular-nums text-zinc-300">
+          <tbody className="tabular-nums text-ink">
             {data.checkpoints.map((c) => (
-              <tr key={c.step} className="border-t border-white/5">
+              <tr key={c.step} className="border-t border-side">
                 <td className="py-1">{count(c.step)}</td>
                 <td className="py-1">{c.train_loss.toFixed(3)}</td>
                 <td className="py-1">{c.validation_loss.toFixed(3)}</td>

@@ -7,14 +7,14 @@ type Props = {
   /** Formats the bin edges shown under the chart and in each bar's tooltip. */
   format?: (value: number) => string;
   className?: string;
-  tone?: "violet" | "cyan" | "emerald";
+  tone?: "main" | "second";
   height?: number;
 };
 
-const TONES = { violet: "fill-violet-400/80", cyan: "fill-cyan-300/80", emerald: "fill-emerald-400/80" };
+const TONES = { main: "fill-edge", second: "fill-ink" };
 
 /** A histogram drawn from the API's bins; hovering a bar shows its range and count. */
-export function HistogramChart({ histogram, label, format = formatNumber, className, tone = "violet", height = 64 }: Props) {
+export function HistogramChart({ histogram, label, format = formatNumber, className, tone = "main", height = 64 }: Props) {
   const width = 240;
   const bars = histogramBars(histogram, width, height);
   const first = histogram.edges[0];
@@ -29,7 +29,7 @@ export function HistogramChart({ histogram, label, format = formatNumber, classN
         ))}
       </svg>
       {first !== undefined && last !== undefined && (
-        <figcaption className="mt-1 flex justify-between text-[10px] tabular-nums text-zinc-500">
+        <figcaption className="mt-1 flex justify-between text-xs tabular-nums text-soft">
           <span>{format(first)}</span>
           <span>{format(last)}</span>
         </figcaption>

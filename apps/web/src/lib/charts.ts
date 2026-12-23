@@ -35,14 +35,14 @@ export function ticks([min, max]: [number, number], count: number): number[] {
   return Array.from({ length: count }, (_, i) => min + ((max - min) * i) / (count - 1));
 }
 
-/** Hue (degrees), saturation and lightness (0–1): cool blue for cheap, through violet and pink, to amber. */
+/** Hue (degrees), saturation and lightness (0–1), for dark glass: dim green for cheap, brighter as it costs more. */
 export function priceHsl(value: number, min: number, max: number): [number, number, number] {
   const t = Math.min(1, Math.max(0, max === min ? 0.5 : (value - min) / (max - min)));
-  return [(215 + t * 180) % 360, 0.85, 0.58 + t * 0.04];
+  return [162, 0.45, 0.32 + t * 0.6];
 }
 
 /** {@link priceHsl} as a CSS colour, for SVG charts. */
 export function priceColor(value: number, min: number, max: number): string {
-  const [hue, , lightness] = priceHsl(value, min, max);
-  return `hsl(${hue.toFixed(0)} 85% ${(lightness * 100).toFixed(0)}%)`;
+  const [hue, saturation, lightness] = priceHsl(value, min, max);
+  return `hsl(${hue} ${saturation * 100}% ${(lightness * 100).toFixed(0)}%)`;
 }

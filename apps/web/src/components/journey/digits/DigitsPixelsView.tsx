@@ -27,13 +27,13 @@ export function DigitsPixelsView({ data, narration }: { data: DigitsPrepareStati
       <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
         {means.map((m, digit) => (
           <div key={digit} className="text-center">
-            <PixelGrid pixels={m} size={28} tone="violet" label={`The average handwritten ${digit}`} className="w-full" />
-            <span className="mt-1 block font-mono text-xs text-zinc-400">{digit}</span>
+            <PixelGrid pixels={m} size={28} tone="found" label={`The average handwritten ${digit}`} className="w-full" />
+            <span className="mt-1 block font-mono text-xs text-soft">{digit}</span>
           </div>
         ))}
         <div className="col-span-2 text-center sm:col-span-2">
-          <PixelGrid pixels={spread} size={28} tone="cyan" label="How much each pixel varies across all training images" className="mx-auto w-full max-w-[9rem]" />
-          <span className="mt-1 block text-xs text-zinc-400">where digits differ</span>
+          <PixelGrid pixels={spread} size={28} tone="found" label="How much each pixel varies across all training images" className="mx-auto w-full max-w-[9rem]" />
+          <span className="mt-1 block text-xs text-soft">where digits differ</span>
         </div>
       </div>
     </Figure>
@@ -56,21 +56,21 @@ export function DigitsPixelsView({ data, narration }: { data: DigitsPrepareStati
             <table className="min-w-full text-center font-mono text-xs tabular-nums">
               <tbody>
                 <tr>
-                  <th scope="row" className="pr-3 text-left font-sans font-normal text-zinc-500">
+                  <th scope="row" className="pr-3 text-left font-sans font-normal text-soft">
                     Stored
                   </th>
                   {inked.map(({ v, i }) => (
-                    <td key={i} className="px-1.5 py-1 text-zinc-300">
+                    <td key={i} className="px-1.5 py-1 text-ink">
                       {v}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row" className="pr-3 text-left font-sans font-normal text-zinc-500">
+                  <th scope="row" className="pr-3 text-left font-sans font-normal text-soft">
                     Scaled
                   </th>
                   {inked.map(({ v, i }) => (
-                    <td key={i} className="px-1.5 py-1 text-violet-200">
+                    <td key={i} className="px-1.5 py-1 text-ink">
                       {(v / 255).toFixed(2)}
                     </td>
                   ))}

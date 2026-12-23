@@ -1,0 +1,656 @@
+/* The tour. Colours and their meaning are in app/globals.css. */
+.tour {
+  & p {
+    max-width: 58ch;
+    margin: 0 0 14px;
+  }
+  & b.now {
+    padding: 0 0.25em;
+    border-radius: 3px;
+    background: var(--color-now);
+    color: var(--color-tile-ink);
+  }
+  & b.look {
+    color: var(--color-look);
+  }
+  & .note {
+    margin: 16px 0 0;
+    color: var(--color-soft);
+    font-size: 16px;
+  }
+  & .lead {
+    margin: 18px 0 8px;
+  }
+  & label {
+    display: block;
+    font-weight: 600;
+  }
+  & input:not([type="range"]) {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 8px 12px;
+    border: 2px solid var(--color-edge);
+    border-radius: 6px;
+    background: var(--color-tile);
+    color: var(--color-tile-ink);
+    font-weight: 400;
+  }
+  & input[type="range"] {
+    display: block;
+    width: 100%;
+    height: 44px;
+  }
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  align-items: start;
+  gap: 16px 40px;
+  max-width: 1240px;
+  margin: auto;
+  padding: 18px 24px 8px;
+}
+
+.say {
+  & h1 {
+    margin: 0 0 16px;
+    font-size: clamp(32px, 3.4vw, 42px);
+    line-height: 1.08;
+    outline: none;
+  }
+  & .act form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+  }
+  & .act form label {
+    flex: 1 1 150px;
+  }
+  & .act > .btn {
+    margin-top: 14px;
+  }
+  & .ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-soft);
+    font-size: 16px;
+  }
+}
+
+/* The box: a front pane with a top face and a side face, like a glass case seen slightly from the left. */
+.box {
+  --deep: 26px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  margin: var(--deep) var(--deep) 0 0;
+  border: 4px solid var(--color-edge);
+  background: var(--color-pane);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  &::before {
+    right: calc(-4px - var(--deep));
+    bottom: calc(100% + 4px);
+    left: -4px;
+    height: var(--deep);
+    background: var(--color-top);
+    clip-path: polygon(var(--deep) 0, 100% 0, calc(100% - var(--deep)) 100%, 0 100%);
+  }
+  &::after {
+    top: calc(-4px - var(--deep));
+    bottom: -4px;
+    left: calc(100% + 4px);
+    width: var(--deep);
+    background: var(--color-side);
+    clip-path: polygon(0 var(--deep), 100% 0, 100% calc(100% - var(--deep)), 0 100%);
+  }
+  & .belt {
+    position: relative;
+    padding: 26px 20px 22px;
+    border-bottom: 4px solid var(--color-edge);
+  }
+  & .inside {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  & .works {
+    flex: 1;
+    padding: 22px 20px;
+  }
+  & .cover {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--color-shut);
+    color: var(--color-on-shut);
+    font-size: 22px;
+    font-weight: 600;
+    clip-path: inset(0);
+    transition:
+      clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1),
+      visibility 0s 0.9s;
+  }
+  &.open .cover {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+
+/* Word tiles */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 8px;
+
+  & .w {
+    display: inline-flex;
+    max-width: 100%;
+  }
+  &.cut .w {
+    gap: 3px;
+  }
+  &.large {
+    zoom: 1.35;
+  }
+}
+.word {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 9px 8px;
+  background: var(--color-tile);
+  color: var(--color-tile-ink);
+  font: 500 20px/1.25 var(--font-serif);
+  white-space: pre;
+
+  &.now {
+    background: var(--color-now);
+  }
+  &.slot {
+    min-width: 56px;
+    background: none;
+    box-shadow: inset 0 0 0 3px var(--color-edge);
+    color: var(--color-ink);
+    text-align: center;
+  }
+  &.off {
+    background: var(--color-shut);
+    color: transparent;
+  }
+  &.off::after {
+    content: "covered";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-on-shut);
+    font: 600 13px var(--font-sans);
+  }
+  & .fin {
+    color: #5f7f76;
+  }
+}
+button.word:hover {
+  box-shadow: 0 0 0 3px var(--color-edge);
+}
+.w > :first-child .word,
+.w > .word:first-child {
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+.w > :last-child .word,
+.w > .word:last-child {
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+.under {
+  display: block;
+  color: var(--color-soft);
+  font-size: 14px;
+}
+
+/* Looking back */
+.lookbar {
+  display: block;
+  height: 10px;
+  margin-top: 4px;
+  background: var(--color-look-fill);
+  transition: width 0.35s;
+}
+.belt.one-row .looking {
+  padding-top: 96px;
+}
+.belt svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  & path {
+    fill: none;
+    stroke: var(--color-look);
+  }
+}
+
+/* Chances */
+.bars {
+  display: grid;
+  grid-template-columns: minmax(84px, max-content) minmax(0, 1fr) 82px;
+  gap: 9px 14px;
+
+  & .bar {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  & .word {
+    justify-self: start;
+    padding: 4px 9px 5px;
+    border-radius: 5px;
+    font-size: 19px;
+  }
+  & .track {
+    position: relative;
+    height: 26px;
+  }
+  & i {
+    display: block;
+    height: 26px;
+    background: var(--color-edge);
+    transition: width 0.35s;
+  }
+  & i.pick {
+    background: var(--color-now);
+  }
+  & u {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    background: var(--color-look);
+  }
+  & .amount {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 64 numbers as a pattern, lined up so that words can be compared */
+.stripes {
+  display: grid;
+  grid-template-columns: repeat(64, 1fr);
+  border: 3px solid var(--color-edge);
+
+  & i {
+    height: 34px;
+  }
+}
+.rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 16px;
+
+  & .row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  & .word {
+    justify-self: start;
+    border-radius: 5px;
+  }
+  & p {
+    grid-column: 1 / -1;
+    margin: 6px 0 -4px;
+    color: var(--color-soft);
+    font-size: 16px;
+  }
+}
+
+/* Five moments */
+.moments {
+  display: grid;
+  gap: 8px;
+
+  & button {
+    display: grid;
+    grid-template-columns: minmax(0, 14em) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    text-align: left;
+  }
+  & button:hover {
+    border-color: var(--color-side);
+  }
+  & button[aria-pressed="true"] {
+    border-color: var(--color-edge);
+    background: var(--color-ground);
+  }
+  & .best {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .best i {
+    flex: none;
+    height: 26px;
+    background: var(--color-edge);
+  }
+  & .word {
+    padding: 3px 9px 4px;
+    border-radius: 5px;
+    font-size: 19px;
+  }
+}
+
+/* The spinner, laid out flat */
+.strip {
+  position: relative;
+  display: flex;
+  height: 64px;
+  margin: 10px 0 26px;
+  border: 3px solid var(--color-edge);
+
+  & span {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-right: 2px solid var(--color-pane);
+    background: var(--color-tile);
+    color: var(--color-tile-ink);
+    font: 500 18px var(--font-serif);
+    white-space: nowrap;
+  }
+  & .rest {
+    flex: 1;
+    border: 0;
+    background: var(--color-side);
+    color: var(--color-ink);
+  }
+  & .pick {
+    background: var(--color-now);
+    color: var(--color-tile-ink);
+  }
+  & b {
+    position: absolute;
+    top: -10px;
+    bottom: -12px;
+    width: 4px;
+    margin-left: -2px;
+    background: var(--color-look);
+    transition: left 0.5s;
+  }
+}
+.strip + p {
+  min-height: 1.55em;
+}
+
+.tour .story {
+  max-width: 46ch;
+  margin: 0;
+  font: 500 21px/1.6 var(--font-serif);
+  white-space: pre-wrap;
+
+  & button {
+    display: inline;
+    padding: 2px 0;
+    box-shadow: inset 0 -2px var(--color-side);
+    font: inherit;
+    white-space: pre-wrap;
+  }
+  & button:hover {
+    background: var(--color-tile);
+    color: var(--color-tile-ink);
+  }
+  & button.on,
+  & mark {
+    background: var(--color-now);
+    color: var(--color-tile-ink);
+  }
+}
+.choices .bars {
+  margin-top: 10px;
+}
+
+.courts {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grow {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 5px 12px;
+  font-size: 15px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+
+  & > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  & span:not(:nth-child(2)) {
+    text-align: right;
+  }
+  & i {
+    display: block;
+    height: 14px;
+    background: var(--color-edge);
+  }
+  & i.pick {
+    background: var(--color-now);
+  }
+}
+
+/* Back, where you are, next */
+.steps {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+
+  & > div {
+    flex: 1;
+  }
+  & .where {
+    color: var(--color-soft);
+    font-size: 16px;
+  }
+  & ol {
+    display: flex;
+    gap: 6px;
+  }
+  & li {
+    flex: 1;
+  }
+  & li button {
+    display: grid;
+    align-items: center;
+    width: 100%;
+    min-height: 32px;
+  }
+  & li button::before {
+    content: "";
+    height: 10px;
+    border: 2px solid var(--color-edge);
+    background: var(--color-pane);
+  }
+  & li button.done::before {
+    background: var(--color-edge);
+  }
+  & li button[aria-current]::before {
+    background: var(--color-now);
+  }
+}
+
+.deep {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 26px 24px;
+
+  & summary {
+    min-height: 44px;
+    padding: 10px 0;
+    font-weight: 700;
+  }
+  & > div {
+    overflow-x: auto;
+    padding-top: 8px;
+  }
+  & table {
+    margin-bottom: 14px;
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  & th,
+  & td {
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--color-side);
+    text-align: right;
+    white-space: pre;
+  }
+  & th:first-child {
+    text-align: left;
+  }
+  & a {
+    text-decoration: underline;
+  }
+  & .values {
+    max-width: 90ch;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.own {
+  padding: 34px 24px;
+  background: var(--color-ink);
+  color: var(--color-ground);
+
+  & > * {
+    max-width: 1192px;
+    margin-inline: auto;
+  }
+  & label {
+    margin-bottom: 14px;
+    font: 700 26px/1.2 var(--font-serif);
+  }
+  & form div {
+    display: flex;
+    gap: 10px;
+  }
+  & form input:not([type="range"]) {
+    margin-top: 0;
+  }
+  & form .btn {
+    flex: none;
+    border-color: var(--color-now);
+    background: var(--color-now);
+    color: var(--color-tile-ink);
+  }
+  & form p {
+    margin: 12px 0 0;
+  }
+  & .tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  & .tries .btn {
+    border-color: var(--color-side);
+    background: none;
+    color: var(--color-ground);
+    font-weight: 400;
+    text-align: left;
+  }
+  & .tries .btn:hover {
+    background: var(--color-tile);
+    color: var(--color-tile-ink);
+  }
+}
+
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 8px 16px;
+  }
+  .box {
+    --deep: 16px;
+    min-height: 400px;
+
+    & .belt {
+      padding: 18px 12px 16px;
+    }
+    & .works {
+      padding: 18px 12px;
+    }
+  }
+  .word {
+    padding: 6px 8px;
+    font-size: 19px;
+  }
+  .rows {
+    gap: 8px 10px;
+
+    & .word {
+      padding: 4px 6px;
+      font-size: 16px;
+    }
+  }
+  .tour .story {
+    font-size: 19px;
+  }
+  .moments button {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .steps {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 8px 16px;
+    background: var(--color-ground);
+
+    & ol {
+      gap: 3px;
+    }
+  }
+  .own form div {
+    flex-direction: column;
+  }
+  .own,
+  .deep {
+    padding-inline: 16px;
+  }
+}

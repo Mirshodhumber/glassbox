@@ -18,7 +18,7 @@ export const SPEEDS = { slow: 1200, normal: 600, fast: 250 } as const;
 type Speed = keyof typeof SPEEDS;
 
 const button =
-  "rounded-lg px-3 py-1.5 text-xs ring-1 ring-white/10 hover:bg-white/5 disabled:opacity-40";
+  "rounded-md px-3 py-1.5 text-xs ring-2 ring-edge hover:bg-tile hover:text-tile-ink disabled:opacity-40";
 
 export function LmEngineView({
   data,
@@ -59,7 +59,7 @@ export function LmEngineView({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <form
           onSubmit={submit}
-          className="space-y-3 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/10"
+          className="space-y-3 bg-pane p-4"
         >
           <div className="flex flex-col gap-2 sm:flex-row">
             <label className="sr-only" htmlFor="engine-text">
@@ -70,21 +70,21 @@ export function LmEngineView({
               value={text}
               maxLength={200}
               onChange={(e) => setText(e.target.value)}
-              className="min-w-0 flex-1 rounded-lg bg-black/30 px-3 py-2 text-sm text-zinc-100 ring-1 ring-white/10 focus:outline-none focus:ring-violet-400/60"
+              className="min-w-0 flex-1 rounded-md bg-tile px-3 py-2 text-sm text-ink ring-2 ring-edge focus:outline-none focus:ring-edge"
             />
             <button
               type="submit"
               disabled={engine.isPending}
-              className="rounded-lg bg-violet-500/80 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-60"
+              className="btn btn-main"
             >
               {engine.isPending ? "Running…" : "Run the engine"}
             </button>
           </div>
-          <div className="grid gap-3 text-xs text-zinc-400 sm:grid-cols-2">
+          <div className="grid gap-3 text-xs text-soft sm:grid-cols-2">
             <label className="block">
               <span className="flex justify-between">
                 <span>Temperature: how adventurous</span>
-                <span className="tabular-nums text-zinc-200">
+                <span className="tabular-nums text-ink">
                   {temperature.toFixed(1)}
                 </span>
               </span>
@@ -95,13 +95,13 @@ export function LmEngineView({
                 step={0.1}
                 value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
-                className="mt-1 w-full accent-violet-400"
+                className="mt-1 w-full"
               />
             </label>
             <label className="block">
               <span className="flex justify-between">
                 <span>Tokens to write</span>
-                <span className="tabular-nums text-zinc-200">{count}</span>
+                <span className="tabular-nums text-ink">{count}</span>
               </span>
               <input
                 type="range"
@@ -109,12 +109,12 @@ export function LmEngineView({
                 max={40}
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
-                className="mt-1 w-full accent-violet-400"
+                className="mt-1 w-full"
               />
             </label>
           </div>
           {engine.error && (
-            <p role="alert" className="text-xs text-rose-200">
+            <p role="alert" className="text-xs text-look">
               {engine.error.message}
             </p>
           )}
@@ -122,11 +122,11 @@ export function LmEngineView({
 
         <section
           aria-label="What it has written"
-          className="rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/10"
+          className="bg-pane p-4"
         >
-          <p className="mb-2 text-xs text-zinc-400">
+          <p className="mb-2 text-xs text-soft">
             Reading{" "}
-            <span className="font-mono text-amber-100">
+            <span className="text-ink">
               token {step.position + 1}
             </span>{" "}
             to choose the next one. Click a written token to see how it was
@@ -141,7 +141,7 @@ export function LmEngineView({
               playback.seek(i - run.prompt.length, lastPart)
             }
           />
-          <p className="mt-2 text-[11px] text-zinc-500">
+          <p className="mt-2 text-xs text-soft">
             {run.truncated &&
               "The start of your text was left out: the engine reads at most 64 tokens. "}
             {run.stopped === "end_of_story" &&
@@ -149,7 +149,7 @@ export function LmEngineView({
             {run.run_id && (
               <Link
                 href={`/runs/${run.run_id}`}
-                className="text-violet-300 underline underline-offset-2"
+                className="text-ink underline underline-offset-2"
               >
                 Open this run in the run viewer
               </Link>
@@ -159,7 +159,7 @@ export function LmEngineView({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <div className="space-y-3 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/10">
+        <div className="space-y-3 bg-pane p-4">
           <EngineMachine
             step={step}
             active={playback.part}
@@ -178,7 +178,7 @@ export function LmEngineView({
               <button
                 type="button"
                 onClick={playback.pause}
-                className={`${button} text-amber-100`}
+                className={`${button} text-ink`}
               >
                 Pause
               </button>
@@ -186,7 +186,7 @@ export function LmEngineView({
               <button
                 type="button"
                 onClick={playback.play}
-                className={`${button} text-violet-100`}
+                className={`${button} text-ink`}
               >
                 Play
               </button>
@@ -210,7 +210,7 @@ export function LmEngineView({
                   type="button"
                   onClick={() => setSpeed(s)}
                   aria-pressed={speed === s}
-                  className={`${button} aria-pressed:bg-violet-500/15 aria-pressed:ring-violet-400/40`}
+                  className={`${button} aria-pressed:bg-now text-tile-ink aria-pressed:ring-edge`}
                 >
                   {s}
                 </button>
@@ -234,18 +234,18 @@ export function LmEngineView({
         note={`Every part, its shape, and how many of the ${data.weights.toLocaleString("en-US")} weights it holds.`}
       >
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-zinc-500">
+          <thead className="text-xs text-soft">
             <tr>
               <th className="py-1 font-normal">Part</th>
               <th className="py-1 font-normal">Shape</th>
               <th className="py-1 text-right font-normal">Weights</th>
             </tr>
           </thead>
-          <tbody className="text-zinc-300">
+          <tbody className="text-ink">
             {data.parts.map((p) => (
-              <tr key={p.key} className="border-t border-white/5">
+              <tr key={p.key} className="border-t border-side">
                 <td className="py-1 pr-3">{p.title}</td>
-                <td className="py-1 pr-3 text-xs text-zinc-400">{p.shape}</td>
+                <td className="py-1 pr-3 text-xs text-soft">{p.shape}</td>
                 <td className="py-1 text-right tabular-nums">
                   {p.weights ? p.weights.toLocaleString("en-US") : "–"}
                 </td>

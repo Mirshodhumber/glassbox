@@ -16,12 +16,12 @@ type Feature = FeaturesStation["features"][number];
 
 function AxisPicker({ label, value, features, onChange }: { label: string; value: string; features: Feature[]; onChange: (name: string) => void }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-zinc-400">
+    <label className="flex items-center gap-2 text-xs text-soft">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 ring-1 ring-white/10"
+        className="rounded-md bg-tile text-tile-ink px-2.5 py-1.5 text-xs ring-2 ring-edge"
       >
         {features.map((f) => (
           <option key={f.name} value={f.name}>
@@ -50,7 +50,7 @@ export function FeaturesView({ data, narration }: { data: FeaturesStation; narra
 
   const scene = (
     <Scene3D
-      label="Two features and the price, in 3D"
+      label="Two clues and the price, in 3D"
       description={describeFeatures(data.rows, x, z, data.target)}
       fallback={
         <ScatterChart
@@ -82,23 +82,23 @@ export function FeaturesView({ data, narration }: { data: FeaturesStation; narra
           {ranked.map((f) => (
             <li key={f.name}>
               <div className="flex items-baseline justify-between gap-3 text-xs">
-                <span className="text-zinc-200">
+                <span className="text-ink">
                   {f.label}
                   {f.engineered && (
-                    <span className="ml-2 rounded bg-cyan-400/10 px-1.5 py-0.5 text-[10px] text-cyan-300">derived</span>
+                    <span className="ml-2 rounded bg-tile px-1.5 py-0.5 text-xs text-ink">derived</span>
                   )}
                 </span>
-                <span className={`tabular-nums ${f.correlation >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
+                <span className={`tabular-nums ${f.correlation >= 0 ? "text-ink" : "text-look"}`}>
                   {formatSigned(f.correlation)}
                 </span>
               </div>
-              <div className="relative mt-1.5 h-1.5 rounded-full bg-white/5">
+              <div className="relative mt-1.5 h-1.5 rounded-full bg-ground">
                 <span
-                  className={`absolute inset-y-0 rounded-full ${f.correlation >= 0 ? "left-1/2 bg-emerald-400" : "right-1/2 bg-rose-400"}`}
+                  className={`absolute inset-y-0 ${f.correlation >= 0 ? "left-1/2 bg-edge" : "right-1/2 bg-look-fill"}`}
                   style={{ width: `${Math.abs(f.correlation) * 50}%` }}
                 />
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-zinc-500">{f.description}</p>
+              <p className="mt-1 text-xs leading-snug text-soft">{f.description}</p>
             </li>
           ))}
         </ul>

@@ -1,19 +1,18 @@
-Your turn. Draw a digit and the trained network reads it, the same way it read the test set.
+Your turn. Draw a digit and the machine reads it, exactly the way it read the test digits.
 
-There is one step in between. MNIST digits were prepared before anyone trained on them: each was
-shrunk to fit a 20 by 20 box and centred, by its mass, in the 28 by 28 frame. A digit drawn in a
-corner, or huge, would look nothing like what the network learned from. So your strokes get the same
-treatment first; the small image beside the answer is exactly what the network reads.
+There is one step in between. Every digit it learned from had been shrunk and centred first, so a tiny
+drawing in a corner would look like nothing it knows. Your drawing gets the same treatment. The small
+picture beside the answer is exactly what the machine reads.
 
-Then the scene shows the trip: your 784 ink levels, what each of the 8 filters found in them, the
-pooled maps, and the ten probabilities. Draw something ambiguous, halfway between a 4 and a 9, and
-watch two bars split the vote. Draw nothing much and it says so instead of pretending.
+Then you can follow it through: your 784 squares, what each of the 8 patterns found in them, the
+smaller pictures, and the ten chances. Draw something halfway between a 4 and a 9 and watch two bars
+share the vote. Draw almost nothing and it says so instead of pretending.
 
 <LookFor>
 
-- Draw slowly and lift: the answer and every layer update each time you finish a stroke.
-- The prepared image: your digit, shrunk and centred however you drew it.
-- Try a 1 with a base, a crossed 7, a 4 that is almost a 9: when is it unsure?
+- The answer and every picture update each time you finish a stroke.
+- In the small picture, your digit is centred, wherever you drew it.
+- Try a 1 with a base, a crossed 7, or a 4 that is almost a 9. When is it unsure?
 
 </LookFor>
 

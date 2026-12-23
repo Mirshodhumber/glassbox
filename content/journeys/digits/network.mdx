@@ -1,24 +1,24 @@
-A linear model would give every pixel one fixed weight per digit. That breaks the moment a digit
-moves a little to the left. A **convolutional network** looks for small patterns wherever they are.
+How could a machine recognise a 7 wherever it is on the page? By looking for small pieces of
+handwriting: an edge, a corner, a slope.
 
-It starts with **8 filters**, each a 3 by 3 grid of weights. A filter slides over the image, one
-position at a time, and at each position multiplies the 9 pixels under it by its 9 weights and adds
-them up. Where the strokes match its pattern (an edge, a corner, a slope), the total is high. The
-result is a **feature map**: 26 by 26 numbers saying where that pattern was found.
+This one has **8 small patterns**, each 3 by 3 squares. It slides every pattern across the whole
+picture. Wherever the ink matches the pattern, it marks the spot brightly. That gives 8 new pictures,
+and each one says "here is where I found mine".
 
-Then two fixed rules. **ReLU** turns negative responses into zero: the pattern was there, or it
-wasn't. **Max-pooling** keeps only the strongest response in each 2 by 2 square, halving each map to
-13 by 13 while keeping what was found.
+Next it throws away what it doesn't need. Spots that didn't match become blank, and in every block of
+2 by 2 only the brightest one is kept. The pictures get smaller, but what was found stays.
 
-Finally, all 8 × 13 × 13 = 1,352 numbers **vote**. Each has its own weight for each digit, and
-**softmax** turns the ten totals into probabilities that add up to 1. In all, 13,610 weights, and the
-network learns every one of them.
+Last, a **vote**. All 1,352 remaining spots vote for the digits they usually go with. The votes become
+ten chances that add up to 100%, and the biggest one is the answer.
+
+Nobody told it which patterns to look for. It found all 13,610 of its numbers by itself, and the next
+step shows how. Engineers call this a **convolutional network**, and the patterns **filters**.
 
 <LookFor>
 
-- Turn the scene: the digit on the left, eight glowing maps, eight smaller pooled maps, ten bars.
-- Each map glows in different places on the same 7: every filter found a different pattern in it.
-- The tallest bar is the network's answer. For this 7 it is nearly certain.
+- The digit on the left, eight pictures of what was found, eight smaller ones, then ten bars.
+- Each picture lights up in different places on the same 7, because each pattern looks for something else.
+- The yellow bar is the answer. For this 7 it is nearly certain.
 
 </LookFor>
 

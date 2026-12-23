@@ -21,7 +21,7 @@ export function AskBox({ value, onChange, onSubmit, maxLength, disabled, busy }:
         e.preventDefault();
         if (!disabled && !busy && !empty) onSubmit();
       }}
-      className="rounded-xl bg-black/30 ring-1 ring-white/10 focus-within:ring-violet-400/50"
+      className="bg-tile ring-2 ring-edge focus-within:ring-edge"
     >
       <label htmlFor={id} className="sr-only">
         Your question
@@ -40,16 +40,16 @@ export function AskBox({ value, onChange, onSubmit, maxLength, disabled, busy }:
             e.currentTarget.form?.requestSubmit();
           }
         }}
-        className="block w-full resize-none bg-transparent px-4 pt-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none disabled:cursor-not-allowed"
+        className="block w-full resize-none bg-transparent px-4 pt-3 text-sm text-ink placeholder:text-soft focus:outline-none disabled:cursor-not-allowed"
       />
       <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
-        <span className={`text-[11px] tabular-nums ${value.length >= maxLength ? "text-amber-300" : "text-zinc-600"}`}>
+        <span className={`text-xs tabular-nums ${value.length >= maxLength ? "text-ink" : "text-soft"}`}>
           {value.length}/{maxLength}
         </span>
         <button
           type="submit"
           disabled={disabled || busy || empty}
-          className="rounded-lg bg-violet-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-main disabled:cursor-not-allowed"
         >
           {busy ? "Answering…" : "Ask"}
         </button>

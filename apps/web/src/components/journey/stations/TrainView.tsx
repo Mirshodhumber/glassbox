@@ -20,32 +20,28 @@ const Z = "latitude";
 const TARGET = "median_house_value";
 const RATES = [0.01, 0.1, 0.3, 0.5];
 
-const chip = "rounded-lg px-2.5 py-1 text-xs tabular-nums ring-1 transition";
-const chipOn = "bg-white/10 text-zinc-100 ring-white/25";
-const chipOff = "text-zinc-300 ring-white/10 hover:bg-white/5";
-
 function LiveMessage({ live }: { live: LiveTraining }) {
   if (live.error) {
     return (
-      <p role="alert" className="text-xs text-rose-300">
+      <p role="alert" className="text-xs text-look">
         {live.error}
       </p>
     );
   }
   if (live.diverged) {
     return (
-      <p role="alert" className="rounded-lg bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-200 ring-1 ring-amber-300/20">
-        Learning rate {live.learningRate} is too big. Each step overshoots the bottom of the valley, so the error grew
-        instead of shrinking: by epoch {live.diverged.epochs} the loss had reached{" "}
-        {formatLoss(live.latest?.trainLoss ?? Number.NaN)}. Glassbox stopped the run there. The surface sits at the edge of
-        the chart because its predictions are off the scale. Try 0.3 or smaller.
+      <p role="alert" className="border-2 border-look bg-tile p-3 text-xs leading-relaxed">
+        Steps of {live.learningRate} are too big. Each one overshoots, so the error grew
+        instead of shrinking: by round {live.diverged.epochs} it had reached{" "}
+        {formatLoss(live.latest?.trainLoss ?? Number.NaN)}. Glassbox stopped the run there. The sheet sits at the edge of
+        the chart because its guesses are off the scale. Try 0.3 or smaller.
       </p>
     );
   }
   if (live.status === "done" && live.r2 !== null) {
     return (
-      <p className="text-xs text-zinc-400">
-        Done. This model explains <span className="font-semibold text-zinc-100">{Math.round(live.r2 * 100)}%</span> of
+      <p className="text-xs text-soft">
+        Done. This model explains <span className="font-semibold text-ink">{Math.round(live.r2 * 100)}%</span> of
         price differences in neighbourhoods it never saw.
       </p>
     );
@@ -88,23 +84,23 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
   const loss = isLive ? (live.latest?.trainLoss ?? Number.NaN) : (data.loss_curve[epoch - 1]?.train_loss ?? Number.NaN);
 
   let description = describeTrain({ epoch: shownEpoch, total: shownTotal, model, x: X, z: Z, loss });
-  description += " Dots are real training neighbourhoods; their other features vary, so they sit above or below the surface.";
-  if (live.diverged) description += " This run diverged: the error grew instead of shrinking.";
+  description += " Dots are real training neighbourhoods; their other clues vary, so they sit above or below the sheet.";
+  if (live.diverged) description += " This run broke: the error grew instead of shrinking.";
 
   const controls = (
     <div className="space-y-3">
       {isLive ? (
-        <p aria-live="polite" className="text-xs tabular-nums text-zinc-400">
-          Live run at learning rate <span className="text-zinc-200">{live.learningRate}</span> ·{" "}
+        <p aria-live="polite" className="text-xs tabular-nums text-soft">
+          Live run, step size <span className="text-ink">{live.learningRate}</span> ·{" "}
           {live.status === "starting"
             ? "starting…"
             : live.latest
-              ? `epoch ${shownEpoch} of ${shownTotal} · loss ${formatLoss(loss)}`
-              : "waiting for the first epoch…"}
+              ? `round ${shownEpoch} of ${shownTotal}, error ${formatLoss(loss)}`
+              : "waiting for the first round…"}
           {live.runId && (
             <>
               {" · "}
-              <Link href={`/runs/${live.runId}`} className="text-violet-300 hover:underline">
+              <Link href={`/runs/${live.runId}`} className="text-ink hover:underline">
                 every step
               </Link>
             </>
@@ -112,7 +108,7 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <button type="button" onClick={togglePlay} className={`${chip} ${chipOff} w-16`}>
+          <button type="button" onClick={togglePlay} className="chip">
             {isPlaying ? "Pause" : atEnd ? "Replay" : "Play"}
           </button>
           <input
@@ -120,22 +116,22 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
             min={1}
             max={total}
             value={epoch}
-            aria-label="Epoch"
+            aria-label="Round of training"
             onChange={(e) => {
               setPlaying(false);
               setEpoch(Number(e.target.value));
             }}
-            className="min-w-0 flex-1 accent-violet-400"
+            className="min-w-0 flex-1"
           />
-          <p className="w-full text-right text-xs tabular-nums text-zinc-400 sm:w-44 sm:shrink-0">
-            Epoch {epoch} of {total} · loss {formatLoss(loss)}
+          <p className="w-full text-right text-xs tabular-nums text-soft sm:w-44 sm:shrink-0">
+            Round {epoch} of {total}, error {formatLoss(loss)}
           </p>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
-        <span id="live-rate" className="text-xs text-zinc-500">
-          Train it live, learning rate:
+      <div className="flex flex-wrap items-center gap-2 border-t border-side pt-3">
+        <span id="live-rate" className="text-xs text-soft">
+          Train it live. Step size:
         </span>
         <div role="group" aria-labelledby="live-rate" className="flex gap-1.5">
           {RATES.map((r) => (
@@ -145,7 +141,7 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
               aria-pressed={rate === r}
               disabled={busy}
               onClick={() => setRate(r)}
-              className={`${chip} ${rate === r ? chipOn : chipOff} disabled:opacity-50`}
+              className="chip"
             >
               {r}
             </button>
@@ -158,13 +154,13 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
             setPlaying(false);
             void live.start(rate);
           }}
-          className="rounded-lg bg-violet-500 px-3 py-1 text-xs font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-main disabled:cursor-not-allowed"
         >
           {busy ? "Training…" : "Start"}
         </button>
         {isLive && !busy && (
-          <button type="button" onClick={live.reset} className={`${chip} ${chipOff}`}>
-            Back to the reference run
+          <button type="button" onClick={live.reset} className="chip">
+            Back to the first run
           </button>
         )}
       </div>
@@ -174,7 +170,7 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
 
   const scene = (
     <Scene3D
-      label="The model's surface, epoch by epoch"
+      label="Its guesses, tilting towards the real prices"
       description={description}
       fallback={
         isLive ? (
@@ -215,29 +211,29 @@ export function TrainView({ data, narration }: { data: TrainStation; narration: 
             <ul className="space-y-2.5">
               {weights.map(([name, w]) => (
                 <li key={name} className="grid grid-cols-[9rem_1fr_4rem] items-center gap-3 text-xs">
-                  <span className="truncate text-zinc-400">{formatFeature(name)}</span>
-                  <span className="relative h-2 rounded-full bg-white/5">
+                  <span className="truncate text-soft">{formatFeature(name)}</span>
+                  <span className="relative h-2 bg-ground">
                     <span
-                      className={`absolute inset-y-0 rounded-full ${w >= 0 ? "left-1/2 bg-violet-400" : "right-1/2 bg-amber-400"}`}
+                      className={`absolute inset-y-0 ${w >= 0 ? "left-1/2 bg-edge" : "right-1/2 bg-look-fill"}`}
                       style={{ width: `${(Math.abs(w) / maxAbs) * 50}%` }}
                     />
                   </span>
-                  <span className="text-right tabular-nums text-zinc-300">{formatSigned(w)}</span>
+                  <span className="text-right tabular-nums text-ink">{formatSigned(w)}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-zinc-500">
+            <p className="mt-4 text-xs text-soft">
               For example: each extra $10,000 of median income adds about{" "}
-              <span className="text-zinc-300">{formatMoney(data.coefficients.median_income ?? 0)}</span> to the
+              <span className="text-ink">{formatMoney(data.coefficients.median_income ?? 0)}</span> to the
               predicted price, all else equal.
             </p>
           </Panel>
         </div>
 
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-soft">
           Want to see every step of a run as a trace?{" "}
-          <Link href="/#live" className="text-violet-300 underline-offset-4 hover:underline">
-            Open the live demo →
+          <Link href="/engineers#live" className="text-ink underline-offset-4 hover:underline">
+            Open the live demo
           </Link>
         </p>
       </div>

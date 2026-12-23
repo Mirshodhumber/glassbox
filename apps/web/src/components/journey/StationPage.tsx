@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ScenePlaceholder } from "@/components/scene/Scene3D";
-import { fetchJourney, fetchStation } from "@/lib/journeys";
+import { fetchJourney, fetchStation, JOURNEY_META, JOURNEYS, stationTitle } from "@/lib/journeys";
 import { ASK_ON } from "@/lib/site";
 
 import { DigitsDataView } from "./digits/DigitsDataView";
@@ -69,7 +69,9 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
   const journey = useQuery({ queryKey: ["journey", slug], queryFn: () => fetchJourney(slug) });
   const data = useQuery({ queryKey: ["station", slug, station], queryFn: () => fetchStation(slug, station) });
 
-  const stations = journey.data?.stations ?? [];
+  // The steps' names ship with the page, so the bar and the title are there before the lesson loads.
+  const stations: { slug: string; title: string; order: number; summary?: string }[] =
+    journey.data?.stations ?? (JOURNEYS[slug] ?? []).map((s, i) => ({ slug: s, title: stationTitle(slug, s), order: i + 1 }));
   const index = stations.findIndex((s) => s.slug === station);
   const current = stations[index];
   const previous = index > 0 ? stations[index - 1] : undefined;
@@ -77,44 +79,43 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
   const error = journey.error ?? data.error;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <nav aria-label="Stations" className="overflow-x-auto [scrollbar-width:none]">
-        <ol className="flex min-w-max gap-2">
-          {stations.map((s) => {
-            const active = s.slug === station;
-            return (
-              <li key={s.slug}>
-                <Link
-                  href={`/journeys/${slug}/${s.slug}`}
-                  aria-current={active ? "step" : undefined}
-                  className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs ring-1 transition ${
-                    active ? "bg-violet-500/20 text-violet-100 ring-violet-400/40" : "text-zinc-400 ring-white/10 hover:bg-white/5 hover:text-zinc-200"
-                  }`}
-                >
-                  <span className="grid size-5 place-items-center rounded-full bg-white/10 font-mono text-[10px]">{s.order}</span>
-                  {s.title}
-                </Link>
-              </li>
-            );
-          })}
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+      <nav aria-label="Steps">
+        <p className="text-sm">
+          <Link href={`/journeys/${slug}`} className="underline">
+            {JOURNEY_META[slug]?.title ?? journey.data?.title ?? "All steps"}
+          </Link>
+          {current && (
+            <span className="text-soft">
+              , step {current.order} of {stations.length}
+            </span>
+          )}
+        </p>
+        <ol className="mt-3 flex gap-1.5">
+          {stations.map((s, i) => (
+            <li key={s.slug} className="min-w-0 flex-1">
+              <Link href={`/journeys/${slug}/${s.slug}`} aria-current={s.slug === station ? "step" : undefined} title={s.title} className="group block pb-1 pt-2">
+                <span
+                  aria-hidden
+                  className={`block h-3 border-2 border-edge group-hover:bg-tile ${s.slug === station ? "bg-now" : i < index ? "bg-edge" : "bg-pane"}`}
+                />
+                <span className="mt-1 hidden truncate text-xs group-hover:underline md:block">{s.title}</span>
+                <span className="sr-only md:hidden">{s.title}</span>
+              </Link>
+            </li>
+          ))}
         </ol>
       </nav>
 
-      <header className="mt-8">
-        <p className="text-sm text-violet-300">
-          <Link href={`/journeys/${slug}`} className="hover:underline">
-            {journey.data?.title ?? "Journey"}
-          </Link>
-          {current && <> · Station {current.order} of {stations.length}</>}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-50">{current?.title ?? " "}</h1>
-        {current && <p className="mt-2 max-w-2xl text-zinc-400">{current.summary}</p>}
+      <header className="mt-6">
+        <h1 className="text-3xl sm:text-4xl">{current?.title ?? "\u00a0"}</h1>
+        <p className="mt-3 max-w-[58ch]">{current?.summary ?? "\u00a0"}</p>
         {ASK_ON && current && (
           <Link
             href={`/ask?q=${encodeURIComponent(`What happens in the ${current.title} step, and why does it matter?`)}`}
-            className="mt-3 inline-flex items-center gap-1.5 text-sm text-violet-300 hover:underline"
+            className="mt-3 inline-block text-sm underline"
           >
-            Ask about this step →
+            Ask about this step
           </Link>
         )}
       </header>
@@ -125,17 +126,17 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
           scene={
             <ScenePlaceholder>
               <div className="space-y-3">
-                <p role="alert" className="text-sm text-rose-200">
+                <p role="alert" className="text-sm text-look">
                   {error.message}
                 </p>
-                <p className="text-xs text-zinc-500">The explanation beside this still works without it.</p>
+                <p className="text-xs text-soft">The explanation beside this still works without it.</p>
                 <button
                   type="button"
                   onClick={() => {
                     void journey.refetch();
                     void data.refetch();
                   }}
-                  className="rounded-lg px-3 py-1.5 text-xs text-zinc-200 ring-1 ring-white/15 hover:bg-white/5"
+                  className="chip"
                 >
                   Try again
                 </button>
@@ -149,20 +150,20 @@ export function StationPage({ slug, station, narration }: { slug: string; statio
         <StationLayout narration={narration} scene={<ScenePlaceholder />} />
       )}
 
-      <footer className="mt-12 flex items-center justify-between border-t border-white/5 pt-6 text-sm">
-        {previous ? (
-          <Link href={`/journeys/${slug}/${previous.slug}`} className="text-zinc-400 hover:text-zinc-100">
-            ← {previous.title}
+      <footer className="mt-12 flex items-center justify-between gap-4 border-t-4 border-edge pt-5">
+        <Link href={previous ? `/journeys/${slug}/${previous.slug}` : `/journeys/${slug}`} className="btn">
+          Back
+        </Link>
+        {next ? (
+          <Link href={`/journeys/${slug}/${next.slug}`} className="btn btn-main">
+            Next: {next.title}
           </Link>
         ) : (
-          <Link href={`/journeys/${slug}`} className="text-zinc-400 hover:text-zinc-100">
-            ← Overview
-          </Link>
-        )}
-        {next && (
-          <Link href={`/journeys/${slug}/${next.slug}`} className="rounded-xl bg-violet-500 px-4 py-2 font-semibold text-white hover:bg-violet-400">
-            Next: {next.title} →
-          </Link>
+          index >= 0 && (
+            <Link href="/journeys" className="btn btn-main">
+              See the other machines
+            </Link>
+          )
         )}
       </footer>
     </div>

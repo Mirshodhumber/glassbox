@@ -4,10 +4,10 @@ neighbourhood in five was set aside as a **test set**, and the model never saw i
 Now it predicts prices for those test neighbourhoods, and we compare with the truth. Three scores
 sum up how close it got:
 
-- **MAE**, the mean absolute error: the typical miss, in dollars.
-- **RMSE**: like MAE, but big misses count extra.
-- **R²**: the share of the differences in price that the model explains, from 0 (no better than
-  guessing the average) to 1 (perfect).
+- **The typical miss**, in dollars. Engineers call it MAE, the mean absolute error.
+- **The same, with big misses counted extra.** That is RMSE.
+- **How much of the differences in price it explains**, from 0 (no better than guessing the average)
+  to 1 (perfect). That is R².
 
 A score means little without a comparison, so we also score a "model" that always guesses the
 average training price. Beating it by a wide margin shows the weights learned something real.
@@ -19,8 +19,8 @@ scene shows which ones.
 
 - Each stick is one test neighbourhood. The dot is its real price; the other end is the model's
   guess.
-- Long, warm-coloured sticks are the big misses. Look at where they gather.
-- Short green sticks are near misses. Full red marks the worst tenth of guesses in this sample.
+- Long pink sticks are the big misses. Look at where they gather.
+- Short green sticks are near misses. The strongest pink marks the worst tenth of guesses in this sample.
 
 </LookFor>
 

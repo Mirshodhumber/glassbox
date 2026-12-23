@@ -34,10 +34,10 @@ describe("parts", () => {
     for (const kind of Object.keys(PARTS)) expect(PARTS[kind as keyof typeof PARTS].formula.length).toBeGreaterThan(0);
   });
 
-  it("colours positive violet and negative cyan, stronger when larger", () => {
-    expect(cellColour(2, 2)).toContain("167, 139, 250, 1.000");
-    expect(cellColour(-1, 2)).toContain("34, 211, 238");
-    expect(cellColour(0, 2)).toContain("0.080");
+  it("colours positive green and negative pink, stronger when larger", () => {
+    expect(cellColour(2, 2)).toContain("--color-edge) 100%");
+    expect(cellColour(-1, 2)).toContain("--color-look-fill) 54%");
+    expect(cellColour(0, 2)).toContain(" 8%");
   });
 });
 
@@ -85,6 +85,6 @@ describe("EngineMachine", () => {
     expect(html).toContain("grid-cols-4");
     expect(html.match(/<section/g)).toHaveLength(4);
     expect(html.match(/aria-current="step"/g)).toHaveLength(1);
-    expect(html).toContain("→ ·a");
+    expect(html).toContain(">·a</p>");
   });
 });

@@ -76,9 +76,11 @@ describe("gridValues", () => {
 });
 
 describe("priceHsl", () => {
-  it("runs from cool blue for cheap to warm amber for expensive", () => {
-    expect(priceHsl(0, 0, 100)[0]).toBe(215);
-    expect(priceHsl(100, 0, 100)[0]).toBe(35);
+  it("gets brighter as the price goes up, on dark glass", () => {
+    const [cheap, middle, dear] = [0, 50, 100].map((price) => priceHsl(price, 0, 100)[2]);
+    expect(cheap).toBeGreaterThan(0.25);
+    expect(middle).toBeGreaterThan(cheap);
+    expect(dear).toBeGreaterThan(middle);
   });
 
   it("clamps values outside the range", () => {

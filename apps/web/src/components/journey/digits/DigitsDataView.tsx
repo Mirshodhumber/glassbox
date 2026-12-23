@@ -23,7 +23,7 @@ function NumberGrid({ pixels, label }: { pixels: Uint8Array; label: number }) {
           <span
             key={i}
             aria-hidden
-            className={`flex aspect-square items-center justify-center rounded-[1px] ${v > 127 ? "text-zinc-900" : "text-zinc-500"}`}
+            className={`flex aspect-square items-center justify-center rounded-[1px] ${v > 127 ? "text-tile-ink" : "text-soft"}`}
             style={{ backgroundColor: `rgb(${v} ${v} ${v} / ${v ? 0.9 : 0.03})` }}
           >
             {v || "·"}

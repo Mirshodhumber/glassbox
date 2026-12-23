@@ -15,10 +15,10 @@ export function LmStoriesView({ data, narration }: { data: LmStoriesStation; nar
   const max = Math.max(...data.common_tokens.map((t) => t.count), 1);
 
   const scene = (
-    <figure className="rounded-2xl bg-zinc-900/60 p-5 ring-1 ring-white/10">
+    <figure className="bg-pane p-5">
       <div className="flex items-center justify-between gap-3">
-        <figcaption className="text-sm font-medium text-zinc-200">
-          A story from the training set <span className="text-zinc-500">({index + 1} of {data.examples.length})</span>
+        <figcaption className="text-sm font-medium text-ink">
+          A story from the training set <span className="text-soft">({index + 1} of {data.examples.length})</span>
         </figcaption>
         <div className="flex gap-1.5">
           {data.examples.map((_, i) => (
@@ -28,14 +28,14 @@ export function LmStoriesView({ data, narration }: { data: LmStoriesStation; nar
               onClick={() => setIndex(i)}
               aria-pressed={i === index}
               aria-label={`Story ${i + 1}`}
-              className="grid size-7 place-items-center rounded-full text-xs text-zinc-300 ring-1 ring-white/10 hover:bg-white/5 aria-pressed:bg-violet-500/20 aria-pressed:text-violet-100 aria-pressed:ring-violet-400/40"
+              className="chip"
             >
               {i + 1}
             </button>
           ))}
         </div>
       </div>
-      <blockquote className="mt-4 whitespace-pre-line rounded-xl bg-black/20 p-4 text-[15px] leading-relaxed text-zinc-200 ring-1 ring-white/5">
+      <blockquote className="mt-4 whitespace-pre-line bg-tile p-4 text-sm leading-relaxed text-ink ring-2 ring-edge">
         {data.examples[index]}
       </blockquote>
       <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -53,9 +53,9 @@ export function LmStoriesView({ data, narration }: { data: LmStoriesStation; nar
         <ol className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
           {data.common_tokens.map(({ token, count: n }) => (
             <li key={token.id} className="grid grid-cols-[5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-xs">
-              <span className="truncate font-mono text-sm text-violet-100">{showToken(token.text)}</span>
-              <span className="h-2 rounded-full bg-violet-400/60" style={{ width: `${(n / max) * 100}%` }} aria-hidden />
-              <span className="text-right tabular-nums text-zinc-400">{count(n)}</span>
+              <span className="truncate font-mono text-sm text-ink">{showToken(token.text)}</span>
+              <span className="h-2 bg-edge" style={{ width: `${(n / max) * 100}%` }} aria-hidden />
+              <span className="text-right tabular-nums text-soft">{count(n)}</span>
             </li>
           ))}
         </ol>

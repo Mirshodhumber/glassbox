@@ -24,12 +24,13 @@ export function SceneCanvas({ view, children, camera = [6, 4.5, 7], target = [0,
     <Canvas
       camera={{ position: camera, fov: FOV }}
       dpr={[1, 2]}
+      flat // keep colours as chosen: yellow here must be the yellow used on the page
       frameloop={view.autoRotate ? "always" : "demand"}
       aria-hidden
     >
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[6, 10, 4]} intensity={1.2} />
-      <directionalLight position={[-6, 4, -4]} intensity={0.35} />
+      <ambientLight intensity={1.8} />
+      <directionalLight position={[6, 10, 4]} intensity={1.9} />
+      <directionalLight position={[-6, 4, -4]} intensity={0.6} />
       {children}
       <OrbitControls
         makeDefault

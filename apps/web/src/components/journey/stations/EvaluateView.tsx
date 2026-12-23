@@ -15,20 +15,20 @@ import { StationLayout } from "../StationLayout";
 
 function Scorecard({ title, mae, rmse, r2, highlight }: { title: string; mae: number; rmse: number; r2: number; highlight?: boolean }) {
   return (
-    <div className={`rounded-2xl p-5 ring-1 ${highlight ? "bg-violet-500/10 ring-violet-400/30" : "bg-zinc-900/60 ring-white/10"}`}>
-      <p className="text-sm font-medium text-zinc-200">{title}</p>
+    <div className={`p-5 ${highlight ? "bg-tile" : "bg-pane"}`}>
+      <p className="text-sm font-medium text-ink">{title}</p>
       <dl className="mt-4 grid grid-cols-3 gap-3 text-xs">
         <div>
-          <dt className="text-zinc-500">Typical miss</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">{formatMoney(mae)}</dd>
+          <dt className="text-soft">Typical miss</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{formatMoney(mae)}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">Big-miss weighted</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">{formatMoney(rmse)}</dd>
+          <dt className="text-soft">Big misses count extra</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{formatMoney(rmse)}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">Explained</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-zinc-100">{Math.max(0, Math.round(r2 * 100))}%</dd>
+          <dt className="text-soft">Explained</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{Math.max(0, Math.round(r2 * 100))}%</dd>
         </div>
       </dl>
     </div>
@@ -42,7 +42,7 @@ export function EvaluateView({ data, narration }: { data: EvaluateStation; narra
   const scene = (
     <Scene3D
       label="Every test neighbourhood: real price and the model's guess"
-      description={`${describeEvaluate(scored)} Green sticks are near misses; red ones are the biggest.`}
+      description={`${describeEvaluate(scored)} Green sticks are near misses; pink ones are the biggest.`}
       fallback={
         <ScatterChart
           points={scored.map((r) => ({ x: r.median_house_value, y: r.predicted }))}
@@ -60,10 +60,10 @@ export function EvaluateView({ data, narration }: { data: EvaluateStation; narra
   return (
     <StationLayout scene={scene} narration={narration}>
     <div className="space-y-6">
-      <p className="max-w-3xl text-sm leading-relaxed text-zinc-400">
-        Scored on <span className="text-zinc-200">{data.test_rows.toLocaleString("en-US")}</span> neighbourhoods it never
+      <p className="max-w-3xl text-sm leading-relaxed text-soft">
+        Scored on <span className="text-ink">{data.test_rows.toLocaleString("en-US")}</span> neighbourhoods it never
         saw while training. The model&apos;s typical miss is{" "}
-        <span className="text-zinc-200">{Math.round(better * 100)}% smaller</span> than just guessing the average price.
+        <span className="text-ink">{Math.round(better * 100)}% smaller</span> than just guessing the average price.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <Scorecard title="The model" {...data.model} highlight />

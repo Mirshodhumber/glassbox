@@ -1,6 +1,6 @@
 import type { SpanType } from "@glassbox/api-client";
 
-import { SPAN_STYLE } from "@/lib/span-style";
+import { StepKind } from "@/components/trace/StepKind";
 
 const STEPS: { type: SpanType; name: string; text: string }[] = [
   {
@@ -23,25 +23,25 @@ const STEPS: { type: SpanType; name: string; text: string }[] = [
 /** What happens when you ask, before you have: the same steps the live trace will show. */
 export function HowItWorks() {
   return (
-    <div className="rounded-2xl bg-zinc-900/60 p-6 ring-1 ring-white/10">
-      <p className="text-sm leading-relaxed text-zinc-400">
+    <div className="bg-pane p-6">
+      <p className="text-sm leading-relaxed text-soft">
         Every step the assistant takes is recorded and drawn here as it happens, in the same viewer as a training run:
       </p>
       <ol className="mt-5 space-y-4">
         {STEPS.map((step, i) => (
           <li key={step.name} className="flex gap-3">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/5 font-mono text-[11px] text-zinc-400">{i + 1}</span>
+            <span className="w-5 shrink-0 font-serif font-bold">{i + 1}</span>
             <div>
               <p className="flex items-center gap-2">
-                <code className="text-sm text-zinc-100">{step.name}</code>
-                <span className={`rounded-full px-2 py-0.5 text-[10px] ring-1 ${SPAN_STYLE[step.type].badge}`}>{SPAN_STYLE[step.type].label}</span>
+                <code className="text-sm text-ink">{step.name}</code>
+                <StepKind type={step.type} />
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-zinc-400">{step.text}</p>
+              <p className="mt-1 text-sm leading-relaxed text-soft">{step.text}</p>
             </div>
           </li>
         ))}
       </ol>
-      <p className="mt-5 border-t border-white/5 pt-4 text-xs leading-relaxed text-zinc-500">
+      <p className="mt-5 border-t border-side pt-4 text-xs leading-relaxed text-soft">
         Claude can ask for up to five rounds of tools before it must answer. When it is done, the whole trace is saved, so the answer can be
         replayed step by step, with what went in and came out of each one and what it cost.
       </p>

@@ -14,17 +14,17 @@ export function ProbabilityBars({ probabilities, predicted, label, className = "
         const winner = digit === predicted;
         return (
           <li key={digit} aria-current={winner ? "true" : undefined} className="flex flex-col items-center gap-1">
-            <span className={`text-[10px] tabular-nums ${winner ? "text-violet-200" : "text-zinc-500"}`}>
+            <span className={`text-xs tabular-nums ${winner ? "text-ink" : "text-soft"}`}>
               {(p * 100).toFixed(p >= 0.995 || p < 0.001 ? 0 : 1)}%
             </span>
-            <span className="flex h-20 w-full items-end rounded-sm bg-white/[0.03]">
+            <span className="flex h-20 w-full items-end rounded-sm bg-ground">
               <span
                 aria-hidden
-                className={`w-full rounded-sm ${winner ? "bg-violet-400" : "bg-zinc-600"}`}
+                className={`w-full rounded-sm ${winner ? "bg-now" : "bg-edge"}`}
                 style={{ height: `${Math.max(p * 100, 1.5)}%` }}
               />
             </span>
-            <span className={`font-mono text-sm ${winner ? "font-semibold text-zinc-50" : "text-zinc-400"}`}>
+            <span className={`text-sm ${winner ? "font-semibold text-ink" : "text-soft"}`}>
               {digit}
               {label === digit && <span className="sr-only"> (the digit meant)</span>}
             </span>

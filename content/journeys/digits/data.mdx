@@ -1,20 +1,19 @@
-Every image here is one **handwritten digit**, written by a real person and scanned for MNIST, the
-dataset that a generation of neural networks learned to read on. We use a balanced sample of 7,000
-of them: 600 of each digit to learn from, and 100 of each kept back for the test at the end.
+Every picture here is one **handwritten digit**, written by a real person and scanned. The machine
+learns from 600 of each digit. Another 100 of each are kept back for a test at the end.
 
 To a computer, a digit is not a picture. It is a grid of 28 by 28 squares, and each square holds one
 number: 0 where the paper is blank, up to 255 where the ink is darkest. That makes **784 numbers per
-digit**, and those 784 numbers are the only thing the network will ever see. It has no idea what a
-"7" is; it has to work that out from the numbers alone.
+digit**, and those numbers are all the machine will ever see. It has no idea what a "7" is. It has
+to work that out from the numbers alone.
 
-Most of each grid is empty: 81% of all pixels are pure paper. The ink sits in the middle, and it
+Most of each grid is empty: 81% of the squares are blank paper. The ink sits in the middle, and it
 varies a lot from writer to writer: slants, loops, thick pens and thin ones.
 
 <LookFor>
 
 - The same digit written ten different ways: open and closed 4s, 7s with and without a bar.
 - In the grid of numbers, the 7 is still visible: a band of large values on a sea of zeros.
-- The ink histogram: most inked pixels are fully dark, with a soft edge of greys around each stroke.
+- In the ink chart, most inked squares are fully dark, with a soft grey edge around each stroke.
 
 </LookFor>
 

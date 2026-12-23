@@ -1,12 +1,136 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+ * Colours come from thick glass, which is green at the edge. Two of them always mean the same thing:
+ * `now` (yellow) is what is being worked on or chosen, `look` (raspberry) is looking back, or a problem.
+ * The dark theme is the same glass at night: deep green, never black.
+ */
+@theme {
+  --color-ground: light-dark(#bfe3d3, #14503f);
+  --color-pane: light-dark(#e6f5ee, #1d6350);
+  --color-edge: light-dark(#1d7a63, #8fe0c5);
+  --color-side: light-dark(#7cc3ab, #0e3b2f);
+  --color-top: light-dark(#d8efe5, #2f8068);
+  --color-ink: light-dark(#0d2f28, #e9f6f0);
+  --color-soft: light-dark(#2f5a50, #c6e6da);
+  --color-tile: light-dark(#ffffff, #f3fbf7);
+  --color-tile-ink: #0d2f28;
+  --color-now: #ffc21a;
+  --color-look: light-dark(#b0154f, #ffb3cf);
+  --color-look-fill: #c81e63;
+  /* Looking into the box: 3D scenes and scanned pictures sit on this in both themes. */
+  --color-shut: light-dark(#0d2f28, #082a21);
+  --color-on-shut: #e6f5ee;
+  --color-on-shut-soft: #a9cfc1;
+
+  --font-sans: var(--font-atkinson), Verdana, sans-serif;
+  --font-serif: var(--font-besley), "Century Schoolbook", Georgia, serif;
+  --font-mono: var(--font-atkinson-mono), Consolas, monospace;
+
+  /* Nothing on the site is smaller than 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.55;
+}
+
+:root {
+  color-scheme: light dark;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-look);
+    outline-offset: 3px;
+  }
+  input[type="range"] {
+    accent-color: var(--color-edge);
+  }
+}
+
+@layer components {
+  /* White and yellow surfaces keep dark text in both themes; the inside of the box keeps light text. */
+  .bg-now,
+  .bg-tile,
+  .hover\:bg-tile:hover {
+    color-scheme: light;
+    color: var(--color-ink);
+  }
+  .bg-shut {
+    color-scheme: dark;
+    color: var(--color-ink);
+  }
+  /* A small choice: yellow once it is the one chosen. */
+  .chip {
+    display: inline-block;
+    min-height: 36px;
+    padding: 5px 12px;
+    border: 2px solid var(--color-edge);
+    border-radius: 6px;
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+  .chip:hover:not(:disabled) {
+    background: var(--color-tile);
+    color-scheme: light;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current]:not([aria-current="false"]) {
+    border-color: #0d2f28;
+    background: var(--color-now);
+    color-scheme: light;
+  }
+  .btn {
+    display: inline-block;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid var(--color-edge);
+    border-radius: 6px;
+    background: var(--color-pane);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-tile);
+    color: var(--color-tile-ink);
+  }
+  .btn-main {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+  .btn-main:hover:not(:disabled) {
+    border-color: var(--color-edge);
+    background: var(--color-edge);
+    color: light-dark(#ffffff, #0c3029);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -25,27 +149,25 @@ html {
 .narration figure[data-rehype-pretty-code-figure] {
   margin-top: 1rem;
   overflow: hidden;
-  border-radius: 0.75rem;
-  background: rgb(9 9 11 / 0.7);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  background: var(--color-shut);
+  color: var(--color-on-shut);
 }
 .narration figcaption[data-rehype-pretty-code-title] {
-  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  border-bottom: 1px solid rgb(255 255 255 / 0.15);
   padding: 0.5rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: rgb(161 161 170);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 .narration figure[data-rehype-pretty-code-figure] pre {
   overflow-x: auto;
   padding: 0.85rem 1rem;
-  font-size: 0.75rem;
-  line-height: 1.65;
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 .narration .katex-display {
   margin: 1rem 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;
-  color: rgb(228 228 231);
 }

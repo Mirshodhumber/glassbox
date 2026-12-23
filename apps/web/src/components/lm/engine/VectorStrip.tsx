@@ -1,8 +1,8 @@
-/** Colour for one number: violet for positive, cyan for negative, stronger the larger it is. */
+/** Colour for one number: green for positive, raspberry for negative, stronger the larger it is. */
 export function cellColour(value: number, scale: number): string {
   const strength = Math.min(1, Math.abs(value) / (scale || 1));
-  const alpha = (0.08 + 0.92 * strength).toFixed(3);
-  return value >= 0 ? `rgba(167, 139, 250, ${alpha})` : `rgba(34, 211, 238, ${alpha})`;
+  const share = Math.round(8 + 92 * strength);
+  return `color-mix(in oklab, var(--color-${value >= 0 ? "edge" : "look-fill"}) ${share}%, transparent)`;
 }
 
 const largest = (values: number[]) => Math.max(...values.map(Math.abs), 1e-9);
@@ -31,7 +31,7 @@ export function VectorStrip({ values, previous, label, scale, size = "md" }: Pro
           <span
             key={i}
             title={size === "md" ? `#${i + 1}: ${v.toFixed(4)}` : undefined}
-            className={`${height} min-w-0 flex-1 rounded-[2px] ${changed ? "ring-1 ring-amber-300/80" : ""}`}
+            className={`${height} min-w-0 flex-1 ${changed ? "ring-2 ring-now" : ""}`}
             style={{ backgroundColor: cellColour(v, s) }}
           />
         );

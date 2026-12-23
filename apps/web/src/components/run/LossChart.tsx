@@ -31,34 +31,34 @@ export function LossChart({ points, total, unit = "epoch", dots = true, caption,
   const last = points.at(-1);
 
   return (
-    <figure className="rounded-2xl bg-zinc-900/60 p-5 ring-1 ring-white/10">
+    <figure className="bg-pane p-5">
       <figcaption className="flex items-baseline justify-between gap-4 text-sm">
-        <span className="font-medium text-zinc-200">Error during training</span>
-        <span className="tabular-nums text-xs text-zinc-400">
+        <span className="font-medium text-ink">Error during training</span>
+        <span className="tabular-nums text-xs text-soft">
           {last ? `${unit} ${last.at.toLocaleString("en-US")} · ${last.loss.toFixed(3)}` : empty}
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-32 w-full" role="img" aria-label="Error falling as the model trains">
-        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} className="stroke-white/10" />
+        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} className="stroke-side" />
         {val.length > 1 && (
-          <path d={pathFor(val)} fill="none" strokeWidth={2} strokeDasharray="4 4" className="stroke-cyan-300/80" />
+          <path d={pathFor(val)} fill="none" strokeWidth={2} strokeDasharray="4 4" className="stroke-ink" />
         )}
         {train.length > 1 && (
-          <path d={pathFor(train)} fill="none" strokeWidth={2.5} strokeLinecap="round" className="stroke-violet-400" />
+          <path d={pathFor(train)} fill="none" strokeWidth={2.5} strokeLinecap="round" className="stroke-edge" />
         )}
-        {dots && train.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={3} className="fill-violet-300" />)}
+        {dots && train.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={3} className="fill-edge" />)}
       </svg>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-soft">
         <span>
-          <span aria-hidden className="mr-1.5 inline-block h-0.5 w-4 bg-violet-400 align-middle" />
+          <span aria-hidden className="mr-1.5 inline-block h-0.5 w-4 bg-edge align-middle" />
           training data
         </span>
         <span>
-          <span aria-hidden className="mr-1.5 inline-block w-4 border-t-2 border-dashed border-cyan-300/80 align-middle" />
+          <span aria-hidden className="mr-1.5 inline-block w-4 border-t-2 border-dashed border-edge align-middle" />
           unseen test data
         </span>
       </p>
-      <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+      <p className="mt-2 text-xs leading-relaxed text-soft">
         {caption ??
           "Mean squared error on standardised prices. Lower means guesses closer to real prices; if the dashed line rose while the solid one fell, the model would be memorising."}
       </p>

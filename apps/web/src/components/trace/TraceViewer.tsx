@@ -48,19 +48,19 @@ export function Waterfall({ run, spans, selectedId, onSelect, endMs }: Waterfall
               type="button"
               onClick={() => onSelect(isSelected ? null : span.id)}
               aria-pressed={isSelected}
-              className={`grid w-full grid-cols-[minmax(0,9rem)_1fr_4rem] items-center gap-3 px-4 py-1.5 text-left text-sm transition-colors hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none sm:grid-cols-[minmax(0,14rem)_1fr_5rem] sm:px-5 ${isSelected ? "bg-white/[0.07]" : ""}`}
+              className={`grid w-full grid-cols-[minmax(0,9rem)_1fr_4rem] items-center gap-3 px-4 py-1.5 text-left text-sm transition-colors hover:bg-tile hover:text-tile-ink sm:grid-cols-[minmax(0,14rem)_1fr_5rem] sm:px-5 ${isSelected ? "bg-now" : ""}`}
             >
               <span className="flex min-w-0 items-center gap-2" style={{ paddingLeft: `${span.depth * 0.9}rem` }}>
                 <StatusDot status={span.status} />
-                <span className="truncate font-mono text-[13px] text-zinc-200">{span.name}</span>
+                <span className="truncate font-mono text-ink">{span.name}</span>
               </span>
-              <span className="relative h-2 rounded-full bg-white/5">
+              <span className="relative h-2 bg-ground">
                 <span
-                  className={`absolute inset-y-0 rounded-full ${style.bar} ${span.status === "running" ? "motion-safe:animate-pulse" : ""}`}
+                  className={`absolute inset-y-0 ${style.bar} ${span.status === "running" ? "motion-safe:animate-pulse" : ""}`}
                   style={{ left: `${bar.leftPct}%`, width: `${bar.widthPct}%` }}
                 />
               </span>
-              <span className="text-right text-xs tabular-nums text-zinc-400">{formatDuration(duration)}</span>
+              <span className="text-right text-xs tabular-nums text-soft">{formatDuration(duration)}</span>
             </button>
           </li>
         );
@@ -77,9 +77,9 @@ export function TraceViewer({ run, spans }: { run: Run | null; spans: Span[] }) 
   const selected = spans.find((s) => s.id === selectedId) ?? null;
 
   return (
-    <div className="grid overflow-hidden rounded-2xl bg-zinc-900/60 ring-1 ring-white/10 lg:grid-cols-[1fr_22rem]">
+    <div className="grid overflow-hidden bg-pane lg:grid-cols-[1fr_22rem]">
       <div className="min-w-0">
-        <div className="flex items-center justify-between gap-4 border-b border-white/5 px-5 py-3 text-xs text-zinc-400">
+        <div className="flex items-center justify-between gap-4 border-b border-side px-5 py-3 text-xs text-soft">
           <span className="truncate">{run?.name ?? "Waiting for a run…"}</span>
           <span className="flex shrink-0 items-center gap-3">
             <span>{spans.length} steps</span>
@@ -90,7 +90,7 @@ export function TraceViewer({ run, spans }: { run: Run | null; spans: Span[] }) 
           <Waterfall run={run} spans={spans} selectedId={selectedId} onSelect={setSelectedId} />
         </div>
       </div>
-      <aside aria-live="polite" className="border-t border-white/5 bg-black/20 lg:border-l lg:border-t-0">
+      <aside aria-live="polite" className="border-t border-side bg-pane lg:border-l lg:border-t-0">
         <SpanDetails span={selected} runStartedAt={run?.started_at} />
       </aside>
     </div>

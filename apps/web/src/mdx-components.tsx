@@ -14,8 +14,8 @@ function Figcaption({ children, ...props }: Caption) {
   }
   return (
     <figcaption {...props}>
-      <a href={sourceUrl(children)} target="_blank" rel="noreferrer" className="hover:text-violet-200">
-        {children} <span aria-hidden>↗</span>
+      <a href={sourceUrl(children)} target="_blank" rel="noreferrer" className="hover:underline">
+        {children}
         <span className="sr-only">(opens the file on GitHub)</span>
       </a>
     </figcaption>
@@ -25,13 +25,13 @@ function Figcaption({ children, ...props }: Caption) {
 const components: MDXComponents = {
   GoDeeper,
   LookFor,
-  p: (props) => <p className="mt-4 leading-relaxed text-zinc-300 first:mt-0" {...props} />,
-  strong: (props) => <strong className="font-semibold text-zinc-100" {...props} />,
-  em: (props) => <em className="text-zinc-200" {...props} />,
-  ul: (props) => <ul className="mt-4 list-disc space-y-1.5 pl-5 text-zinc-300 marker:text-violet-400" {...props} />,
-  ol: (props) => <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-zinc-300 marker:text-violet-400" {...props} />,
-  h3: (props) => <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-zinc-400" {...props} />,
-  a: (props) => <a className="text-violet-300 underline-offset-2 hover:underline" {...props} />,
+  p: (props) => <p className="mt-4 leading-relaxed text-ink first:mt-0" {...props} />,
+  strong: (props) => <strong className="font-semibold text-ink" {...props} />,
+  em: (props) => <em className="text-ink" {...props} />,
+  ul: (props) => <ul className="mt-4 list-disc space-y-1.5 pl-5 text-ink marker:text-edge" {...props} />,
+  ol: (props) => <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-ink marker:text-edge" {...props} />,
+  h3: (props) => <h3 className="mt-6 text-lg" {...props} />,
+  a: (props) => <a className="underline" {...props} />,
   figcaption: Figcaption,
 };
 

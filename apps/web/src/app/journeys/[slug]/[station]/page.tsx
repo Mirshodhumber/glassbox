@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug, station } = await params;
   const name = stationTitle(slug, station);
   const journey = JOURNEY_META[slug]?.title;
-  return { title: journey ? `${name} · ${journey} — Glassbox` : "Glassbox" };
+  return { title: journey ? `${journey}: ${name} | Glassbox` : "Glassbox" };
 }
 
 async function Station({ params }: { params: Params }) {

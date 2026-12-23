@@ -2,14 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-/** Ink colours, as RGB: full-strength pixels take the tone, empty ones the page's near-black. */
+/** As RGB: full ink takes the tone, blank paper is dark glass, like the 3D scenes. */
 const TONES = {
-  ink: [244, 244, 245],
-  violet: [196, 181, 253],
-  cyan: [103, 232, 249],
-  emerald: [110, 231, 183],
+  ink: [240, 250, 245],
+  /** What the machine worked out from the ink. */
+  found: [143, 224, 197],
 } as const;
-const PAPER = [9, 9, 11];
+const PAPER = [13, 47, 40];
 
 export type PixelTone = keyof typeof TONES;
 
@@ -53,7 +52,7 @@ export function PixelGrid({ pixels, size, label, tone = "ink", className = "" }:
       height={size}
       role="img"
       aria-label={label}
-      className={`aspect-square rounded-sm ring-1 ring-white/10 [image-rendering:pixelated] ${className}`}
+      className={`aspect-square [image-rendering:pixelated] ${className}`}
     />
   );
 }

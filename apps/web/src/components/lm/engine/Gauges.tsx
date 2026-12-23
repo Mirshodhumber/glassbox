@@ -10,27 +10,27 @@ export function Gauges({ run, step, part }: { run: EngineRun; step: number; part
   const total = run.steps.reduce((sum, s) => sum + s.multiply_adds, run.prefill_multiply_adds);
   return (
     <dl className="grid grid-cols-2 gap-2 text-xs">
-      <div className="rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-white/5">
-        <dt className="text-zinc-500">This part</dt>
-        <dd className="mt-0.5 tabular-nums text-zinc-100">{n(p.multiply_adds)} multiply-adds</dd>
+      <div className="rounded-md bg-ground px-3 py-2 ring-2 ring-edge">
+        <dt className="text-soft">This part</dt>
+        <dd className="mt-0.5 tabular-nums text-ink">{n(p.multiply_adds)} multiply-adds</dd>
       </div>
-      <div className="rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-white/5">
-        <dt className="text-zinc-500">This token so far</dt>
-        <dd className="mt-0.5 tabular-nums text-zinc-100">
+      <div className="rounded-md bg-ground px-3 py-2 ring-2 ring-edge">
+        <dt className="text-soft">This token so far</dt>
+        <dd className="mt-0.5 tabular-nums text-ink">
           {n(soFar)} of {n(current.multiply_adds)}
         </dd>
       </div>
-      <div className="rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-white/5">
-        <dt className="text-zinc-500">Time, this part</dt>
-        <dd className="mt-0.5 tabular-nums text-zinc-100">{p.ms < 0.01 ? "< 0.01" : p.ms.toFixed(2)} ms</dd>
+      <div className="rounded-md bg-ground px-3 py-2 ring-2 ring-edge">
+        <dt className="text-soft">Time, this part</dt>
+        <dd className="mt-0.5 tabular-nums text-ink">{p.ms < 0.01 ? "< 0.01" : p.ms.toFixed(2)} ms</dd>
       </div>
-      <div className="rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-white/5">
-        <dt className="text-zinc-500">The whole run</dt>
-        <dd className="mt-0.5 tabular-nums text-zinc-100">
+      <div className="rounded-md bg-ground px-3 py-2 ring-2 ring-edge">
+        <dt className="text-soft">The whole run</dt>
+        <dd className="mt-0.5 tabular-nums text-ink">
           {n(total)} in {run.compute_ms.toFixed(0)} ms
         </dd>
       </div>
-      <p className="col-span-2 text-zinc-500">
+      <p className="col-span-2 text-soft">
         {run.run_id ? "Computed on the server" : "This example was computed"} in {run.compute_ms.toFixed(0)} ms. It is replayed slowly here so you can follow it.
       </p>
     </dl>
