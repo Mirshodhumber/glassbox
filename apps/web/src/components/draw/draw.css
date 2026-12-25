@@ -1,0 +1,136 @@
+/* The picture machine. It sits in the same glass box as the word machine (tour.css); this adds pictures. */
+.draw {
+  & .picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 3px solid var(--color-edge);
+    image-rendering: pixelated;
+  }
+  & .framed {
+    margin: 0;
+  }
+  & .framed figcaption {
+    margin-top: 6px;
+    color: var(--color-soft);
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  & .pictures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 220px));
+    gap: 16px;
+  }
+  & .pictures.one {
+    grid-template-columns: minmax(0, 300px);
+  }
+  & .belt .pictures.one {
+    grid-template-columns: minmax(0, 260px);
+  }
+  & .pictures.grid {
+    grid-template-columns: repeat(4, minmax(0, 150px));
+  }
+  & .pictures.row {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 8px;
+  }
+  & .pictures.grid button {
+    padding: 4px;
+    text-align: left;
+  }
+  & .pictures.grid button:hover,
+  & .pictures.grid button.on {
+    background: var(--color-now);
+    color: var(--color-tile-ink);
+  }
+  & .pictures.grid button.on figcaption,
+  & .pictures.grid button:hover figcaption {
+    color: var(--color-tile-ink);
+  }
+  & .film {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 4px;
+    max-width: 680px;
+    margin-top: 16px;
+  }
+  & .film button {
+    padding: 2px;
+  }
+  & .film button[aria-pressed="true"] {
+    background: var(--color-now);
+  }
+  & .film .picture {
+    border-width: 1px;
+  }
+  & .word.unknown {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--color-side);
+    color: var(--color-soft);
+  }
+  & .digits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  & .digits .btn {
+    min-width: 44px;
+  }
+  & .digits .btn[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-now);
+    color: var(--color-tile-ink);
+  }
+  & label.space {
+    margin-top: 14px;
+  }
+  & .twins {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 240px));
+    gap: 24px;
+  }
+  & .twin .year {
+    margin: 0 0 6px;
+    font: 700 22px var(--font-serif);
+  }
+  & .twin .bar {
+    margin-top: 10px;
+  }
+  & .twin .track {
+    display: block;
+    height: 14px;
+    background: var(--color-top);
+  }
+  & .twin .track i {
+    display: block;
+    height: 14px;
+    background: var(--color-edge);
+    transition: width 0.35s;
+  }
+  & .twin .note {
+    margin-top: 6px;
+  }
+  & .sizes {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .draw {
+    & .pictures {
+      gap: 10px;
+    }
+    & .pictures.grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .pictures.row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    & .twins {
+      gap: 14px;
+    }
+  }
+}

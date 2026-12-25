@@ -32,7 +32,11 @@ browser, so every number on the page is its own.
 
 ## Other machines
 
-Each one is six steps on real data, with a 3D view and the maths and code one click deeper.
+- **It draws from a word.** Nine steps in the same glass box as the tour. Tell it a number and watch it clean a
+  handwritten one out of static, steered by your words, then give it fewer and fewer stops beside a twin trained with
+  the 2020 recipe. With one stop the newer recipe's drawings come out 100 times in 100; the 2020 one's, none.
+
+The rest are six steps each on real data, with a 3D view and the maths and code one click deeper.
 
 - **It reads handwriting.** Draw a digit and follow it through a small convolutional network: 8 filters,
   13,610 weights, 96.5% of 1,000 unseen test digits read correctly.
@@ -44,11 +48,14 @@ Each one is six steps on real data, with a 3D view and the maths and code one cl
 
 ## For engineers
 
-- **Three models written from scratch in NumPy**, with their training: linear regression by gradient descent, a
-  convolutional network, and a transformer (2 layers, 4 heads, 168,576 weights, backpropagation by hand) with its
-  own byte-pair tokenizer, trained on 8,000 children's stories.
-- **The transformer also runs in TypeScript, in the browser.** Tests hold it to the Python original: the same
-  tokens, and probabilities within 0.001 ([ADR 0007](docs/adr/0007-the-model-runs-in-the-browser.md)).
+- **Four models written from scratch in NumPy**, with their training: linear regression by gradient descent, a
+  convolutional network, a transformer (2 layers, 4 heads, 168,576 weights, backpropagation by hand) with its
+  own byte-pair tokenizer, trained on 8,000 children's stories, and a text-to-picture network (734,992 weights)
+  trained twice, once with the 2020 diffusion recipe and once with flow matching, steered by classifier-free
+  guidance ([design and sources](docs/design/2026-12-25-picture-machine.md)).
+- **The transformer and both picture models also run in TypeScript, in the browser.** Tests hold them to the Python
+  originals: the same tokens and probabilities within 0.001, and the same drawings to 0.0001 per pixel
+  ([ADR 0007](docs/adr/0007-the-model-runs-in-the-browser.md)).
 - **Everything is a trace.** Each step of a run is a timed span, stored in SQL and streamed over Server-Sent
   Events. `/runs` replays any of them ([ADR 0001](docs/adr/0001-everything-is-a-trace.md)).
 - **Typed end to end.** The TypeScript client is generated from the API's OpenAPI schema, and CI fails if they
@@ -65,7 +72,8 @@ Each one is six steps on real data, with a 3D view and the maths and code one cl
   2D version and a description in words.
 
 More: [system design](docs/design/2026-12-15-glassbox-design.md),
-[visual design](docs/design/2026-12-22-visual-redesign.md), [architecture](docs/architecture.md).
+[visual design](docs/design/2026-12-22-visual-redesign.md), [the picture machine](docs/design/2026-12-25-picture-machine.md),
+[architecture](docs/architecture.md).
 
 ## What a trace looks like
 
@@ -150,7 +158,8 @@ npm run api:schema                                                       # regen
 uv run python scripts/train_digits_reference.py
 uv run python scripts/export_lessons.py ../web/public/lessons
 
-# After changing the language model:
+# After changing the language model, or training the picture models again:
+uv run python scripts/train_picture_models.py     # picture models only, about 6 minutes
 uv run python scripts/export_browser_model.py ../web
 ```
 
@@ -191,6 +200,7 @@ glassbox/
   - [x] handwritten digits: a convolutional network in NumPy, six stations, draw your own
   - [x] the token engine: a tiny transformer in NumPy, every calculation behind every token (in place of the
         planned review-sentiment journey)
+  - [x] the picture machine: text to picture, two recipes side by side, running in the browser
 - [x] **Redesign:** a ten-step tour for people outside tech, with the model running in the browser
 - [ ] **Phase 7: Playground:** train on your own CSV
 - [ ] **Phase 8: Connected projects:** other apps stream their pipelines in

@@ -61,6 +61,13 @@ export const JOURNEY_META: Record<string, JourneyMeta> = {
 /** The machines beside the language model, in the order they are listed. */
 export const MACHINES = ["digits", "house-prices"] as const;
 
+/** The picture machine is a tour of its own, like the home page, rather than a six-station journey. */
+export const PICTURE_MACHINE = {
+  href: "/draw",
+  title: "It draws from a word",
+  blurb: "Tell it a number and watch it clean a handwritten one out of static, then see why newer picture machines need fewer steps.",
+} as const;
+
 export class ApiError extends Error {}
 
 export const UNREACHABLE = "Can't reach the live server right now. If it was asleep, it takes a minute or two to wake up.";

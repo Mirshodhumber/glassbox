@@ -10,8 +10,10 @@ export default function Home() {
       <main className="flex-1">
         <Tour />
         <section className="mx-auto max-w-[1240px] px-4 pt-10 sm:px-6">
-          <h2 className="text-2xl sm:text-3xl">Two other machines</h2>
-          <p className="mt-3 max-w-[58ch]">Guessing words isn&apos;t the only thing a machine can learn. These two learned from pictures and from a table.</p>
+          <h2 className="text-2xl sm:text-3xl">Three other machines</h2>
+          <p className="mt-3 max-w-[58ch]">
+            Guessing words isn&apos;t the only thing a machine can learn. One of these draws pictures, one reads them, and one learned from a table.
+          </p>
           <div className="mt-6">
             <OtherMachines />
           </div>
