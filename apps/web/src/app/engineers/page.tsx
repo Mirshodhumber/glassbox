@@ -40,6 +40,11 @@ export default function EngineersPage() {
               <a href={sourceUrl("apps/api/src/glassbox_api/journeys/language_model/model.py")}>the NumPy original</a>
             </li>
             <li>
+              <Link href="/draw">The picture machine</Link> runs the same way: one 734,992-weight network trained twice in NumPy, with the 2020 diffusion
+              recipe and with flow matching. <a href={sourceUrl("apps/web/src/lib/pictures/engine.ts")}>Its browser engine</a> matches{" "}
+              <a href={sourceUrl("apps/api/src/glassbox_api/journeys/pictures/recipes.py")}>the Python recipes</a> to 0.0001 per pixel
+            </li>
+            <li>
               <a href={GITHUB_URL}>The whole project on GitHub</a>, with its design notes and decision records
             </li>
           </ul>
